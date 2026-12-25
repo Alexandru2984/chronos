@@ -1,1 +1,144 @@
-<!doctype html><title>Synthetic target</title><div id="app"></div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic evaluator target</title>
+<style>
+  body { font: 16px system-ui; margin: 0 auto; max-width: 60rem; padding: 1rem; }
+  label { display: block; margin: .5rem 0; }
+  nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .react-flow__node { border: 1px solid; display: inline-block; margin: .25rem; padding: .5rem; }
+  svg { display: block; max-width: 100%; }
+</style>
+</head>
+<body>
+<!-- Test scaffolding for the evaluator's browser suite. This is not a Chronos frontend. -->
+<main id="app"></main>
+<script>
+const app = document.getElementById('app');
+const cookie = (name) => document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))?.split('=')[1];
+const escape = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+async function api(method, path, body) {
+  const response = await fetch(`/api/v1${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': cookie('chronos_csrf') ?? '' },
+    body: body && JSON.stringify(body),
+  });
+  const data = response.status === 204 ? null : await response.json();
+  if (!response.ok) throw new Error(data.error.message);
+  return data;
+}
+
+function form(fields, button, submit) {
+  const element = document.createElement('form');
+  element.innerHTML = `${fields}<button>${button}</button><p role="alert" hidden></p>`;
+  element.onsubmit = async (event) => {
+    event.preventDefault();
+    try {
+      await submit(Object.fromEntries(new FormData(element)));
+    } catch (error) {
+      const alert = element.querySelector('[role=alert]');
+      alert.textContent = error.message;
+      alert.hidden = false;
+    }
+  };
+  app.append(element);
+}
+const field = (label, name, attributes = '') => `<label>${label} <input name="${name}" ${attributes}></label>`;
+function button(label, action, parent = app) {
+  const element = document.createElement('button');
+  element.textContent = label;
+  element.onclick = action;
+  parent.append(element);
+}
+function screen(title) { app.innerHTML = `<h1>${escape(title)}</h1>`; }
+
+function login() {
+  screen('Log in');
+  form(field('Email', 'email', 'type="email"') + field('Password', 'password', 'type="password"'), 'Log in',
+    async (values) => { await api('POST', '/auth/login', values); location.assign('/'); });
+  app.insertAdjacentHTML('beforeend', '<a href="/register">Create an account</a>');
+}
+function register() {
+  screen('Register');
+  form(field('Email', 'email', 'type="email"') + field('Username', 'username') + field('Password', 'password', 'type="password"'),
+    'Register', async (values) => { await api('POST', '/auth/register', values); location.assign('/'); });
+}
+
+const faction = (name) => ({ id: name.toLowerCase().replaceAll(' ', '-'), name, population: 100, food: 100, energy: 100, materials: 100, technology: 10, stability: 500 });
+
+async function dashboard() {
+  const { universes } = await api('GET', '/universes');
+  screen('Universes');
+  button('New universe', () => {
+    screen('New universe');
+    form(field('Name', 'name'), 'Create universe', async ({ name }) => {
+      await api('POST', '/universes', { name, initial_state: { factions: [faction('Settlers')] } });
+      dashboard();
+    });
+  });
+  button('Log out', async () => { await api('POST', '/auth/logout'); location.assign('/login'); });
+  for (const universe of universes) button(universe.name, () => overview(universe));
+}
+
+async function overview(universe) {
+  screen(universe.name);
+  const nav = document.createElement('nav');
+  app.append(nav);
+  const panel = document.createElement('section');
+  const show = (name, render) => button(name, async () => {
+    app.replaceChildren(app.firstChild, nav, panel);
+    panel.innerHTML = '';
+    await render();
+  }, nav);
+  const { timelines } = await api('GET', `/universes/${universe.id}/timelines`);
+  const root = universe.root_timeline_id;
+
+  show('Factions', () => {
+    const names = universe.initial_state.factions.map((item) => `<li>${escape(item.name)}</li>`);
+    panel.innerHTML = `<ul>${names.join('')}</ul>`;
+    button('Add faction', () => form(field('Faction name', 'name'), 'Save faction', async ({ name }) => {
+      await api('POST', `/universes/${universe.id}/factions`, faction(name));
+    }));
+  });
+  show('Simulation', () => form(field('Ticks', 'ticks', 'type="number" value="1"'), 'Run simulation',
+    ({ ticks }) => api('POST', `/timelines/${root}/simulate`, { ticks: Number(ticks) })));
+  show('Timelines', () => {
+    panel.innerHTML = timelines.map((item) => `<div class="react-flow__node">${escape(item.name)}</div>`).join('');
+    button('Branch', () => form(field('Branch name', 'name') + field('Tick', 'tick', 'type="number"'), 'Create branch',
+      ({ name, tick }) => api('POST', `/timelines/${root}/fork`, { name, tick: Number(tick) })));
+  });
+  show('History', () => form(field('Tick', 'tick', 'type="number"'), 'Load snapshot', async ({ tick }) => {
+    const { state } = await api('GET', `/timelines/${root}/snapshots/${tick}`);
+    panel.innerHTML = state.factions.map((item) => `<p>${escape(item.name)}: <b>${item.population.toLocaleString('en-US')}</b></p>`).join('');
+  }));
+  show('Comparison', () => button('Compare', async () => {
+    const { differences } = await api('POST', '/compare', { timeline_ids: timelines.slice(0, 2).map((item) => item.id) });
+    const bars = differences.slice(0, 6).map((_, index) => `<rect x="${index * 20}" y="10" width="15" height="50"/>`);
+    panel.innerHTML = `<svg class="recharts-surface" width="200" height="80">${bars.join('')}</svg>`;
+  }));
+  show('Rules', () => form(field('Food production', 'food', 'type="number" value="2"'), 'Save rules', async () => {}));
+  show('Events', () => button('Add event', () => form(field('Event name', 'name') + field('Tick', 'tick', 'type="number"'), 'Save event', async () => {})));
+  show('Import and export', () => {
+    panel.innerHTML = '<label>Import document <input type="file"></label>';
+    button('Export', async () => {
+      const data = await api('GET', `/universes/${universe.id}/export`);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+      link.download = 'universe.json';
+      link.click();
+    });
+  });
+}
+
+async function start() {
+  if (location.pathname === '/register') return register();
+  if (location.pathname === '/login') return login();
+  await dashboard();
+}
+start().catch(() => location.assign('/login'));
+</script>
+</body>
+</html>

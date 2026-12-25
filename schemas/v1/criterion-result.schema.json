@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:criterion-result",
+  "$defs": {
+    "Status": {
+      "enum": [
+        "passed",
+        "partially_passed",
+        "failed",
+        "not_tested",
+        "not_applicable",
+        "blocked",
+        "infrastructure_error",
+        "requires_manual_review"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "criterion_id": {
+      "title": "Criterion Id",
+      "type": "string"
+    },
+    "category_id": {
+      "title": "Category Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/Status"
+    },
+    "required_for_ranking": {
+      "title": "Required For Ranking",
+      "type": "boolean"
+    },
+    "points_available": {
+      "minimum": 0,
+      "title": "Points Available",
+      "type": "number"
+    },
+    "points_awarded": {
+      "minimum": 0,
+      "title": "Points Awarded",
+      "type": "number"
+    },
+    "points_lost": {
+      "minimum": 0,
+      "title": "Points Lost",
+      "type": "number"
+    },
+    "points_unresolved": {
+      "minimum": 0,
+      "title": "Points Unresolved",
+      "type": "number"
+    },
+    "points_not_applicable": {
+      "minimum": 0,
+      "title": "Points Not Applicable",
+      "type": "number"
+    },
+    "check_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Check Ids",
+      "type": "array"
+    },
+    "unresolved_check_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unresolved Check Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "criterion_id",
+    "category_id",
+    "title",
+    "status",
+    "required_for_ranking",
+    "points_available",
+    "points_awarded",
+    "points_lost",
+    "points_unresolved",
+    "points_not_applicable",
+    "check_ids",
+    "unresolved_check_ids"
+  ],
+  "title": "CriterionResult",
+  "type": "object"
+}

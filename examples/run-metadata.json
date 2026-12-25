@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "example-alpha-1",
+  "model_id": "synthetic/alpha",
+  "model_slug": "alpha",
+  "provider": "synthetic",
+  "agent_harness": "example-harness",
+  "agent_harness_version": null,
+  "wave": "example",
+  "attempt": 1,
+  "attempt_count": 1,
+  "baseline_commit": "1a786d5e5886067f220e873083dacf83e4cc322c",
+  "implementation_commit": "68820175fd2555598baaeb528932d5575998697b",
+  "prompt_sha256": "1e8508716009ba54e57f303433f1cba5ab430ec0eaf5760e489663d1c6c0059e",
+  "timing": {
+    "started_at": "2026-01-16T12:00:00Z",
+    "finished_at": "2026-01-16T13:55:00Z",
+    "wall_clock_seconds": 6900.0,
+    "implementation_seconds": 6000.0,
+    "provider_waiting_seconds": 900.0
+  },
+  "tokens": {
+    "input_tokens": 4200000,
+    "output_tokens": 310000,
+    "cache_read_tokens": null,
+    "cache_write_tokens": null,
+    "reasoning_tokens": null,
+    "total_tokens": 4510000
+  },
+  "request_count": 840,
+  "failed_request_count": 6,
+  "interruptions": [
+    {
+      "kind": "rate_limit",
+      "started_at": "2026-01-16T12:00:00Z",
+      "duration_seconds": 900.0,
+      "description": null
+    }
+  ],
+  "synthetic": true
+}

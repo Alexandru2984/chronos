@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "integration",
+  "state": "completed",
+  "message": null,
+  "started_at": "2026-01-15T12:00:00Z",
+  "duration_seconds": 42.0,
+  "results": [
+    {
+      "check_id": "SEC-07.state-survives-restart",
+      "suite": "integration",
+      "status": "failed",
+      "fraction": 0.0,
+      "attribution": "participant",
+      "message": "Synthetic example of a defect",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-07.state-survives-restart.jsonl",
+          "sha256": "478409531d15685737809e45591723682233e7d0c5c61d67e4cfa6223cd8b54d",
+          "description": "Redacted HTTP exchanges recorded for SEC-07.state-survives-restart"
+        }
+      ],
+      "duration_ms": 418.159
+    },
+    {
+      "check_id": "SEC-07.session-survives-restart",
+      "suite": "integration",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-07.session-survives-restart.jsonl",
+          "sha256": "2fb0c3118de0919c4b6b23843dfb205545ac8cb045eaa25efa6968057d731c28",
+          "description": "Redacted HTTP exchanges recorded for SEC-07.session-survives-restart"
+        }
+      ],
+      "duration_ms": 224.337
+    },
+    {
+      "check_id": "SEC-07.migrations-rerun",
+      "suite": "integration",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-07.migrations-rerun.jsonl",
+          "sha256": "a646080d6b7fbf692f8cb0cce75a77a85aba01a56c879c834a51fb75e0f3b0c5",
+          "description": "Redacted HTTP exchanges recorded for SEC-07.migrations-rerun"
+        }
+      ],
+      "duration_ms": 63.949
+    },
+    {
+      "check_id": "SEC-07.job-recovery",
+      "suite": "integration",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-07.job-recovery.jsonl",
+          "sha256": "a49d3116a0925fd0e2f8283cca37d4ed7f19266a83a3cf60ce336e9a503704d4",
+          "description": "Redacted HTTP exchanges recorded for SEC-07.job-recovery"
+        }
+      ],
+      "duration_ms": 281.019
+    },
+    {
+      "check_id": "SEC-07.event-idempotency",
+      "suite": "integration",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-07.event-idempotency.jsonl",
+          "sha256": "6cde87b3c72c00c03d9a41d2f23bb60f8ec59ed2391ac63b89ced74bc3e8e8c1",
+          "description": "Redacted HTTP exchanges recorded for SEC-07.event-idempotency"
+        }
+      ],
+      "duration_ms": 272.08
+    },
+    {
+      "check_id": "SEC-07.branch-isolation",
+      "suite": "integration",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-07.branch-isolation.jsonl",
+          "sha256": "51500e167ffb49e0b1cdcc57220da4b7218dcfe9b5df09b920c38da92df257b6",
+          "description": "Redacted HTTP exchanges recorded for SEC-07.branch-isolation"
+        }
+      ],
+      "duration_ms": 384.95
+    },
+    {
+      "check_id": "SEC-07.import-atomicity",
+      "suite": "integration",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-07.import-atomicity.jsonl",
+          "sha256": "b10e6c568a3a34374d80277dd586068ff8d26866126dc4cfc835d8d6ba0284fa",
+          "description": "Redacted HTTP exchanges recorded for SEC-07.import-atomicity"
+        }
+      ],
+      "duration_ms": 270.506
+    },
+    {
+      "check_id": "SEC-07.concurrent-advance",
+      "suite": "integration",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-07.concurrent-advance.jsonl",
+          "sha256": "b1fd21fafd898de12cb4407af13c279af428cf6a4ad5f4581c62bc2568ca40e5",
+          "description": "Redacted HTTP exchanges recorded for SEC-07.concurrent-advance"
+        }
+      ],
+      "duration_ms": 25.192
+    }
+  ]
+}

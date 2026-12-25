@@ -598,6 +598,7 @@ ROUTES: list[Route] = [
     _route("POST", "/api/v1/universes/{universe}/restore", "restore_universe"),
     _route("POST", "/api/v1/universes/{universe}/duplicate", "duplicate_universe"),
     _route("POST", "/api/v1/universes/{universe}/shares", "share_universe"),
+    _route("POST", "/api/v1/universes/{universe}/factions", "create_faction"),
     _route("GET", "/api/v1/universes/{universe}/timelines", "list_timelines"),
     _route("POST", "/api/v1/universes/{universe}/timelines", "create_timeline"),
     _route("GET", "/api/v1/timelines/{timeline}", "get_timeline"),
@@ -695,6 +696,17 @@ class Endpoints:
             raise invalid("unknown account")
         world.readers.add(reader.id)
         return 201, {"id": self.target.identifier("shr"), "permission": "read"}
+
+    def create_faction(self, user: User, universe: str, body: dict[str, Any], **_: Any) -> Result:
+        """Extends the stored definition for the UI fixture; existing history is unaffected."""
+        world = self.target.world(user, universe, write=True)
+        values = {name: body.get(name) for name in STATE_FIELDS}
+        added = {"key": body.get("name"), **values}
+        existing = world.definition.model_dump()
+        world.definition = Definition.model_validate(
+            {**existing, "factions": [*existing["factions"], added]}
+        )
+        return 201, self.target.world_view(world)
 
     def list_timelines(self, user: User, universe: str, **_: Any) -> Result:
         world = self.target.world(user, universe)
@@ -881,6 +893,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/__synthetic/restart" and self.command == "POST":
                 target.restart()
                 return self._reply(200, {"status": "restarted"})
+            if path == "/favicon.ico":
+                return self._reply(204, None)
             if not path.startswith("/api/"):
                 return self._reply(200, UI_PAGE.read_bytes())
             stream = re.fullmatch(r"/api/v1/jobs/([^/]+)/stream", path)

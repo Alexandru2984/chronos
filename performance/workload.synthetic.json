@@ -1,0 +1,17 @@
+{
+  "workload_version": "1.0.0-synthetic",
+  "description": "Minimal workload that verifies the measuring machinery with the synthetic target.",
+  "repetitions": 2,
+  "warmup_seconds": 0.1,
+  "measurement_seconds": 0.5,
+  "cooldown_seconds": 0,
+  "read_concurrency": 2,
+  "simulation_factions": 5,
+  "simulation_ticks": 100,
+  "snapshot_samples": 5,
+  "fork_samples": 3,
+  "comparison_samples": 3,
+  "exchange_samples": 2,
+  "resource_sample_seconds": 0.2,
+  "maximum_load_per_cpu": 64
+}

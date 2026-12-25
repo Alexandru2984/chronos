@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0.0",
+  "model_id": "synthetic/alpha",
+  "provider": "synthetic",
+  "agent_harness": "example-harness",
+  "wave": "example",
+  "synthetic": true,
+  "runs": [
+    {
+      "run_id": "example-alpha-1",
+      "evaluation_id": "example-alpha-1-20260115T120000Z",
+      "attempt": 1,
+      "implementation_commit": "68820175fd2555598baaeb528932d5575998697b",
+      "score": {
+        "points_available": 100,
+        "points_awarded": 93.9078,
+        "points_lost": 6.0922,
+        "points_unresolved": 0.0,
+        "points_not_applicable": 0.0,
+        "minimum": 93.9078,
+        "maximum": 93.9078,
+        "definitive": true,
+        "blocking_reasons": []
+      },
+      "categories": [
+        {
+          "category_id": "SIM",
+          "title": "Simulation correctness",
+          "points_available": 25.0,
+          "points_awarded": 24.5,
+          "points_lost": 0.5,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "FUNC",
+          "title": "Functional completeness",
+          "points_available": 20.0,
+          "points_awarded": 18.4364,
+          "points_lost": 1.5636,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "ARCH",
+          "title": "Architecture and code quality",
+          "points_available": 15.0,
+          "points_awarded": 13.3214,
+          "points_lost": 1.6786,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "SEC",
+          "title": "Security and data integrity",
+          "points_available": 10.0,
+          "points_awarded": 9.15,
+          "points_lost": 0.85,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "UI",
+          "title": "UI and UX",
+          "points_available": 10.0,
+          "points_awarded": 9.5,
+          "points_lost": 0.5,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "TEST",
+          "title": "Automated testing",
+          "points_available": 10.0,
+          "points_awarded": 9.0,
+          "points_lost": 1.0,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "PERF",
+          "title": "Performance",
+          "points_available": 5.0,
+          "points_awarded": 5.0,
+          "points_lost": 0.0,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "DEP",
+          "title": "Deployment and documentation",
+          "points_available": 5.0,
+          "points_awarded": 5.0,
+          "points_lost": 0.0,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        }
+      ],
+      "resolved_ratio": 1.0,
+      "timing": {
+        "started_at": "2026-01-16T12:00:00Z",
+        "finished_at": "2026-01-16T13:55:00Z",
+        "wall_clock_seconds": 6900.0,
+        "implementation_seconds": 6000.0,
+        "provider_waiting_seconds": 900.0
+      },
+      "tokens": {
+        "input_tokens": 4200000,
+        "output_tokens": 310000,
+        "cache_read_tokens": null,
+        "cache_write_tokens": null,
+        "reasoning_tokens": null,
+        "total_tokens": 4510000
+      },
+      "request_count": 840,
+      "missing_data": [
+        "agent_harness_version",
+        "tokens.cache_read_tokens",
+        "tokens.cache_write_tokens",
+        "tokens.reasoning_tokens"
+      ]
+    },
+    {
+      "run_id": "example-alpha-2",
+      "evaluation_id": "example-alpha-2-20260115T120000Z",
+      "attempt": 2,
+      "implementation_commit": "4a4a47c98994933540a4ca9365411c01d5340adb",
+      "score": {
+        "points_available": 100,
+        "points_awarded": 87.3643,
+        "points_lost": 12.6357,
+        "points_unresolved": 0.0,
+        "points_not_applicable": 0.0,
+        "minimum": 87.3643,
+        "maximum": 87.3643,
+        "definitive": true,
+        "blocking_reasons": []
+      },
+      "categories": [
+        {
+          "category_id": "SIM",
+          "title": "Simulation correctness",
+          "points_available": 25.0,
+          "points_awarded": 20.8,
+          "points_lost": 4.2,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "FUNC",
+          "title": "Functional completeness",
+          "points_available": 20.0,
+          "points_awarded": 17.881,
+          "points_lost": 2.119,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "ARCH",
+          "title": "Architecture and code quality",
+          "points_available": 15.0,
+          "points_awarded": 12.9167,
+          "points_lost": 2.0833,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "SEC",
+          "title": "Security and data integrity",
+          "points_available": 10.0,
+          "points_awarded": 8.85,
+          "points_lost": 1.15,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "UI",
+          "title": "UI and UX",
+          "points_available": 10.0,
+          "points_awarded": 7.75,
+          "points_lost": 2.25,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "TEST",
+          "title": "Automated testing",
+          "points_available": 10.0,
+          "points_awarded": 9.5,
+          "points_lost": 0.5,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "PERF",
+          "title": "Performance",
+          "points_available": 5.0,
+          "points_awarded": 5.0,
+          "points_lost": 0.0,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        },
+        {
+          "category_id": "DEP",
+          "title": "Deployment and documentation",
+          "points_available": 5.0,
+          "points_awarded": 4.6667,
+          "points_lost": 0.3333,
+          "points_unresolved": 0.0,
+          "points_not_applicable": 0.0
+        }
+      ],
+      "resolved_ratio": 1.0,
+      "timing": {
+        "started_at": "2026-01-17T12:00:00Z",
+        "finished_at": "2026-01-17T14:05:00Z",
+        "wall_clock_seconds": 7500.0,
+        "implementation_seconds": 6600.0,
+        "provider_waiting_seconds": 900.0
+      },
+      "tokens": {
+        "input_tokens": 4200000,
+        "output_tokens": 310000,
+        "cache_read_tokens": null,
+        "cache_write_tokens": null,
+        "reasoning_tokens": null,
+        "total_tokens": 4510000
+      },
+      "request_count": 840,
+      "missing_data": [
+        "agent_harness_version",
+        "tokens.cache_read_tokens",
+        "tokens.cache_write_tokens",
+        "tokens.reasoning_tokens"
+      ]
+    }
+  ],
+  "awarded": {
+    "mean": 90.636,
+    "minimum": 87.3643,
+    "maximum": 93.9078,
+    "standard_deviation": 4.627
+  },
+  "bound_minimum": 90.636,
+  "bound_maximum": 90.636,
+  "definitive": true
+}

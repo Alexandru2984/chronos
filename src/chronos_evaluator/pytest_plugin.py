@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import traceback
 from collections import Counter
 from collections.abc import Callable, Generator, Iterator
@@ -14,7 +13,7 @@ import pytest
 from chronos_evaluator.adapter import Adapter, load_adapter
 from chronos_evaluator.client import Api
 from chronos_evaluator.evidence import EvidenceRecorder
-from chronos_evaluator.lab import Account, Lab
+from chronos_evaluator.lab import Account, Lab, open_lab, synthetic_account
 from chronos_evaluator.lifecycle import Deployment
 from chronos_evaluator.outcomes import NotTested, Outcome, Partial, ParticipantFailure
 from chronos_evaluator.results import Attribution, CheckResult, Status
@@ -163,12 +162,11 @@ class EvaluationPlugin:
     def new_account(self) -> Callable[[str], Account]:
         """Reproducible synthetic identities that are unique to this evaluation."""
         identity = f"{self.session.evaluation_id}/{self.session.suite.value}"
-        nonce = hashlib.sha256(identity.encode()).hexdigest()[:10]
 
         def create(label: str) -> Account:
-            password = f"Synthetic-{nonce}-{label}-9!"
-            self.recorder.redactor.register(password)
-            return Account(f"{label}-{nonce}@example.com", f"{label}_{nonce}", password)
+            account = synthetic_account(identity, label)
+            self.recorder.redactor.register(account.password)
+            return account
 
         return create
 
@@ -178,17 +176,8 @@ class EvaluationPlugin:
         opened: list[Api] = []
 
         def create(label: str) -> Lab:
-            account = new_account(label)
-            api = self._api()
-            opened.append(api)
-            credentials = {
-                "email": account.email,
-                "username": account.username,
-                "password": account.password,
-            }
-            api.expect("register", **credentials)
-            api.adopt_token(api.expect("login", **credentials))
-            return Lab(api, account, job_timeout=self.session.job_timeout)
+            opened.append(self._api())
+            return open_lab(opened[-1], new_account(label), job_timeout=self.session.job_timeout)
 
         yield create
         for api in opened:

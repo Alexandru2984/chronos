@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "rank": 1,
+  "model_id": "synthetic/alpha",
+  "provider": "synthetic",
+  "agent_harness": "example-harness",
+  "run_count": 2,
+  "score": 90.636,
+  "score_minimum": 90.636,
+  "score_maximum": 90.636,
+  "category_scores": {
+    "SIM": 22.65,
+    "FUNC": 18.1587,
+    "ARCH": 13.1191,
+    "SEC": 9.0,
+    "UI": 8.625,
+    "TEST": 9.25,
+    "PERF": 5.0,
+    "DEP": 4.8333
+  },
+  "definitive": true
+}

@@ -1,0 +1,2057 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:evaluation-report",
+  "$defs": {
+    "AdapterInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "default",
+            "verified",
+            "synthetic"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "documented_variations": {
+          "description": "Operations that differ from the default adapter",
+          "items": {
+            "type": "string"
+          },
+          "title": "Documented Variations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "status",
+        "sha256"
+      ],
+      "title": "AdapterInfo",
+      "type": "object"
+    },
+    "AppliedOverride": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "title": "Check Id",
+          "type": "string"
+        },
+        "reviewer": {
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "justification": {
+          "title": "Justification",
+          "type": "string"
+        },
+        "original_status": {
+          "$ref": "#/$defs/Status"
+        },
+        "original_fraction": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Original Fraction"
+        },
+        "original_message": {
+          "title": "Original Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check_id",
+        "reviewer",
+        "justification",
+        "original_status",
+        "original_fraction",
+        "original_message"
+      ],
+      "title": "AppliedOverride",
+      "type": "object"
+    },
+    "Attribution": {
+      "description": "Who is responsible for a result that is not a pass.",
+      "enum": [
+        "participant",
+        "evaluator",
+        "environment",
+        "undetermined"
+      ],
+      "title": "Attribution",
+      "type": "string"
+    },
+    "BrowserIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "console_error",
+            "page_error",
+            "failed_request"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "page",
+        "message"
+      ],
+      "title": "BrowserIssue",
+      "type": "object"
+    },
+    "BrowserResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "suite": {
+          "const": "browser",
+          "default": "browser",
+          "title": "Suite",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/SuiteState"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Results",
+          "type": "array"
+        },
+        "browser": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Browser"
+        },
+        "screenshots": {
+          "items": {
+            "$ref": "#/$defs/ScreenshotMetadata"
+          },
+          "title": "Screenshots",
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/BrowserIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state",
+        "results"
+      ],
+      "title": "BrowserResult",
+      "type": "object"
+    },
+    "CategoryScore": {
+      "additionalProperties": false,
+      "properties": {
+        "category_id": {
+          "title": "Category Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "points_available": {
+          "minimum": 0,
+          "title": "Points Available",
+          "type": "number"
+        },
+        "points_awarded": {
+          "minimum": 0,
+          "title": "Points Awarded",
+          "type": "number"
+        },
+        "points_lost": {
+          "minimum": 0,
+          "title": "Points Lost",
+          "type": "number"
+        },
+        "points_unresolved": {
+          "minimum": 0,
+          "title": "Points Unresolved",
+          "type": "number"
+        },
+        "points_not_applicable": {
+          "minimum": 0,
+          "title": "Points Not Applicable",
+          "type": "number"
+        }
+      },
+      "required": [
+        "category_id",
+        "title",
+        "points_available",
+        "points_awarded",
+        "points_lost",
+        "points_unresolved",
+        "points_not_applicable"
+      ],
+      "title": "CategoryScore",
+      "type": "object"
+    },
+    "CheckResult": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "title": "Check Id",
+          "type": "string"
+        },
+        "suite": {
+          "$ref": "#/$defs/Suite"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "fraction": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Score fraction; null unless the check was scored",
+          "title": "Fraction"
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Attribution"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": true,
+          "title": "Details",
+          "type": "object"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        }
+      },
+      "required": [
+        "check_id",
+        "suite",
+        "status",
+        "message"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "checks_total": {
+          "minimum": 0,
+          "title": "Checks Total",
+          "type": "integer"
+        },
+        "checks_by_status": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Status"
+          },
+          "title": "Checks By Status",
+          "type": "object"
+        },
+        "points_resolved": {
+          "minimum": 0,
+          "title": "Points Resolved",
+          "type": "number"
+        },
+        "points_unresolved": {
+          "minimum": 0,
+          "title": "Points Unresolved",
+          "type": "number"
+        },
+        "resolved_ratio": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Resolved Ratio",
+          "type": "number"
+        },
+        "unresolved_criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unresolved Criteria",
+          "type": "array"
+        },
+        "required_unresolved_criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Unresolved Criteria",
+          "type": "array"
+        }
+      },
+      "required": [
+        "checks_total",
+        "checks_by_status",
+        "points_resolved",
+        "points_unresolved",
+        "resolved_ratio",
+        "unresolved_criteria",
+        "required_unresolved_criteria"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "CriterionResult": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "category_id": {
+          "title": "Category Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "required_for_ranking": {
+          "title": "Required For Ranking",
+          "type": "boolean"
+        },
+        "points_available": {
+          "minimum": 0,
+          "title": "Points Available",
+          "type": "number"
+        },
+        "points_awarded": {
+          "minimum": 0,
+          "title": "Points Awarded",
+          "type": "number"
+        },
+        "points_lost": {
+          "minimum": 0,
+          "title": "Points Lost",
+          "type": "number"
+        },
+        "points_unresolved": {
+          "minimum": 0,
+          "title": "Points Unresolved",
+          "type": "number"
+        },
+        "points_not_applicable": {
+          "minimum": 0,
+          "title": "Points Not Applicable",
+          "type": "number"
+        },
+        "check_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Check Ids",
+          "type": "array"
+        },
+        "unresolved_check_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unresolved Check Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "category_id",
+        "title",
+        "status",
+        "required_for_ranking",
+        "points_available",
+        "points_awarded",
+        "points_lost",
+        "points_unresolved",
+        "points_not_applicable",
+        "check_ids",
+        "unresolved_check_ids"
+      ],
+      "title": "CriterionResult",
+      "type": "object"
+    },
+    "EnvironmentMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "operating_system": {
+          "title": "Operating System",
+          "type": "string"
+        },
+        "kernel": {
+          "title": "Kernel",
+          "type": "string"
+        },
+        "architecture": {
+          "title": "Architecture",
+          "type": "string"
+        },
+        "cpu_count": {
+          "minimum": 1,
+          "title": "Cpu Count",
+          "type": "integer"
+        },
+        "memory_total_mib": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Total Mib"
+        },
+        "python_version": {
+          "title": "Python Version",
+          "type": "string"
+        },
+        "node_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Version"
+        },
+        "docker_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Docker Version"
+        },
+        "load_before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostLoad"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "load_after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostLoad"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "captured_at",
+        "operating_system",
+        "kernel",
+        "architecture",
+        "cpu_count",
+        "python_version"
+      ],
+      "title": "EnvironmentMetadata",
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "description": "Relative to the run directory",
+              "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Artifact inside the run directory",
+          "title": "Path"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "description"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "FunctionalResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "suite": {
+          "const": "functional",
+          "default": "functional",
+          "title": "Suite",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/SuiteState"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state",
+        "results"
+      ],
+      "title": "FunctionalResult",
+      "type": "object"
+    },
+    "HostLoad": {
+      "additionalProperties": false,
+      "properties": {
+        "load_1m": {
+          "minimum": 0,
+          "title": "Load 1M",
+          "type": "number"
+        },
+        "load_5m": {
+          "minimum": 0,
+          "title": "Load 5M",
+          "type": "number"
+        },
+        "load_15m": {
+          "minimum": 0,
+          "title": "Load 15M",
+          "type": "number"
+        },
+        "memory_available_mib": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Available Mib"
+        }
+      },
+      "required": [
+        "load_1m",
+        "load_5m",
+        "load_15m"
+      ],
+      "title": "HostLoad",
+      "type": "object"
+    },
+    "IntegrationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "suite": {
+          "const": "integration",
+          "default": "integration",
+          "title": "Suite",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/SuiteState"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state",
+        "results"
+      ],
+      "title": "IntegrationResult",
+      "type": "object"
+    },
+    "ManualReview": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "reviewer": {
+          "description": "Pseudonymous reviewer identifier",
+          "minLength": 1,
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "reviewed_at": {
+          "format": "date-time",
+          "title": "Reviewed At",
+          "type": "string"
+        },
+        "rubric_version": {
+          "title": "Rubric Version",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/ReviewEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "reviewer",
+        "reviewed_at",
+        "rubric_version",
+        "entries"
+      ],
+      "title": "ManualReview",
+      "type": "object"
+    },
+    "Measurement": {
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Median across repetitions; null when unavailable",
+          "title": "Value"
+        },
+        "repetitions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Repetitions",
+          "type": "array"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "coefficient_of_variation": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coefficient Of Variation"
+        },
+        "sample_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Sample Count",
+          "type": "integer"
+        },
+        "missing_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Missing Reason"
+        }
+      },
+      "required": [
+        "metric",
+        "unit",
+        "value",
+        "repetitions"
+      ],
+      "title": "Measurement",
+      "type": "object"
+    },
+    "PerformanceResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "suite": {
+          "const": "performance",
+          "default": "performance",
+          "title": "Suite",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/SuiteState"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Results",
+          "type": "array"
+        },
+        "workload_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Workload Version"
+        },
+        "workload_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Workload Sha256"
+        },
+        "measurements": {
+          "items": {
+            "$ref": "#/$defs/Measurement"
+          },
+          "title": "Measurements",
+          "type": "array"
+        },
+        "environment_warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Environment Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state",
+        "results"
+      ],
+      "title": "PerformanceResult",
+      "type": "object"
+    },
+    "ProviderInterruption": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "rate_limit",
+            "quota",
+            "outage",
+            "timeout",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ProviderInterruption",
+      "type": "object"
+    },
+    "ReviewEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "title": "Check Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "partially_passed",
+            "failed",
+            "not_applicable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "fraction": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fraction"
+        },
+        "justification": {
+          "minLength": 20,
+          "title": "Justification",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "overrides_automated": {
+          "default": false,
+          "description": "Required to replace a scored automated result, e.g. for an evaluator defect",
+          "title": "Overrides Automated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "check_id",
+        "status",
+        "justification",
+        "evidence"
+      ],
+      "title": "ReviewEntry",
+      "type": "object"
+    },
+    "RunMetadata": {
+      "additionalProperties": false,
+      "description": "Supplied by the benchmark operator; unknown values stay null, never estimated.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_slug": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Slug"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider"
+        },
+        "agent_harness": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Harness"
+        },
+        "agent_harness_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Harness Version"
+        },
+        "wave": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wave"
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ordinal of this run among runs of the same model",
+          "title": "Attempt"
+        },
+        "attempt_count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Agent sessions or restarts needed to complete the run",
+          "title": "Attempt Count"
+        },
+        "baseline_commit": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Baseline Commit"
+        },
+        "implementation_commit": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Implementation Commit"
+        },
+        "prompt_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Sha256"
+        },
+        "timing": {
+          "$ref": "#/$defs/RunTiming"
+        },
+        "tokens": {
+          "$ref": "#/$defs/TokenUsage"
+        },
+        "request_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Count"
+        },
+        "failed_request_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failed Request Count"
+        },
+        "interruptions": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProviderInterruption"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null when unknown; an empty list means none occurred",
+          "title": "Interruptions"
+        },
+        "synthetic": {
+          "default": false,
+          "description": "True for evaluator-generated examples",
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "run_id",
+        "model_id"
+      ],
+      "title": "RunMetadata",
+      "type": "object"
+    },
+    "RunTiming": {
+      "additionalProperties": false,
+      "description": "Implementation time is always separated from time spent waiting for the provider.",
+      "properties": {
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finished At"
+        },
+        "wall_clock_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wall Clock Seconds"
+        },
+        "implementation_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Implementation Seconds"
+        },
+        "provider_waiting_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider Waiting Seconds"
+        }
+      },
+      "title": "RunTiming",
+      "type": "object"
+    },
+    "Score": {
+      "additionalProperties": false,
+      "description": "Points are never redistributed: the five buckets always total the points available.",
+      "properties": {
+        "points_available": {
+          "const": 100,
+          "default": 100,
+          "title": "Points Available",
+          "type": "integer"
+        },
+        "points_awarded": {
+          "minimum": 0,
+          "title": "Points Awarded",
+          "type": "number"
+        },
+        "points_lost": {
+          "minimum": 0,
+          "title": "Points Lost",
+          "type": "number"
+        },
+        "points_unresolved": {
+          "minimum": 0,
+          "title": "Points Unresolved",
+          "type": "number"
+        },
+        "points_not_applicable": {
+          "minimum": 0,
+          "title": "Points Not Applicable",
+          "type": "number"
+        },
+        "minimum": {
+          "description": "Score if every unresolved point were lost",
+          "minimum": 0,
+          "title": "Minimum",
+          "type": "number"
+        },
+        "maximum": {
+          "description": "Score if every unresolved point were awarded",
+          "minimum": 0,
+          "title": "Maximum",
+          "type": "number"
+        },
+        "definitive": {
+          "title": "Definitive",
+          "type": "boolean"
+        },
+        "blocking_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocking Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "points_awarded",
+        "points_lost",
+        "points_unresolved",
+        "points_not_applicable",
+        "minimum",
+        "maximum",
+        "definitive",
+        "blocking_reasons"
+      ],
+      "title": "Score",
+      "type": "object"
+    },
+    "ScreenshotMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "path": {
+          "description": "Relative to the run directory",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "string"
+        },
+        "viewport": {
+          "enum": [
+            "desktop-1440x900",
+            "laptop-1280x800",
+            "mobile-390x844"
+          ],
+          "title": "Viewport",
+          "type": "string"
+        },
+        "width": {
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "page",
+        "viewport",
+        "width",
+        "height"
+      ],
+      "title": "ScreenshotMetadata",
+      "type": "object"
+    },
+    "SecurityResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "suite": {
+          "const": "security",
+          "default": "security",
+          "title": "Suite",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/SuiteState"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state",
+        "results"
+      ],
+      "title": "SecurityResult",
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "passed",
+        "partially_passed",
+        "failed",
+        "not_tested",
+        "not_applicable",
+        "blocked",
+        "infrastructure_error",
+        "requires_manual_review"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "Suite": {
+      "description": "Producer responsible for the result of a check.",
+      "enum": [
+        "functional",
+        "integration",
+        "security",
+        "browser",
+        "performance",
+        "static",
+        "test_evidence",
+        "manual"
+      ],
+      "title": "Suite",
+      "type": "string"
+    },
+    "SuiteResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "suite": {
+          "$ref": "#/$defs/Suite"
+        },
+        "state": {
+          "$ref": "#/$defs/SuiteState"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "suite",
+        "state",
+        "results"
+      ],
+      "title": "SuiteResult",
+      "type": "object"
+    },
+    "SuiteState": {
+      "enum": [
+        "completed",
+        "partial",
+        "not_run",
+        "infrastructure_error"
+      ],
+      "title": "SuiteState",
+      "type": "string"
+    },
+    "TokenUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "input_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Tokens"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "cache_read_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cache Read Tokens"
+        },
+        "cache_write_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cache Write Tokens"
+        },
+        "reasoning_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reasoning Tokens"
+        },
+        "total_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Tokens"
+        }
+      },
+      "title": "TokenUsage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Complete, self-contained result of evaluating one run.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "evaluation_id": {
+      "title": "Evaluation Id",
+      "type": "string"
+    },
+    "evaluator_version": {
+      "title": "Evaluator Version",
+      "type": "string"
+    },
+    "rubric_version": {
+      "title": "Rubric Version",
+      "type": "string"
+    },
+    "rubric_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Rubric Sha256",
+      "type": "string"
+    },
+    "freeze_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Digest of the frozen evaluation assets; null if they differ",
+      "title": "Freeze Sha256"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "finished_at": {
+      "format": "date-time",
+      "title": "Finished At",
+      "type": "string"
+    },
+    "evaluation_duration_seconds": {
+      "minimum": 0,
+      "title": "Evaluation Duration Seconds",
+      "type": "number"
+    },
+    "run": {
+      "$ref": "#/$defs/RunMetadata"
+    },
+    "environment": {
+      "$ref": "#/$defs/EnvironmentMetadata"
+    },
+    "adapter": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AdapterInfo"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "selected_checks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Selected Checks",
+      "type": "array"
+    },
+    "suites": {
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FunctionalResult"
+          },
+          {
+            "$ref": "#/$defs/IntegrationResult"
+          },
+          {
+            "$ref": "#/$defs/SecurityResult"
+          },
+          {
+            "$ref": "#/$defs/BrowserResult"
+          },
+          {
+            "$ref": "#/$defs/PerformanceResult"
+          },
+          {
+            "$ref": "#/$defs/SuiteResult"
+          }
+        ]
+      },
+      "title": "Suites",
+      "type": "array"
+    },
+    "manual_reviews": {
+      "items": {
+        "$ref": "#/$defs/ManualReview"
+      },
+      "title": "Manual Reviews",
+      "type": "array"
+    },
+    "overrides": {
+      "items": {
+        "$ref": "#/$defs/AppliedOverride"
+      },
+      "title": "Overrides",
+      "type": "array"
+    },
+    "checks": {
+      "description": "Effective result of every rubric check",
+      "items": {
+        "$ref": "#/$defs/CheckResult"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "criteria": {
+      "items": {
+        "$ref": "#/$defs/CriterionResult"
+      },
+      "title": "Criteria",
+      "type": "array"
+    },
+    "categories": {
+      "items": {
+        "$ref": "#/$defs/CategoryScore"
+      },
+      "title": "Categories",
+      "type": "array"
+    },
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "score": {
+      "$ref": "#/$defs/Score"
+    },
+    "missing_data": {
+      "description": "Metadata paths without a known value",
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Data",
+      "type": "array"
+    }
+  },
+  "required": [
+    "evaluation_id",
+    "evaluator_version",
+    "rubric_version",
+    "rubric_sha256",
+    "started_at",
+    "finished_at",
+    "evaluation_duration_seconds",
+    "run",
+    "environment",
+    "selected_checks",
+    "suites",
+    "checks",
+    "criteria",
+    "categories",
+    "coverage",
+    "score",
+    "missing_data"
+  ],
+  "title": "EvaluationReport",
+  "type": "object"
+}

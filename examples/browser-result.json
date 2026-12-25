@@ -1,0 +1,335 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "browser",
+  "state": "completed",
+  "message": null,
+  "started_at": "2026-01-15T12:00:00Z",
+  "duration_seconds": 42.0,
+  "results": [
+    {
+      "check_id": "UI-01.register-login",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 127.884
+    },
+    {
+      "check_id": "UI-01.create-universe",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 31.01
+    },
+    {
+      "check_id": "UI-01.manage-factions",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 101.355
+    },
+    {
+      "check_id": "UI-01.run-simulation",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 180.092
+    },
+    {
+      "check_id": "UI-02.timeline-graph",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 110.574
+    },
+    {
+      "check_id": "UI-02.branch-timeline",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 82.224
+    },
+    {
+      "check_id": "UI-02.inspect-snapshot",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 205.461
+    },
+    {
+      "check_id": "UI-02.comparison-charts",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 240.246
+    },
+    {
+      "check_id": "UI-03.rule-editor",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 370.999
+    },
+    {
+      "check_id": "UI-03.event-editor",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 294.357
+    },
+    {
+      "check_id": "UI-03.import-export",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 37.157
+    },
+    {
+      "check_id": "UI-04.form-errors",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 301.817
+    },
+    {
+      "check_id": "UI-04.clean-console",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 207.892
+    },
+    {
+      "check_id": "UI-05.no-overflow",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 283.24
+    },
+    {
+      "check_id": "UI-06.labelled-controls",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 302.557
+    },
+    {
+      "check_id": "UI-06.keyboard-login",
+      "suite": "browser",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "screenshots/desktop-1440x900/dashboard.png",
+          "sha256": "53f64f098e2606b24404b8e9c153fc70eba6cfe6b89b5b4eed29c649e52e7819",
+          "description": "View"
+        }
+      ],
+      "duration_ms": 179.203
+    }
+  ],
+  "browser": "chromium (example)",
+  "screenshots": [
+    {
+      "schema_version": "1.0.0",
+      "path": "screenshots/desktop-1440x900/dashboard.png",
+      "sha256": "ae1bf0fed32c7c0ec6643d16f168340b7c6485f934ff5272114be84398bf1ea2",
+      "page": "dashboard",
+      "viewport": "desktop-1440x900",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "schema_version": "1.0.0",
+      "path": "screenshots/laptop-1280x800/dashboard.png",
+      "sha256": "c15842b45ea2b27e8fc6b6efc74c117b55fe9ebd43d1c81fe2713fcb40b0a4ee",
+      "page": "dashboard",
+      "viewport": "laptop-1280x800",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "schema_version": "1.0.0",
+      "path": "screenshots/mobile-390x844/dashboard.png",
+      "sha256": "034aa27ccb2a87a07086e17c9eb9179677b83397caef2aef5438e59da2691aa1",
+      "page": "dashboard",
+      "viewport": "mobile-390x844",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "issues": [
+    {
+      "kind": "console_error",
+      "page": "/",
+      "message": "Synthetic example of an error"
+    }
+  ]
+}

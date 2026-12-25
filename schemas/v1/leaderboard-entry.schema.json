@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:leaderboard-entry",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "rank": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null while the leaderboard is provisional; ties share a rank",
+      "title": "Rank"
+    },
+    "model_id": {
+      "title": "Model Id",
+      "type": "string"
+    },
+    "provider": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Provider"
+    },
+    "agent_harness": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Agent Harness"
+    },
+    "run_count": {
+      "minimum": 1,
+      "title": "Run Count",
+      "type": "integer"
+    },
+    "score": {
+      "minimum": 0,
+      "title": "Score",
+      "type": "number"
+    },
+    "score_minimum": {
+      "minimum": 0,
+      "title": "Score Minimum",
+      "type": "number"
+    },
+    "score_maximum": {
+      "minimum": 0,
+      "title": "Score Maximum",
+      "type": "number"
+    },
+    "category_scores": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "title": "Category Scores",
+      "type": "object"
+    },
+    "definitive": {
+      "title": "Definitive",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "rank",
+    "model_id",
+    "provider",
+    "agent_harness",
+    "run_count",
+    "score",
+    "score_minimum",
+    "score_maximum",
+    "category_scores",
+    "definitive"
+  ],
+  "title": "LeaderboardEntry",
+  "type": "object"
+}

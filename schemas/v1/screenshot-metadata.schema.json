@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:screenshot-metadata",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "path": {
+      "description": "Relative to the run directory",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$",
+      "title": "Path",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "page": {
+      "title": "Page",
+      "type": "string"
+    },
+    "viewport": {
+      "enum": [
+        "desktop-1440x900",
+        "laptop-1280x800",
+        "mobile-390x844"
+      ],
+      "title": "Viewport",
+      "type": "string"
+    },
+    "width": {
+      "minimum": 1,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "minimum": 1,
+      "title": "Height",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "path",
+    "sha256",
+    "page",
+    "viewport",
+    "width",
+    "height"
+  ],
+  "title": "ScreenshotMetadata",
+  "type": "object"
+}

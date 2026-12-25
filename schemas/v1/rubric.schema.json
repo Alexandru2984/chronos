@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:rubric",
+  "$defs": {
+    "Band": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "title": "Limit",
+          "type": "number"
+        },
+        "fraction": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Fraction",
+          "type": "number"
+        }
+      },
+      "required": [
+        "limit",
+        "fraction"
+      ],
+      "title": "Band",
+      "type": "object"
+    },
+    "Binary": {
+      "additionalProperties": false,
+      "description": "1 when the check passes, 0 when it fails.",
+      "properties": {
+        "type": {
+          "const": "binary",
+          "default": "binary",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "Binary",
+      "type": "object"
+    },
+    "Category": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "points": {
+          "title": "Points",
+          "type": "integer"
+        },
+        "criteria": {
+          "items": {
+            "$ref": "#/$defs/Criterion"
+          },
+          "minItems": 1,
+          "title": "Criteria",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "points",
+        "criteria"
+      ],
+      "title": "Category",
+      "type": "object"
+    },
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Z]+-\\d{2}\\.[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 8,
+          "title": "Title",
+          "type": "string"
+        },
+        "suite": {
+          "$ref": "#/$defs/Suite"
+        },
+        "weight": {
+          "default": 1,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Weight",
+          "type": "integer"
+        },
+        "rule": {
+          "default": {
+            "type": "binary"
+          },
+          "discriminator": {
+            "mapping": {
+              "binary": "#/$defs/Binary",
+              "proportional": "#/$defs/Proportional",
+              "threshold_bands": "#/$defs/ThresholdBands"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Binary"
+            },
+            {
+              "$ref": "#/$defs/Proportional"
+            },
+            {
+              "$ref": "#/$defs/ThresholdBands"
+            }
+          ],
+          "title": "Rule"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceKind"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "guidance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Scoring guidance; mandatory for manual checks",
+          "title": "Guidance"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "suite",
+        "evidence"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Criterion": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Z]+-\\d{2}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "points": {
+          "minimum": 1,
+          "title": "Points",
+          "type": "integer"
+        },
+        "scoring": {
+          "default": "weighted",
+          "enum": [
+            "weighted",
+            "all_or_nothing"
+          ],
+          "title": "Scoring",
+          "type": "string"
+        },
+        "applicability": {
+          "default": "always",
+          "title": "Applicability",
+          "type": "string"
+        },
+        "required_for_ranking": {
+          "default": true,
+          "title": "Required For Ranking",
+          "type": "boolean"
+        },
+        "spec_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Spec Refs",
+          "type": "array"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "minItems": 1,
+          "title": "Checks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "points",
+        "spec_refs",
+        "checks"
+      ],
+      "title": "Criterion",
+      "type": "object"
+    },
+    "EvidenceKind": {
+      "enum": [
+        "http_exchange",
+        "measurement",
+        "screenshot",
+        "source_reference",
+        "test_report",
+        "reviewer_note"
+      ],
+      "title": "EvidenceKind",
+      "type": "string"
+    },
+    "Proportional": {
+      "additionalProperties": false,
+      "description": "Fraction of independently verified items, reported by the producer.",
+      "properties": {
+        "type": {
+          "const": "proportional",
+          "title": "Type",
+          "type": "string"
+        },
+        "items": {
+          "description": "What is being counted",
+          "minLength": 1,
+          "title": "Items",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "items"
+      ],
+      "title": "Proportional",
+      "type": "object"
+    },
+    "Suite": {
+      "description": "Producer responsible for the result of a check.",
+      "enum": [
+        "functional",
+        "integration",
+        "security",
+        "browser",
+        "performance",
+        "static",
+        "test_evidence",
+        "manual"
+      ],
+      "title": "Suite",
+      "type": "string"
+    },
+    "ThresholdBands": {
+      "additionalProperties": false,
+      "description": "First band whose limit is satisfied by the metric determines the fraction.",
+      "properties": {
+        "type": {
+          "const": "threshold_bands",
+          "title": "Type",
+          "type": "string"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "better": {
+          "enum": [
+            "lower",
+            "higher"
+          ],
+          "title": "Better",
+          "type": "string"
+        },
+        "bands": {
+          "items": {
+            "$ref": "#/$defs/Band"
+          },
+          "minItems": 1,
+          "title": "Bands",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "metric",
+        "unit",
+        "better",
+        "bands"
+      ],
+      "title": "ThresholdBands",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "rubric_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Rubric Version",
+      "type": "string"
+    },
+    "specification_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Specification Sha256",
+      "type": "string"
+    },
+    "total_points": {
+      "title": "Total Points",
+      "type": "integer"
+    },
+    "categories": {
+      "items": {
+        "$ref": "#/$defs/Category"
+      },
+      "title": "Categories",
+      "type": "array"
+    }
+  },
+  "required": [
+    "rubric_version",
+    "specification_sha256",
+    "total_points",
+    "categories"
+  ],
+  "title": "Rubric",
+  "type": "object"
+}

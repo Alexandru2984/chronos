@@ -1,0 +1,747 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:simulation-fixture",
+  "$defs": {
+    "AllOf": {
+      "additionalProperties": false,
+      "properties": {
+        "all": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Comparison"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "All",
+          "type": "array"
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "title": "AllOf",
+      "type": "object"
+    },
+    "AnyOf": {
+      "additionalProperties": false,
+      "properties": {
+        "any": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Comparison"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Any",
+          "type": "array"
+        }
+      },
+      "required": [
+        "any"
+      ],
+      "title": "AnyOf",
+      "type": "object"
+    },
+    "Comparison": {
+      "additionalProperties": false,
+      "properties": {
+        "faction": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$",
+          "title": "Faction",
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "population",
+            "food",
+            "energy",
+            "materials",
+            "technology",
+            "stability"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "eq",
+            "neq"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 9223372036854775807,
+          "minimum": -9223372036854775808,
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "faction",
+        "field",
+        "operator",
+        "value"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "ConditionalRule": {
+      "additionalProperties": false,
+      "description": "Evaluator extension: replaces rates while its predicate holds.",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "priority": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Comparison"
+            },
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            }
+          ],
+          "title": "When"
+        },
+        "rates": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "minProperties": 1,
+          "title": "Rates",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "priority",
+        "when",
+        "rates"
+      ],
+      "title": "ConditionalRule",
+      "type": "object"
+    },
+    "ConditionalTrigger": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Comparison"
+            },
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            }
+          ],
+          "title": "When"
+        },
+        "once": {
+          "default": true,
+          "title": "Once",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "when"
+      ],
+      "title": "ConditionalTrigger",
+      "type": "object"
+    },
+    "Definition": {
+      "additionalProperties": false,
+      "description": "Everything that determines a simulation outcome.",
+      "properties": {
+        "seed": {
+          "default": 1,
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "rates": {
+          "$ref": "#/$defs/Rates",
+          "default": {
+            "food_production": 2,
+            "food_consumption": 1,
+            "energy_production": 1,
+            "energy_consumption": 1,
+            "materials_divisor": 10,
+            "growth_bp": 100,
+            "decline_bp": 200,
+            "stability_penalty": 20,
+            "stability_recovery": 5,
+            "technology_production_bp": 0
+          }
+        },
+        "conditional_rules": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ConditionalRule"
+          },
+          "title": "Conditional Rules",
+          "type": "array"
+        },
+        "factions": {
+          "items": {
+            "$ref": "#/$defs/Faction"
+          },
+          "minItems": 1,
+          "title": "Factions",
+          "type": "array"
+        },
+        "relationships": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Relationship"
+          },
+          "title": "Relationships",
+          "type": "array"
+        },
+        "events": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Event"
+          },
+          "title": "Events",
+          "type": "array"
+        }
+      },
+      "required": [
+        "factions"
+      ],
+      "title": "Definition",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "trigger": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScheduledTrigger"
+            },
+            {
+              "$ref": "#/$defs/ConditionalTrigger"
+            }
+          ],
+          "title": "Trigger"
+        },
+        "effects": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/FactionEffect"
+              },
+              {
+                "$ref": "#/$defs/RelationshipEffect"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Effects",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "trigger",
+        "effects"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "Expected": {
+      "additionalProperties": false,
+      "properties": {
+        "states": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "$ref": "#/$defs/ExpectedState"
+            },
+            "type": "object"
+          },
+          "minProperties": 1,
+          "title": "States",
+          "type": "object"
+        },
+        "executions": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExpectedExecution"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executions"
+        },
+        "relationships": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/Relationship"
+            },
+            "type": "array"
+          },
+          "title": "Relationships",
+          "type": "object"
+        }
+      },
+      "required": [
+        "states"
+      ],
+      "title": "Expected",
+      "type": "object"
+    },
+    "ExpectedExecution": {
+      "additionalProperties": false,
+      "properties": {
+        "event": {
+          "title": "Event",
+          "type": "string"
+        },
+        "tick": {
+          "title": "Tick",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event",
+        "tick"
+      ],
+      "title": "ExpectedExecution",
+      "type": "object"
+    },
+    "ExpectedState": {
+      "additionalProperties": false,
+      "properties": {
+        "population": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Population",
+          "type": "integer"
+        },
+        "food": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Food",
+          "type": "integer"
+        },
+        "energy": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Energy",
+          "type": "integer"
+        },
+        "materials": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Materials",
+          "type": "integer"
+        },
+        "technology": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Technology",
+          "type": "integer"
+        },
+        "stability": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Stability",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "population",
+        "food",
+        "energy",
+        "materials",
+        "technology",
+        "stability"
+      ],
+      "title": "ExpectedState",
+      "type": "object"
+    },
+    "Faction": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "population": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Population",
+          "type": "integer"
+        },
+        "food": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Food",
+          "type": "integer"
+        },
+        "energy": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Energy",
+          "type": "integer"
+        },
+        "materials": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Materials",
+          "type": "integer"
+        },
+        "technology": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Technology",
+          "type": "integer"
+        },
+        "stability": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Stability",
+          "type": "integer"
+        },
+        "production_modifier_bp": {
+          "default": 10000,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Production Modifier Bp",
+          "type": "integer"
+        },
+        "consumption_modifier_bp": {
+          "default": 10000,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Consumption Modifier Bp",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "population",
+        "food",
+        "energy",
+        "materials",
+        "technology",
+        "stability"
+      ],
+      "title": "Faction",
+      "type": "object"
+    },
+    "FactionEffect": {
+      "additionalProperties": false,
+      "properties": {
+        "faction": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$",
+          "title": "Faction",
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "population",
+            "food",
+            "energy",
+            "materials",
+            "technology",
+            "stability"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "delta": {
+          "maximum": 9223372036854775807,
+          "minimum": -9223372036854775808,
+          "title": "Delta",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "faction",
+        "field",
+        "delta"
+      ],
+      "title": "FactionEffect",
+      "type": "object"
+    },
+    "Rates": {
+      "additionalProperties": false,
+      "description": "Numeric rules of section 8.1. `technology_production_bp` is an evaluator extension.",
+      "properties": {
+        "food_production": {
+          "default": 2,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Food Production",
+          "type": "integer"
+        },
+        "food_consumption": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Food Consumption",
+          "type": "integer"
+        },
+        "energy_production": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Energy Production",
+          "type": "integer"
+        },
+        "energy_consumption": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Energy Consumption",
+          "type": "integer"
+        },
+        "materials_divisor": {
+          "default": 10,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Materials Divisor",
+          "type": "integer"
+        },
+        "growth_bp": {
+          "default": 100,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Growth Bp",
+          "type": "integer"
+        },
+        "decline_bp": {
+          "default": 200,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Decline Bp",
+          "type": "integer"
+        },
+        "stability_penalty": {
+          "default": 20,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Stability Penalty",
+          "type": "integer"
+        },
+        "stability_recovery": {
+          "default": 5,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Stability Recovery",
+          "type": "integer"
+        },
+        "technology_production_bp": {
+          "default": 0,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Technology Production Bp",
+          "type": "integer"
+        }
+      },
+      "title": "Rates",
+      "type": "object"
+    },
+    "Relationship": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$",
+          "title": "Target",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 100,
+          "minimum": -100,
+          "title": "Score",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "score"
+      ],
+      "title": "Relationship",
+      "type": "object"
+    },
+    "RelationshipEffect": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$",
+          "title": "Target",
+          "type": "string"
+        },
+        "delta": {
+          "maximum": 200,
+          "minimum": -200,
+          "title": "Delta",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "delta"
+      ],
+      "title": "RelationshipEffect",
+      "type": "object"
+    },
+    "ScheduledTrigger": {
+      "additionalProperties": false,
+      "properties": {
+        "tick": {
+          "minimum": 1,
+          "title": "Tick",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tick"
+      ],
+      "title": "ScheduledTrigger",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "fixture_schema_version": {
+      "const": "1.0.0",
+      "title": "Fixture Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "provenance": {
+      "enum": [
+        "specification",
+        "derived"
+      ],
+      "title": "Provenance",
+      "type": "string"
+    },
+    "spec_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Spec Refs",
+      "type": "array"
+    },
+    "derivation": {
+      "minLength": 20,
+      "title": "Derivation",
+      "type": "string"
+    },
+    "checks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "ambiguities": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Ambiguities",
+      "type": "array"
+    },
+    "definition": {
+      "$ref": "#/$defs/Definition"
+    },
+    "expected": {
+      "$ref": "#/$defs/Expected"
+    }
+  },
+  "required": [
+    "fixture_schema_version",
+    "id",
+    "title",
+    "provenance",
+    "spec_refs",
+    "derivation",
+    "checks",
+    "ambiguities",
+    "definition",
+    "expected"
+  ],
+  "title": "SimulationFixture",
+  "type": "object"
+}

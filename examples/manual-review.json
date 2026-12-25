@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "example-alpha-1",
+  "reviewer": "reviewer-1",
+  "reviewed_at": "2026-02-14T12:00:00Z",
+  "rubric_version": "1.0.0",
+  "entries": [
+    {
+      "check_id": "ARCH-02.layering-review",
+      "status": "passed",
+      "fraction": 1.0,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "ARCH-03.modularity-review",
+      "status": "passed",
+      "fraction": 1.0,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "ARCH-03.maintainability-review",
+      "status": "passed",
+      "fraction": 1.0,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "ARCH-04.error-handling-review",
+      "status": "passed",
+      "fraction": 1.0,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "ARCH-05.transactions-review",
+      "status": "passed",
+      "fraction": 1.0,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "ARCH-06.concurrency-review",
+      "status": "partially_passed",
+      "fraction": 0.75,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "ARCH-07.type-safety-review",
+      "status": "partially_passed",
+      "fraction": 0.5,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "UI-04.states-review",
+      "status": "passed",
+      "fraction": 1.0,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "UI-05.responsive-review",
+      "status": "passed",
+      "fraction": 1.0,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "UI-07.visual-review",
+      "status": "partially_passed",
+      "fraction": 0.5,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "TEST-02.backend-topics",
+      "status": "partially_passed",
+      "fraction": 0.75,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "TEST-04.e2e-workflows",
+      "status": "partially_passed",
+      "fraction": 0.75,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    },
+    {
+      "check_id": "DEP-04.accuracy-review",
+      "status": "passed",
+      "fraction": 1.0,
+      "justification": "Synthetic example of a reviewer justification.",
+      "evidence": [
+        {
+          "kind": "reviewer_note",
+          "path": null,
+          "sha256": null,
+          "description": "internal/example.go:42"
+        }
+      ],
+      "overrides_automated": false
+    }
+  ]
+}

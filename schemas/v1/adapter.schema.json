@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:adapter",
+  "$defs": {
+    "Authentication": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "cookie",
+          "enum": [
+            "cookie",
+            "bearer"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "token_paths": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Token Paths",
+          "type": "array"
+        },
+        "csrf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CsrfPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Authentication",
+      "type": "object"
+    },
+    "CsrfPolicy": {
+      "additionalProperties": false,
+      "description": "Double-submit token expected by the target on state-changing requests.",
+      "properties": {
+        "cookie": {
+          "title": "Cookie",
+          "type": "string"
+        },
+        "header": {
+          "title": "Header",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cookie",
+        "header"
+      ],
+      "title": "CsrfPolicy",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Operation": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "path": {
+          "pattern": "^/",
+          "title": "Path",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "returns": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Returns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "documentation": {
+          "description": "Where the target documents this operation",
+          "minLength": 3,
+          "title": "Documentation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "path",
+        "documentation"
+      ],
+      "title": "Operation",
+      "type": "object"
+    },
+    "PredicateTemplates": {
+      "additionalProperties": false,
+      "properties": {
+        "comparison": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "all": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "any": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "comparison",
+        "all",
+        "any"
+      ],
+      "title": "PredicateTemplates",
+      "type": "object"
+    },
+    "Returns": {
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "roots": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Roots",
+          "type": "array"
+        },
+        "many": {
+          "default": false,
+          "title": "Many",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entity",
+        "roots"
+      ],
+      "title": "Returns",
+      "type": "object"
+    },
+    "SetupStep": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "title": "Operation",
+          "type": "string"
+        },
+        "each": {
+          "anyOf": [
+            {
+              "enum": [
+                "factions",
+                "relationships"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Each"
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "title": "SetupStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "adapter_schema_version": {
+      "const": "1.0.0",
+      "title": "Adapter Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "status": {
+      "description": "'verified' states that a reviewer checked the mapping against the target's own documentation, so remaining mismatches are participant failures",
+      "enum": [
+        "default",
+        "verified",
+        "synthetic"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "justification": {
+      "minLength": 20,
+      "title": "Justification",
+      "type": "string"
+    },
+    "authentication": {
+      "$ref": "#/$defs/Authentication"
+    },
+    "setup": {
+      "items": {
+        "$ref": "#/$defs/SetupStep"
+      },
+      "minItems": 1,
+      "title": "Setup",
+      "type": "array"
+    },
+    "operations": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Operation"
+      },
+      "title": "Operations",
+      "type": "object"
+    },
+    "entities": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "type": "object"
+      },
+      "title": "Entities",
+      "type": "object"
+    },
+    "enums": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "type": "object"
+      },
+      "title": "Enums",
+      "type": "object"
+    },
+    "predicate": {
+      "$ref": "#/$defs/PredicateTemplates"
+    }
+  },
+  "required": [
+    "adapter_schema_version",
+    "id",
+    "version",
+    "status",
+    "justification",
+    "authentication",
+    "setup",
+    "operations",
+    "entities",
+    "enums",
+    "predicate"
+  ],
+  "title": "Adapter",
+  "type": "object"
+}

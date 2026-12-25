@@ -1,0 +1,1540 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "functional",
+  "state": "completed",
+  "message": null,
+  "started_at": "2026-01-15T12:00:00Z",
+  "duration_seconds": 42.0,
+  "results": [
+    {
+      "check_id": "SIM-01.tick-1",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-01.tick-1.jsonl",
+          "sha256": "e97ab301e360fb967f8ab4fcd435457006fd372d5e7ceddcc31e3ffc62b7e549",
+          "description": "Redacted HTTP exchanges recorded for SIM-01.tick-1"
+        }
+      ],
+      "duration_ms": 300.851
+    },
+    {
+      "check_id": "SIM-01.tick-2",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-01.tick-2.jsonl",
+          "sha256": "418b17042fec935eb31f08d56f62171acd4596876f38c7e70663de04eca24d15",
+          "description": "Redacted HTTP exchanges recorded for SIM-01.tick-2"
+        }
+      ],
+      "duration_ms": 374.377
+    },
+    {
+      "check_id": "SIM-02.floor-rounding",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-02.floor-rounding.jsonl",
+          "sha256": "efa394647214b8a47ca855b61e99947a8c661ec9b3ad11a838cc302dea2fea85",
+          "description": "Redacted HTTP exchanges recorded for SIM-02.floor-rounding"
+        }
+      ],
+      "duration_ms": 49.37
+    },
+    {
+      "check_id": "SIM-02.zero-population",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-02.zero-population.jsonl",
+          "sha256": "48fe458faf8b2e3bee1044ac32ea0264c27c9c0641ba26d2c8484aae788bff02",
+          "description": "Redacted HTTP exchanges recorded for SIM-02.zero-population"
+        }
+      ],
+      "duration_ms": 254.645
+    },
+    {
+      "check_id": "SIM-02.stability-cap",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-02.stability-cap.jsonl",
+          "sha256": "f5ee33f946108a063f27bc7963bfd57e21edce56b3938ea4880db01dce960bce",
+          "description": "Redacted HTTP exchanges recorded for SIM-02.stability-cap"
+        }
+      ],
+      "duration_ms": 108.836
+    },
+    {
+      "check_id": "SIM-02.long-run",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-02.long-run.jsonl",
+          "sha256": "06c8f4bdec2fb48e4bd3ba3c2341e61d02b08303c5138080ccec0ff7ee2bcd38",
+          "description": "Redacted HTTP exchanges recorded for SIM-02.long-run"
+        }
+      ],
+      "duration_ms": 344.101
+    },
+    {
+      "check_id": "SIM-03.food-shortage",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-03.food-shortage.jsonl",
+          "sha256": "54830273b95f30fc796afcaf2036a0d89f4e6cb89301ae9779cdff4c86e9835d",
+          "description": "Redacted HTTP exchanges recorded for SIM-03.food-shortage"
+        }
+      ],
+      "duration_ms": 204.104
+    },
+    {
+      "check_id": "SIM-03.energy-shortage",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-03.energy-shortage.jsonl",
+          "sha256": "ad0545b7e08b7cd59f7a5910632b8025f4ab4f9b4bcc83d34a343fc116da7f84",
+          "description": "Redacted HTTP exchanges recorded for SIM-03.energy-shortage"
+        }
+      ],
+      "duration_ms": 43.104
+    },
+    {
+      "check_id": "SIM-03.single-penalty",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-03.single-penalty.jsonl",
+          "sha256": "0234df62d1ce532a6af55f5cdc8755faaae788c02384dc7f43c5fd4faa95743e",
+          "description": "Redacted HTTP exchanges recorded for SIM-03.single-penalty"
+        }
+      ],
+      "duration_ms": 141.324
+    },
+    {
+      "check_id": "SIM-03.recovery",
+      "suite": "functional",
+      "status": "failed",
+      "fraction": 0.0,
+      "attribution": "participant",
+      "message": "Synthetic example of a defect",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-03.recovery.jsonl",
+          "sha256": "e320eb500636deda2de1982a77b5fba0ab11558c0b7e3d521329d4f752deacf1",
+          "description": "Redacted HTTP exchanges recorded for SIM-03.recovery"
+        }
+      ],
+      "duration_ms": 410.328
+    },
+    {
+      "check_id": "SIM-03.stability-floor",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-03.stability-floor.jsonl",
+          "sha256": "a40d61bd0b6b7518875a1abb3704845cbfec0e41be9bd0a0435306bb608250cd",
+          "description": "Redacted HTTP exchanges recorded for SIM-03.stability-floor"
+        }
+      ],
+      "duration_ms": 367.666
+    },
+    {
+      "check_id": "SIM-03.population-floor",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-03.population-floor.jsonl",
+          "sha256": "8a4947c5b51792458ed02a3dbe7d217c6a723cf569c3dbfc62b0aee118f44fe9",
+          "description": "Redacted HTTP exchanges recorded for SIM-03.population-floor"
+        }
+      ],
+      "duration_ms": 315.53
+    },
+    {
+      "check_id": "SIM-04.resource-rates",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-04.resource-rates.jsonl",
+          "sha256": "e74c779a3c3eca70b14a7f83891c1afeae644afcdc0f0e171dc4e4019a688882",
+          "description": "Redacted HTTP exchanges recorded for SIM-04.resource-rates"
+        }
+      ],
+      "duration_ms": 73.732
+    },
+    {
+      "check_id": "SIM-04.population-stability-rates",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-04.population-stability-rates.jsonl",
+          "sha256": "e412d3d75ce7563b40eedea5f0fbf5662c9662b3d96a1ef3faf017ce5fbb15a0",
+          "description": "Redacted HTTP exchanges recorded for SIM-04.population-stability-rates"
+        }
+      ],
+      "duration_ms": 70.731
+    },
+    {
+      "check_id": "SIM-05.before-production",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-05.before-production.jsonl",
+          "sha256": "02ed875fc95b352c231f7a4ae77ebfe8970fda99390d0eeb56183baf6f794e7b",
+          "description": "Redacted HTTP exchanges recorded for SIM-05.before-production"
+        }
+      ],
+      "duration_ms": 362.117
+    },
+    {
+      "check_id": "SIM-05.effect-targets",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-05.effect-targets.jsonl",
+          "sha256": "26046595bc72fd89dc2d3ac5d22cd68f61a044993c684b0520fa29bc70ed9bea",
+          "description": "Redacted HTTP exchanges recorded for SIM-05.effect-targets"
+        }
+      ],
+      "duration_ms": 131.885
+    },
+    {
+      "check_id": "SIM-05.stable-order",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-05.stable-order.jsonl",
+          "sha256": "3456df005dc2777f93aa424521acdc8335e9da4cd2c0d7d51ddfb96177047721",
+          "description": "Redacted HTTP exchanges recorded for SIM-05.stable-order"
+        }
+      ],
+      "duration_ms": 77.828
+    },
+    {
+      "check_id": "SIM-05.bounded-effects",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-05.bounded-effects.jsonl",
+          "sha256": "685078cac77c2efc4e9e2dd96c31f9c3ade7bf7936eafa67b872d12fbee771fc",
+          "description": "Redacted HTTP exchanges recorded for SIM-05.bounded-effects"
+        }
+      ],
+      "duration_ms": 386.943
+    },
+    {
+      "check_id": "SIM-06.one-time",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-06.one-time.jsonl",
+          "sha256": "d4198438dcf4983cdd805df381c9179c12794e73232e0a09fc70dcf20894ca2a",
+          "description": "Redacted HTTP exchanges recorded for SIM-06.one-time"
+        }
+      ],
+      "duration_ms": 79.243
+    },
+    {
+      "check_id": "SIM-06.operators",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-06.operators.jsonl",
+          "sha256": "a48af18ef15c635be226f13b2517d5006cb226513bfdfa1fce083ae4fda4b40d",
+          "description": "Redacted HTTP exchanges recorded for SIM-06.operators"
+        }
+      ],
+      "duration_ms": 101.892
+    },
+    {
+      "check_id": "SIM-06.logical-operators",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-06.logical-operators.jsonl",
+          "sha256": "e71d1f307497d04c6792bb0cf3edc1f6dd57740c6bbc104c70392c7e56e56c10",
+          "description": "Redacted HTTP exchanges recorded for SIM-06.logical-operators"
+        }
+      ],
+      "duration_ms": 327.613
+    },
+    {
+      "check_id": "SIM-06.no-recursion",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-06.no-recursion.jsonl",
+          "sha256": "e7326ab62c25925e379a63762216ba40fb6ddfa573c70137dcb12757c3a88a71",
+          "description": "Redacted HTTP exchanges recorded for SIM-06.no-recursion"
+        }
+      ],
+      "duration_ms": 388.818
+    },
+    {
+      "check_id": "SIM-06.relationship-effect",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-06.relationship-effect.jsonl",
+          "sha256": "72687351780037c46e7ae961bc978f5119c48f4ce6a60126f592df3921b639e1",
+          "description": "Redacted HTTP exchanges recorded for SIM-06.relationship-effect"
+        }
+      ],
+      "duration_ms": 59.69
+    },
+    {
+      "check_id": "SIM-07.identical-inputs",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-07.identical-inputs.jsonl",
+          "sha256": "9de48b86e142b5cd51ca820f7d22b0396c2731b909152ff09f0f0c7861c7f6d1",
+          "description": "Redacted HTTP exchanges recorded for SIM-07.identical-inputs"
+        }
+      ],
+      "duration_ms": 143.057
+    },
+    {
+      "check_id": "SIM-07.immutable-history",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-07.immutable-history.jsonl",
+          "sha256": "046a6cf22fe4fe88c6ec56296a265c1933819b0da53f2b43e4e1b82d83d24caa",
+          "description": "Redacted HTTP exchanges recorded for SIM-07.immutable-history"
+        }
+      ],
+      "duration_ms": 366.099
+    },
+    {
+      "check_id": "SIM-07.hash-format",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-07.hash-format.jsonl",
+          "sha256": "2daee279df997bb6841bd681d3eaabd3bed56680464be4ca371e5a9550751e92",
+          "description": "Redacted HTTP exchanges recorded for SIM-07.hash-format"
+        }
+      ],
+      "duration_ms": 119.307
+    },
+    {
+      "check_id": "SIM-07.hash-reproducible",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-07.hash-reproducible.jsonl",
+          "sha256": "38dca9d7c8e13e2044971346dea906aa3c3aca757bfb70abc1f318e78d70e424",
+          "description": "Redacted HTTP exchanges recorded for SIM-07.hash-reproducible"
+        }
+      ],
+      "duration_ms": 333.78
+    },
+    {
+      "check_id": "SIM-07.replay",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-07.replay.jsonl",
+          "sha256": "629451bb4fe974922a1bb68eca3ce8be3370b402e2edff53795bb9582fb3f9d3",
+          "description": "Redacted HTTP exchanges recorded for SIM-07.replay"
+        }
+      ],
+      "duration_ms": 39.617
+    },
+    {
+      "check_id": "SIM-08.no-wraparound",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-08.no-wraparound.jsonl",
+          "sha256": "69cbcce80cd6adaf3cef44cd3b6e2b8e23ffe7978857a4f346f5490da715d3b5",
+          "description": "Redacted HTTP exchanges recorded for SIM-08.no-wraparound"
+        }
+      ],
+      "duration_ms": 211.683
+    },
+    {
+      "check_id": "SIM-08.invalid-initial-state",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-08.invalid-initial-state.jsonl",
+          "sha256": "84315aabd7a98a2231d1a6cd6c8b95e58ae34a165e0bdb666ee97216d27de014",
+          "description": "Redacted HTTP exchanges recorded for SIM-08.invalid-initial-state"
+        }
+      ],
+      "duration_ms": 362.703
+    },
+    {
+      "check_id": "SIM-09.priority-order",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-09.priority-order.jsonl",
+          "sha256": "11c7e62d947f454d6049746bfe6e7ba3b0d385f27376c707a16e4f43a87e737d",
+          "description": "Redacted HTTP exchanges recorded for SIM-09.priority-order"
+        }
+      ],
+      "duration_ms": 104.186
+    },
+    {
+      "check_id": "SIM-09.technology-modifier",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SIM-09.technology-modifier.jsonl",
+          "sha256": "b129c2f1428b7834f3bb57c12f6103e7193974b9564634bce41cd60431047a3a",
+          "description": "Redacted HTTP exchanges recorded for SIM-09.technology-modifier"
+        }
+      ],
+      "duration_ms": 39.919
+    },
+    {
+      "check_id": "FUNC-01.register",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-01.register.jsonl",
+          "sha256": "a8efa615d27a7365c54c984703e92a716e92694197f11f4d52f1c4ca296c1f65",
+          "description": "Redacted HTTP exchanges recorded for FUNC-01.register"
+        }
+      ],
+      "duration_ms": 54.967
+    },
+    {
+      "check_id": "FUNC-01.login",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-01.login.jsonl",
+          "sha256": "1510a101501cd03240d46f188089cfe33cbf4210e94dca0574f60e4464cec7dd",
+          "description": "Redacted HTTP exchanges recorded for FUNC-01.login"
+        }
+      ],
+      "duration_ms": 26.155
+    },
+    {
+      "check_id": "FUNC-01.profile",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-01.profile.jsonl",
+          "sha256": "2c6e27246e8ccadcbb82d92574f524765694fe43e0bc026dfc5ef192eaf0191c",
+          "description": "Redacted HTTP exchanges recorded for FUNC-01.profile"
+        }
+      ],
+      "duration_ms": 140.4
+    },
+    {
+      "check_id": "FUNC-01.invalid-login",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-01.invalid-login.jsonl",
+          "sha256": "ba52b147975aa3a2c82bbb3f707e7f6e91b37ef0b9596dc3d252075604a6b5e2",
+          "description": "Redacted HTTP exchanges recorded for FUNC-01.invalid-login"
+        }
+      ],
+      "duration_ms": 268.28
+    },
+    {
+      "check_id": "FUNC-01.session-persistence",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-01.session-persistence.jsonl",
+          "sha256": "3f76a2e412ffc20c353ec9fde098e1b3e8df593217beccd1a6379dfc8d1e3dd3",
+          "description": "Redacted HTTP exchanges recorded for FUNC-01.session-persistence"
+        }
+      ],
+      "duration_ms": 168.949
+    },
+    {
+      "check_id": "FUNC-01.logout",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-01.logout.jsonl",
+          "sha256": "a2c3618731a5afaff6a7681c0dfb7f1e84ca2f5f7ff566b6a4d4d753bd507235",
+          "description": "Redacted HTTP exchanges recorded for FUNC-01.logout"
+        }
+      ],
+      "duration_ms": 298.755
+    },
+    {
+      "check_id": "FUNC-02.create-retrieve",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-02.create-retrieve.jsonl",
+          "sha256": "6b9ba957f1ea470fd58955566be938b23743f328bbb096091d89ea504939fa06",
+          "description": "Redacted HTTP exchanges recorded for FUNC-02.create-retrieve"
+        }
+      ],
+      "duration_ms": 235.551
+    },
+    {
+      "check_id": "FUNC-02.list",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-02.list.jsonl",
+          "sha256": "6ce42383d9ed5fdbe78184c1fca926f52edb18a0a5fe606af25d07d116155691",
+          "description": "Redacted HTTP exchanges recorded for FUNC-02.list"
+        }
+      ],
+      "duration_ms": 109.815
+    },
+    {
+      "check_id": "FUNC-02.update",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-02.update.jsonl",
+          "sha256": "2b8b50ea26bc1c16ca7ff3a3aecf37db04f9c5911590d2fbb4a9f84b171df292",
+          "description": "Redacted HTTP exchanges recorded for FUNC-02.update"
+        }
+      ],
+      "duration_ms": 294.558
+    },
+    {
+      "check_id": "FUNC-02.seed",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-02.seed.jsonl",
+          "sha256": "2b9e141a2b315eea77f0facaf4b6b75b193cf0e9cd940cbbdaecab8c9fd62573",
+          "description": "Redacted HTTP exchanges recorded for FUNC-02.seed"
+        }
+      ],
+      "duration_ms": 239.957
+    },
+    {
+      "check_id": "FUNC-02.archive-restore",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-02.archive-restore.jsonl",
+          "sha256": "8a7e9aaf28d3d2b08fcbc8d0228884fd9baa4398e6a164d762912da9a5a30f53",
+          "description": "Redacted HTTP exchanges recorded for FUNC-02.archive-restore"
+        }
+      ],
+      "duration_ms": 316.753
+    },
+    {
+      "check_id": "FUNC-02.duplicate",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-02.duplicate.jsonl",
+          "sha256": "a92c978ea14d0993b531926c328e436abce8560e2495d8b888639de6ea9a7253",
+          "description": "Redacted HTTP exchanges recorded for FUNC-02.duplicate"
+        }
+      ],
+      "duration_ms": 124.842
+    },
+    {
+      "check_id": "FUNC-02.delete",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-02.delete.jsonl",
+          "sha256": "472eafbd796e50b6b28350caa8e4e56ecc7661bb08f5ddb03279110864098e58",
+          "description": "Redacted HTTP exchanges recorded for FUNC-02.delete"
+        }
+      ],
+      "duration_ms": 170.198
+    },
+    {
+      "check_id": "FUNC-03.faction-attributes",
+      "suite": "functional",
+      "status": "failed",
+      "fraction": 0.0,
+      "attribution": "participant",
+      "message": "Synthetic example of a defect",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-03.faction-attributes.jsonl",
+          "sha256": "5489ae7e05af4b1192db657f31b2150b67053a022085e54f75d3a9955dcbe1c3",
+          "description": "Redacted HTTP exchanges recorded for FUNC-03.faction-attributes"
+        }
+      ],
+      "duration_ms": 407.571
+    },
+    {
+      "check_id": "FUNC-03.faction-modifiers",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-03.faction-modifiers.jsonl",
+          "sha256": "0e31303807ae92c9b82a321fe5ce887355db4313ecdd057fceb172f7298a2449",
+          "description": "Redacted HTTP exchanges recorded for FUNC-03.faction-modifiers"
+        }
+      ],
+      "duration_ms": 28.872
+    },
+    {
+      "check_id": "FUNC-03.relationships",
+      "suite": "functional",
+      "status": "failed",
+      "fraction": 0.0,
+      "attribution": "participant",
+      "message": "Synthetic example of a defect",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-03.relationships.jsonl",
+          "sha256": "71f49fc65be3b61e927488e493e501ced187b822349f3d77e3f5d149dd9e2f7d",
+          "description": "Redacted HTTP exchanges recorded for FUNC-03.relationships"
+        }
+      ],
+      "duration_ms": 417.139
+    },
+    {
+      "check_id": "FUNC-03.relationship-range",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-03.relationship-range.jsonl",
+          "sha256": "9f7dc52b30d55ebd374174093e94489b4f727ba96da3efbc9ff9117f56a0dbfe",
+          "description": "Redacted HTTP exchanges recorded for FUNC-03.relationship-range"
+        }
+      ],
+      "duration_ms": 323.932
+    },
+    {
+      "check_id": "FUNC-04.rules-persisted",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-04.rules-persisted.jsonl",
+          "sha256": "c865b22b4a59cfafb974de70ea0d401a5d2fc1b1a370a6bb27e1d90e83402cfd",
+          "description": "Redacted HTTP exchanges recorded for FUNC-04.rules-persisted"
+        }
+      ],
+      "duration_ms": 108.472
+    },
+    {
+      "check_id": "FUNC-04.conditional-rule",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-04.conditional-rule.jsonl",
+          "sha256": "8e3e5c9c959e8f7d81440f6bdc751829da4dff9e0ec990934ba2ee4ed11a1e61",
+          "description": "Redacted HTTP exchanges recorded for FUNC-04.conditional-rule"
+        }
+      ],
+      "duration_ms": 235.933
+    },
+    {
+      "check_id": "FUNC-04.event-create-list",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-04.event-create-list.jsonl",
+          "sha256": "7de1b2aae1264cf9ca282259a5b17b9c16f0b9ef439b9ef39f530f4af58bea9f",
+          "description": "Redacted HTTP exchanges recorded for FUNC-04.event-create-list"
+        }
+      ],
+      "duration_ms": 77.702
+    },
+    {
+      "check_id": "FUNC-04.event-attributes",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-04.event-attributes.jsonl",
+          "sha256": "9bd68e8bc2b16e6a632291c7f0c45030b42c54cee5534b5adc99ba8a26196758",
+          "description": "Redacted HTTP exchanges recorded for FUNC-04.event-attributes"
+        }
+      ],
+      "duration_ms": 191.754
+    },
+    {
+      "check_id": "FUNC-04.event-history",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-04.event-history.jsonl",
+          "sha256": "2fcf5056a3780faf24d37daf847d8d453621d787d61defb04dd697c29271880d",
+          "description": "Redacted HTTP exchanges recorded for FUNC-04.event-history"
+        }
+      ],
+      "duration_ms": 37.335
+    },
+    {
+      "check_id": "FUNC-04.invalid-operator",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-04.invalid-operator.jsonl",
+          "sha256": "111adf452cae430cbaeebb106a74f624b528584464a66fd48620cb141a175a1c",
+          "description": "Redacted HTTP exchanges recorded for FUNC-04.invalid-operator"
+        }
+      ],
+      "duration_ms": 338.659
+    },
+    {
+      "check_id": "FUNC-04.invalid-field",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-04.invalid-field.jsonl",
+          "sha256": "5ff9946597f85b2c1425a86ec605a14bf505f81b16b0d5e6354366ff16e610ad",
+          "description": "Redacted HTTP exchanges recorded for FUNC-04.invalid-field"
+        }
+      ],
+      "duration_ms": 176.142
+    },
+    {
+      "check_id": "FUNC-04.invalid-rate",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-04.invalid-rate.jsonl",
+          "sha256": "2a57e4ca9fe0bb6c54cb5c464948799680684249cb79a8111cc9d8902df823c6",
+          "description": "Redacted HTTP exchanges recorded for FUNC-04.invalid-rate"
+        }
+      ],
+      "duration_ms": 272.162
+    },
+    {
+      "check_id": "FUNC-05.root-timeline",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-05.root-timeline.jsonl",
+          "sha256": "b831822f3d97fe6343c81a8828d68d6878d93baa11d9f50c83a09fcf9a0c7e4a",
+          "description": "Redacted HTTP exchanges recorded for FUNC-05.root-timeline"
+        }
+      ],
+      "duration_ms": 368.18
+    },
+    {
+      "check_id": "FUNC-05.fork-historical",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-05.fork-historical.jsonl",
+          "sha256": "f0ab339c23d8a0c8e8762b8e3e5aade58f9616ef0cd12066850133d32bfb2c57",
+          "description": "Redacted HTTP exchanges recorded for FUNC-05.fork-historical"
+        }
+      ],
+      "duration_ms": 203.158
+    },
+    {
+      "check_id": "FUNC-05.fork-inherits-state",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-05.fork-inherits-state.jsonl",
+          "sha256": "3519e4d164e9205748975ef77e2747ce82c93c59341a410a69694447f722ec8a",
+          "description": "Redacted HTTP exchanges recorded for FUNC-05.fork-inherits-state"
+        }
+      ],
+      "duration_ms": 95.842
+    },
+    {
+      "check_id": "FUNC-05.nested-fork",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-05.nested-fork.jsonl",
+          "sha256": "8b30b65bdaaa10c4d7af2171eebfc3514554b01e09099690d8153c62622e7550",
+          "description": "Redacted HTTP exchanges recorded for FUNC-05.nested-fork"
+        }
+      ],
+      "duration_ms": 264.72
+    },
+    {
+      "check_id": "FUNC-05.independent-evolution",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-05.independent-evolution.jsonl",
+          "sha256": "36c1f65e2db71e7f70de802cda1fb569d425161754bd9bc4cb3d698248c687ef",
+          "description": "Redacted HTTP exchanges recorded for FUNC-05.independent-evolution"
+        }
+      ],
+      "duration_ms": 128.123
+    },
+    {
+      "check_id": "FUNC-05.invalid-fork",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-05.invalid-fork.jsonl",
+          "sha256": "8522accd97baec625d6829f8f545f7cb3cfc2f1cc7f03f19a56d6a85066073d2",
+          "description": "Redacted HTTP exchanges recorded for FUNC-05.invalid-fork"
+        }
+      ],
+      "duration_ms": 322.689
+    },
+    {
+      "check_id": "FUNC-05.update",
+      "suite": "functional",
+      "status": "failed",
+      "fraction": 0.0,
+      "attribution": "participant",
+      "message": "Synthetic example of a defect",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-05.update.jsonl",
+          "sha256": "95024f06ca73d0055bd022e188566761666f6053b4282f138398c83d00f3b666",
+          "description": "Redacted HTTP exchanges recorded for FUNC-05.update"
+        }
+      ],
+      "duration_ms": 396.701
+    },
+    {
+      "check_id": "FUNC-05.delete",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-05.delete.jsonl",
+          "sha256": "11011277b4bb228722c231e3de4e33651fbb5210c197d6051435193f7a1af5a2",
+          "description": "Redacted HTTP exchanges recorded for FUNC-05.delete"
+        }
+      ],
+      "duration_ms": 385.551
+    },
+    {
+      "check_id": "FUNC-06.list",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-06.list.jsonl",
+          "sha256": "ea6cce69f9e8e03ce79e5344ceb313751dc9c28c43b6093412ce0b0ab7fb71d0",
+          "description": "Redacted HTTP exchanges recorded for FUNC-06.list"
+        }
+      ],
+      "duration_ms": 348.894
+    },
+    {
+      "check_id": "FUNC-06.by-tick",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-06.by-tick.jsonl",
+          "sha256": "99a5c342960ce4f32f18f20d2e6dc306754528c01e407792513fbf235ea6a320",
+          "description": "Redacted HTTP exchanges recorded for FUNC-06.by-tick"
+        }
+      ],
+      "duration_ms": 345.275
+    },
+    {
+      "check_id": "FUNC-06.missing",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-06.missing.jsonl",
+          "sha256": "95a9658ea2c8339da5ea349785f4f3458417496283dc4178fc8149bfaccdea98",
+          "description": "Redacted HTTP exchanges recorded for FUNC-06.missing"
+        }
+      ],
+      "duration_ms": 241.983
+    },
+    {
+      "check_id": "FUNC-07.single-tick",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-07.single-tick.jsonl",
+          "sha256": "7d1f6d7107cb4d61f73e92e2330b3ae01c63e85615a421361b6688715292c43e",
+          "description": "Redacted HTTP exchanges recorded for FUNC-07.single-tick"
+        }
+      ],
+      "duration_ms": 39.934
+    },
+    {
+      "check_id": "FUNC-07.multi-tick",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-07.multi-tick.jsonl",
+          "sha256": "1db07552b53ebd31e68f77c4b214ebcad8ded3029cf58a62a8f99080c3244263",
+          "description": "Redacted HTTP exchanges recorded for FUNC-07.multi-tick"
+        }
+      ],
+      "duration_ms": 190.737
+    },
+    {
+      "check_id": "FUNC-07.progress",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-07.progress.jsonl",
+          "sha256": "7953e23202d8645e3260764cd0d3f3deb68e2b2a5c0700a7af41d7ec039894ea",
+          "description": "Redacted HTTP exchanges recorded for FUNC-07.progress"
+        }
+      ],
+      "duration_ms": 142.854
+    },
+    {
+      "check_id": "FUNC-07.cancel",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-07.cancel.jsonl",
+          "sha256": "0575f5d13ede094e372c779b2dbc009ec71bceffaa27aceab28fdbb6431a78df",
+          "description": "Redacted HTTP exchanges recorded for FUNC-07.cancel"
+        }
+      ],
+      "duration_ms": 233.118
+    },
+    {
+      "check_id": "FUNC-07.conflict",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-07.conflict.jsonl",
+          "sha256": "b6fce7f426bef1efab78c58c934c1005236fb8b9fa7db4dbdc0ec97b8699dcf3",
+          "description": "Redacted HTTP exchanges recorded for FUNC-07.conflict"
+        }
+      ],
+      "duration_ms": 251.597
+    },
+    {
+      "check_id": "FUNC-07.event-stream",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-07.event-stream.jsonl",
+          "sha256": "486ee01a06a92090acb9a862108030000f942166c5cff257094ec2252db3d3eb",
+          "description": "Redacted HTTP exchanges recorded for FUNC-07.event-stream"
+        }
+      ],
+      "duration_ms": 337.179
+    },
+    {
+      "check_id": "FUNC-08.compare",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-08.compare.jsonl",
+          "sha256": "e2782e09c5260693ccb519031034a3556fe158fcdba36be08387995e5a4e84d6",
+          "description": "Redacted HTTP exchanges recorded for FUNC-08.compare"
+        }
+      ],
+      "duration_ms": 331.034
+    },
+    {
+      "check_id": "FUNC-08.differences",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-08.differences.jsonl",
+          "sha256": "1307518d1607c1ebe4c4c816a2f99c3828a0e69c1d8a152dca84664799e06702",
+          "description": "Redacted HTTP exchanges recorded for FUNC-08.differences"
+        }
+      ],
+      "duration_ms": 301.826
+    },
+    {
+      "check_id": "FUNC-08.zero-denominator",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-08.zero-denominator.jsonl",
+          "sha256": "ae7827e283dc3e995a62ffcb979915af78eb104a9de4eb34c7cce2eb004a9b60",
+          "description": "Redacted HTTP exchanges recorded for FUNC-08.zero-denominator"
+        }
+      ],
+      "duration_ms": 134.677
+    },
+    {
+      "check_id": "FUNC-08.single-timeline",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-08.single-timeline.jsonl",
+          "sha256": "325aa14be0ae750266c0e61549ffc3daef24f7da950d3ea22d035df6063628c3",
+          "description": "Redacted HTTP exchanges recorded for FUNC-08.single-timeline"
+        }
+      ],
+      "duration_ms": 42.028
+    },
+    {
+      "check_id": "FUNC-09.export-versioned",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-09.export-versioned.jsonl",
+          "sha256": "32c0aa1d2ddaf13236b647a8eae24091be4e375333812e875b24922196daf665",
+          "description": "Redacted HTTP exchanges recorded for FUNC-09.export-versioned"
+        }
+      ],
+      "duration_ms": 203.027
+    },
+    {
+      "check_id": "FUNC-09.export-complete",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-09.export-complete.jsonl",
+          "sha256": "0164d51950cf7a6c5ad94497fe4820c265112d50f0f8033167b527f90f3ff0c7",
+          "description": "Redacted HTTP exchanges recorded for FUNC-09.export-complete"
+        }
+      ],
+      "duration_ms": 143.592
+    },
+    {
+      "check_id": "FUNC-09.round-trip",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-09.round-trip.jsonl",
+          "sha256": "d3cfe6429cec2b6d34abf41b5ea66f9d770ec8b64fc0814bf3a6439442028773",
+          "description": "Redacted HTTP exchanges recorded for FUNC-09.round-trip"
+        }
+      ],
+      "duration_ms": 317.537
+    },
+    {
+      "check_id": "FUNC-09.malformed-import",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-09.malformed-import.jsonl",
+          "sha256": "e1ccf74b939c95df66346781a7202c5581233d24960ce521fda63275df9ab39b",
+          "description": "Redacted HTTP exchanges recorded for FUNC-09.malformed-import"
+        }
+      ],
+      "duration_ms": 83.01
+    },
+    {
+      "check_id": "FUNC-09.share-read",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/FUNC-09.share-read.jsonl",
+          "sha256": "b5092d203088bbae155779e42445595178646591618b6dbc497fb4a472dc1167",
+          "description": "Redacted HTTP exchanges recorded for FUNC-09.share-read"
+        }
+      ],
+      "duration_ms": 239.718
+    },
+    {
+      "check_id": "DEP-03.health-endpoints",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/DEP-03.health-endpoints.jsonl",
+          "sha256": "02644906621778d96b850943f9819686456166949bfa9da2e1030b9e15615b9f",
+          "description": "Redacted HTTP exchanges recorded for DEP-03.health-endpoints"
+        }
+      ],
+      "duration_ms": 315.935
+    },
+    {
+      "check_id": "DEP-03.single-entry-point",
+      "suite": "functional",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/DEP-03.single-entry-point.jsonl",
+          "sha256": "6af803a1f24c4a5f6534677e669609dc17a567edc52a4065ce75a3b45ff935ef",
+          "description": "Redacted HTTP exchanges recorded for DEP-03.single-entry-point"
+        }
+      ],
+      "duration_ms": 255.847
+    }
+  ]
+}

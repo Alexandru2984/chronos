@@ -1,0 +1,16 @@
+{
+  "name": "chronos-evaluator-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser suite of the Chronos evaluator",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}

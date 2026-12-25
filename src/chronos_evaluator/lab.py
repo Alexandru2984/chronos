@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
@@ -40,6 +41,13 @@ class Account:
     email: str
     username: str
     password: str = field(repr=False)
+
+
+def synthetic_account(identity: str, label: str) -> Account:
+    """Reproducible synthetic identity that is unique to one evaluation and purpose."""
+    nonce = hashlib.sha256(identity.encode()).hexdigest()[:10]
+    password = f"Synthetic-{nonce}-{label}-9!"
+    return Account(f"{label}-{nonce}@example.com", f"{label}_{nonce}", password)
 
 
 @dataclass
@@ -483,6 +491,19 @@ def _difference(
             if observation.relationships != wanted:
                 return f"tick {tick} relationships: {observation.relationships} != {wanted}"
     return None
+
+
+def open_lab(api: Api, account: Account, *, job_timeout: float) -> Lab:
+    """Register and log in a synthetic account."""
+    api.recorder.redactor.register(account.password)
+    credentials = {
+        "email": account.email,
+        "username": account.username,
+        "password": account.password,
+    }
+    api.expect("register", **credentials)
+    api.adopt_token(api.expect("login", **credentials))
+    return Lab(api, account, job_timeout=job_timeout)
 
 
 def assert_same_factions(

@@ -1,0 +1,298 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "security",
+  "state": "completed",
+  "message": null,
+  "started_at": "2026-01-15T12:00:00Z",
+  "duration_seconds": 42.0,
+  "results": [
+    {
+      "check_id": "SEC-01.anonymous-rejected",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-01.anonymous-rejected.jsonl",
+          "sha256": "f6efc4ca272c4064fe694f27045d6280c279c1ab7b6c7904c55c0f34bba1455d",
+          "description": "Redacted HTTP exchanges recorded for SEC-01.anonymous-rejected"
+        }
+      ],
+      "duration_ms": 65.853
+    },
+    {
+      "check_id": "SEC-02.foreign-read",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-02.foreign-read.jsonl",
+          "sha256": "b6e47aaba7c1127de2c815ddbe6d0ebe3bac8974ea1a6b049792462ee45b247e",
+          "description": "Redacted HTTP exchanges recorded for SEC-02.foreign-read"
+        }
+      ],
+      "duration_ms": 149.071
+    },
+    {
+      "check_id": "SEC-02.foreign-write",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-02.foreign-write.jsonl",
+          "sha256": "f0c088d8133b6fc74a75f55a73f18a0edf0fa0218f729a40f21400388d07ab15",
+          "description": "Redacted HTTP exchanges recorded for SEC-02.foreign-write"
+        }
+      ],
+      "duration_ms": 237.1
+    },
+    {
+      "check_id": "SEC-02.list-isolation",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-02.list-isolation.jsonl",
+          "sha256": "27040ed3f15f3a34e64937248c0c50b18faa5e2e05c9064e553e7b02699c945f",
+          "description": "Redacted HTTP exchanges recorded for SEC-02.list-isolation"
+        }
+      ],
+      "duration_ms": 351.01
+    },
+    {
+      "check_id": "SEC-02.foreign-job",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-02.foreign-job.jsonl",
+          "sha256": "af5334b209d7c03593c0363c7d2dc2f4e53d599d68501684a4640fc2c5d016dc",
+          "description": "Redacted HTTP exchanges recorded for SEC-02.foreign-job"
+        }
+      ],
+      "duration_ms": 87.846
+    },
+    {
+      "check_id": "SEC-02.foreign-compare",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-02.foreign-compare.jsonl",
+          "sha256": "626886f2b915a002859a3089ebbbc3510e874293042fb947ce1afc1227387345",
+          "description": "Redacted HTTP exchanges recorded for SEC-02.foreign-compare"
+        }
+      ],
+      "duration_ms": 144.79
+    },
+    {
+      "check_id": "SEC-03.shared-write-denied",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-03.shared-write-denied.jsonl",
+          "sha256": "96be0e2f212afe852923f88668a65a9712eb3fa45654b4bbe102c6d629f316ed",
+          "description": "Redacted HTTP exchanges recorded for SEC-03.shared-write-denied"
+        }
+      ],
+      "duration_ms": 99.284
+    },
+    {
+      "check_id": "SEC-04.session-cookie",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-04.session-cookie.jsonl",
+          "sha256": "c456f88ef7df690d9ef8aa48c58624b04ed4fad4d29b5b48378a560e6c01119c",
+          "description": "Redacted HTTP exchanges recorded for SEC-04.session-cookie"
+        }
+      ],
+      "duration_ms": 285.389
+    },
+    {
+      "check_id": "SEC-04.csrf",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-04.csrf.jsonl",
+          "sha256": "43d53af70937ff582efd8805a1321bbacc0a7b83633c660a120fa62ee1db87ae",
+          "description": "Redacted HTTP exchanges recorded for SEC-04.csrf"
+        }
+      ],
+      "duration_ms": 57.022
+    },
+    {
+      "check_id": "SEC-04.cors",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-04.cors.jsonl",
+          "sha256": "217b66031ba7d8185107fa5c1a516724da8a931bdae733462a90045d9c3d8549",
+          "description": "Redacted HTTP exchanges recorded for SEC-04.cors"
+        }
+      ],
+      "duration_ms": 296.433
+    },
+    {
+      "check_id": "SEC-04.security-headers",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-04.security-headers.jsonl",
+          "sha256": "8e38fab9d5ab307d804d98de15e4c340fea7fb98c42c047d9ddc8c61962d3857",
+          "description": "Redacted HTTP exchanges recorded for SEC-04.security-headers"
+        }
+      ],
+      "duration_ms": 322.474
+    },
+    {
+      "check_id": "SEC-05.malformed-json",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-05.malformed-json.jsonl",
+          "sha256": "6cb3e9d232c171e81a6b66e05b80f85ceb90a6236033084256606f240d5108b0",
+          "description": "Redacted HTTP exchanges recorded for SEC-05.malformed-json"
+        }
+      ],
+      "duration_ms": 355.493
+    },
+    {
+      "check_id": "SEC-05.request-size",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-05.request-size.jsonl",
+          "sha256": "773c14b0506a12c564035802a67367440223060aac7de1aecafe299731b8ff61",
+          "description": "Redacted HTTP exchanges recorded for SEC-05.request-size"
+        }
+      ],
+      "duration_ms": 85.798
+    },
+    {
+      "check_id": "SEC-05.job-length",
+      "suite": "security",
+      "status": "failed",
+      "fraction": 0.0,
+      "attribution": "participant",
+      "message": "Synthetic example of a defect",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-05.job-length.jsonl",
+          "sha256": "a6f632664c23a6dd00fa160711d491711d87c2cc997ea40beaa7a0dd7f4f4f44",
+          "description": "Redacted HTTP exchanges recorded for SEC-05.job-length"
+        }
+      ],
+      "duration_ms": 395.073
+    },
+    {
+      "check_id": "SEC-05.error-format",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-05.error-format.jsonl",
+          "sha256": "cafbd54344b5c14f2a3482daa2c01b2eee735dcef269921f34c8215f1ab481e0",
+          "description": "Redacted HTTP exchanges recorded for SEC-05.error-format"
+        }
+      ],
+      "duration_ms": 170.806
+    },
+    {
+      "check_id": "SEC-06.credentials-not-exposed",
+      "suite": "security",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "Observed behaviour matches",
+      "details": {},
+      "evidence": [
+        {
+          "kind": "http_exchange",
+          "path": "evidence/http/SEC-06.credentials-not-exposed.jsonl",
+          "sha256": "5a8f87886102e217c9f48e673810d124b638c14d8581cc37de632c09e546480d",
+          "description": "Redacted HTTP exchanges recorded for SEC-06.credentials-not-exposed"
+        }
+      ],
+      "duration_ms": 96.25
+    }
+  ]
+}

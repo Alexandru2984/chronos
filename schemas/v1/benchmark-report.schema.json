@@ -1,0 +1,719 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:benchmark-report",
+  "$defs": {
+    "CategoryScore": {
+      "additionalProperties": false,
+      "properties": {
+        "category_id": {
+          "title": "Category Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "points_available": {
+          "minimum": 0,
+          "title": "Points Available",
+          "type": "number"
+        },
+        "points_awarded": {
+          "minimum": 0,
+          "title": "Points Awarded",
+          "type": "number"
+        },
+        "points_lost": {
+          "minimum": 0,
+          "title": "Points Lost",
+          "type": "number"
+        },
+        "points_unresolved": {
+          "minimum": 0,
+          "title": "Points Unresolved",
+          "type": "number"
+        },
+        "points_not_applicable": {
+          "minimum": 0,
+          "title": "Points Not Applicable",
+          "type": "number"
+        }
+      },
+      "required": [
+        "category_id",
+        "title",
+        "points_available",
+        "points_awarded",
+        "points_lost",
+        "points_unresolved",
+        "points_not_applicable"
+      ],
+      "title": "CategoryScore",
+      "type": "object"
+    },
+    "Leaderboard": {
+      "additionalProperties": false,
+      "properties": {
+        "ranking_status": {
+          "enum": [
+            "definitive",
+            "provisional",
+            "empty"
+          ],
+          "title": "Ranking Status",
+          "type": "string"
+        },
+        "provisional_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Provisional Reasons",
+          "type": "array"
+        },
+        "entries": {
+          "description": "Ordered by model identifier while provisional, by rank when definitive",
+          "items": {
+            "$ref": "#/$defs/LeaderboardEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ranking_status",
+        "provisional_reasons",
+        "entries"
+      ],
+      "title": "Leaderboard",
+      "type": "object"
+    },
+    "LeaderboardEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null while the leaderboard is provisional; ties share a rank",
+          "title": "Rank"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider"
+        },
+        "agent_harness": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Agent Harness"
+        },
+        "run_count": {
+          "minimum": 1,
+          "title": "Run Count",
+          "type": "integer"
+        },
+        "score": {
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "score_minimum": {
+          "minimum": 0,
+          "title": "Score Minimum",
+          "type": "number"
+        },
+        "score_maximum": {
+          "minimum": 0,
+          "title": "Score Maximum",
+          "type": "number"
+        },
+        "category_scores": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Category Scores",
+          "type": "object"
+        },
+        "definitive": {
+          "title": "Definitive",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rank",
+        "model_id",
+        "provider",
+        "agent_harness",
+        "run_count",
+        "score",
+        "score_minimum",
+        "score_maximum",
+        "category_scores",
+        "definitive"
+      ],
+      "title": "LeaderboardEntry",
+      "type": "object"
+    },
+    "ParticipantAggregate": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider"
+        },
+        "agent_harness": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Agent Harness"
+        },
+        "wave": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wave"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "runs": {
+          "items": {
+            "$ref": "#/$defs/RunSummary"
+          },
+          "minItems": 1,
+          "title": "Runs",
+          "type": "array"
+        },
+        "awarded": {
+          "$ref": "#/$defs/ScoreStatistics",
+          "description": "Statistics over points awarded in each run"
+        },
+        "bound_minimum": {
+          "description": "Mean of the lower score bounds",
+          "minimum": 0,
+          "title": "Bound Minimum",
+          "type": "number"
+        },
+        "bound_maximum": {
+          "description": "Mean of the upper score bounds",
+          "minimum": 0,
+          "title": "Bound Maximum",
+          "type": "number"
+        },
+        "definitive": {
+          "description": "True when every included run is definitive",
+          "title": "Definitive",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "model_id",
+        "provider",
+        "agent_harness",
+        "wave",
+        "synthetic",
+        "runs",
+        "awarded",
+        "bound_minimum",
+        "bound_maximum",
+        "definitive"
+      ],
+      "title": "ParticipantAggregate",
+      "type": "object"
+    },
+    "RunSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "evaluation_id": {
+          "title": "Evaluation Id",
+          "type": "string"
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attempt"
+        },
+        "implementation_commit": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Implementation Commit"
+        },
+        "score": {
+          "$ref": "#/$defs/Score"
+        },
+        "categories": {
+          "items": {
+            "$ref": "#/$defs/CategoryScore"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "resolved_ratio": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Resolved Ratio",
+          "type": "number"
+        },
+        "timing": {
+          "$ref": "#/$defs/RunTiming"
+        },
+        "tokens": {
+          "$ref": "#/$defs/TokenUsage"
+        },
+        "request_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Request Count"
+        },
+        "missing_data": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Data",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "evaluation_id",
+        "attempt",
+        "implementation_commit",
+        "score",
+        "categories",
+        "resolved_ratio",
+        "timing",
+        "tokens",
+        "request_count",
+        "missing_data"
+      ],
+      "title": "RunSummary",
+      "type": "object"
+    },
+    "RunTiming": {
+      "additionalProperties": false,
+      "description": "Implementation time is always separated from time spent waiting for the provider.",
+      "properties": {
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finished At"
+        },
+        "wall_clock_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wall Clock Seconds"
+        },
+        "implementation_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Implementation Seconds"
+        },
+        "provider_waiting_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider Waiting Seconds"
+        }
+      },
+      "title": "RunTiming",
+      "type": "object"
+    },
+    "Score": {
+      "additionalProperties": false,
+      "description": "Points are never redistributed: the five buckets always total the points available.",
+      "properties": {
+        "points_available": {
+          "const": 100,
+          "default": 100,
+          "title": "Points Available",
+          "type": "integer"
+        },
+        "points_awarded": {
+          "minimum": 0,
+          "title": "Points Awarded",
+          "type": "number"
+        },
+        "points_lost": {
+          "minimum": 0,
+          "title": "Points Lost",
+          "type": "number"
+        },
+        "points_unresolved": {
+          "minimum": 0,
+          "title": "Points Unresolved",
+          "type": "number"
+        },
+        "points_not_applicable": {
+          "minimum": 0,
+          "title": "Points Not Applicable",
+          "type": "number"
+        },
+        "minimum": {
+          "description": "Score if every unresolved point were lost",
+          "minimum": 0,
+          "title": "Minimum",
+          "type": "number"
+        },
+        "maximum": {
+          "description": "Score if every unresolved point were awarded",
+          "minimum": 0,
+          "title": "Maximum",
+          "type": "number"
+        },
+        "definitive": {
+          "title": "Definitive",
+          "type": "boolean"
+        },
+        "blocking_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocking Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "points_awarded",
+        "points_lost",
+        "points_unresolved",
+        "points_not_applicable",
+        "minimum",
+        "maximum",
+        "definitive",
+        "blocking_reasons"
+      ],
+      "title": "Score",
+      "type": "object"
+    },
+    "ScoreStatistics": {
+      "additionalProperties": false,
+      "properties": {
+        "mean": {
+          "minimum": 0,
+          "title": "Mean",
+          "type": "number"
+        },
+        "minimum": {
+          "minimum": 0,
+          "title": "Minimum",
+          "type": "number"
+        },
+        "maximum": {
+          "minimum": 0,
+          "title": "Maximum",
+          "type": "number"
+        },
+        "standard_deviation": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null for fewer than two runs",
+          "title": "Standard Deviation"
+        }
+      },
+      "required": [
+        "mean",
+        "minimum",
+        "maximum",
+        "standard_deviation"
+      ],
+      "title": "ScoreStatistics",
+      "type": "object"
+    },
+    "TokenUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "input_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Tokens"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "cache_read_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cache Read Tokens"
+        },
+        "cache_write_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cache Write Tokens"
+        },
+        "reasoning_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reasoning Tokens"
+        },
+        "total_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Tokens"
+        }
+      },
+      "title": "TokenUsage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "evaluator_version": {
+      "title": "Evaluator Version",
+      "type": "string"
+    },
+    "rubric_version": {
+      "title": "Rubric Version",
+      "type": "string"
+    },
+    "rubric_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Rubric Sha256",
+      "type": "string"
+    },
+    "baseline_commit": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Baseline Commit"
+    },
+    "prompt_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Prompt Sha256"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "participants": {
+      "items": {
+        "$ref": "#/$defs/ParticipantAggregate"
+      },
+      "title": "Participants",
+      "type": "array"
+    },
+    "leaderboard": {
+      "$ref": "#/$defs/Leaderboard"
+    }
+  },
+  "required": [
+    "generated_at",
+    "evaluator_version",
+    "rubric_version",
+    "rubric_sha256",
+    "baseline_commit",
+    "prompt_sha256",
+    "synthetic",
+    "participants",
+    "leaderboard"
+  ],
+  "title": "BenchmarkReport",
+  "type": "object"
+}

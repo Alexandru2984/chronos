@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:environment-metadata",
+  "$defs": {
+    "HostLoad": {
+      "additionalProperties": false,
+      "properties": {
+        "load_1m": {
+          "minimum": 0,
+          "title": "Load 1M",
+          "type": "number"
+        },
+        "load_5m": {
+          "minimum": 0,
+          "title": "Load 5M",
+          "type": "number"
+        },
+        "load_15m": {
+          "minimum": 0,
+          "title": "Load 15M",
+          "type": "number"
+        },
+        "memory_available_mib": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Available Mib"
+        }
+      },
+      "required": [
+        "load_1m",
+        "load_5m",
+        "load_15m"
+      ],
+      "title": "HostLoad",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "captured_at": {
+      "format": "date-time",
+      "title": "Captured At",
+      "type": "string"
+    },
+    "operating_system": {
+      "title": "Operating System",
+      "type": "string"
+    },
+    "kernel": {
+      "title": "Kernel",
+      "type": "string"
+    },
+    "architecture": {
+      "title": "Architecture",
+      "type": "string"
+    },
+    "cpu_count": {
+      "minimum": 1,
+      "title": "Cpu Count",
+      "type": "integer"
+    },
+    "memory_total_mib": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Memory Total Mib"
+    },
+    "python_version": {
+      "title": "Python Version",
+      "type": "string"
+    },
+    "node_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Node Version"
+    },
+    "docker_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Docker Version"
+    },
+    "load_before": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HostLoad"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "load_after": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HostLoad"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "captured_at",
+    "operating_system",
+    "kernel",
+    "architecture",
+    "cpu_count",
+    "python_version"
+  ],
+  "title": "EnvironmentMetadata",
+  "type": "object"
+}

@@ -34,12 +34,14 @@ def run_command(arguments: Sequence[str], timeout: float) -> str:
 class Container:
     id: str
     service: str
+    image: str
     ports: str
 
 
 @dataclass(frozen=True)
 class ResourceSample:
     service: str
+    database: bool
     cpu_percent: float
     memory_mib: float
 
@@ -77,7 +79,7 @@ class Deployment:
             if labels.get("com.docker.compose.project") != self.config.project:
                 raise InfrastructureProblem("docker returned a container of another project")
             service = labels.get("com.docker.compose.service", "")
-            containers.append(Container(row["ID"], service, row["Ports"]))
+            containers.append(Container(row["ID"], service, row["Image"], row["Ports"]))
         port = urlsplit(self.base_url).port
         if not any(f"127.0.0.1:{port}->" in container.ports for container in containers):
             raise InfrastructureProblem(
@@ -110,9 +112,9 @@ class Deployment:
         )
 
     def resources(self) -> list[ResourceSample]:
-        services = {container.id: container.service for container in self.containers()}
+        containers = {container.id: container for container in self.containers()}
         output = self._run(
-            ["docker", "stats", "--no-stream", "--no-trunc", "--format", "{{json .}}", *services],
+            ["docker", "stats", "--no-stream", "--no-trunc", "--format", "{{json .}}", *containers],
             60,
         )
         samples = []
@@ -120,7 +122,8 @@ class Deployment:
             row = json.loads(line)
             samples.append(
                 ResourceSample(
-                    service=services[row["ID"]],
+                    service=containers[row["ID"]].service,
+                    database="postgres" in containers[row["ID"]].image,
                     cpu_percent=float(row["CPUPerc"].rstrip("%")),
                     memory_mib=parse_memory(row["MemUsage"].partition("/")[0]),
                 )

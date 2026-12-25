@@ -1,0 +1,249 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "performance",
+  "state": "completed",
+  "message": null,
+  "started_at": "2026-01-15T12:00:00Z",
+  "duration_seconds": 42.0,
+  "results": [
+    {
+      "check_id": "PERF-01.read-latency",
+      "suite": "performance",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "read_latency_p95_ms = 35.6 ms",
+      "details": {},
+      "evidence": [],
+      "duration_ms": null
+    },
+    {
+      "check_id": "PERF-02.ticks-per-second",
+      "suite": "performance",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "simulation_ticks_per_second = 246.0 ticks/s",
+      "details": {},
+      "evidence": [],
+      "duration_ms": null
+    },
+    {
+      "check_id": "PERF-03.snapshot-latency",
+      "suite": "performance",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "snapshot_latency_p95_ms = 53.4 ms",
+      "details": {},
+      "evidence": [],
+      "duration_ms": null
+    },
+    {
+      "check_id": "PERF-03.fork-latency",
+      "suite": "performance",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "fork_latency_p50_ms = 142.4 ms",
+      "details": {},
+      "evidence": [],
+      "duration_ms": null
+    },
+    {
+      "check_id": "PERF-03.comparison-latency",
+      "suite": "performance",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "comparison_latency_p50_ms = 213.6 ms",
+      "details": {},
+      "evidence": [],
+      "duration_ms": null
+    },
+    {
+      "check_id": "PERF-03.export-import-duration",
+      "suite": "performance",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "export_import_p50_ms = 1424.0 ms",
+      "details": {},
+      "evidence": [],
+      "duration_ms": null
+    },
+    {
+      "check_id": "PERF-04.error-rate",
+      "suite": "performance",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "read_error_rate = 0.0 ratio",
+      "details": {},
+      "evidence": [],
+      "duration_ms": null
+    },
+    {
+      "check_id": "PERF-04.memory-peak",
+      "suite": "performance",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "backend_memory_peak_mib = 182.272 MiB",
+      "details": {},
+      "evidence": [],
+      "duration_ms": null
+    },
+    {
+      "check_id": "PERF-04.startup-time",
+      "suite": "performance",
+      "status": "passed",
+      "fraction": 1.0,
+      "attribution": null,
+      "message": "startup_time_s = 10.68 s",
+      "details": {},
+      "evidence": [],
+      "duration_ms": null
+    }
+  ],
+  "workload_version": "1.0.0",
+  "workload_sha256": null,
+  "measurements": [
+    {
+      "metric": "read_latency_p95_ms",
+      "unit": "ms",
+      "value": 35.6,
+      "repetitions": [
+        34.532,
+        35.6,
+        36.668
+      ],
+      "minimum": 34.532,
+      "maximum": 36.668,
+      "coefficient_of_variation": 0.03,
+      "sample_count": 300,
+      "missing_reason": null
+    },
+    {
+      "metric": "simulation_ticks_per_second",
+      "unit": "ticks/s",
+      "value": 246.0,
+      "repetitions": [
+        238.62,
+        246.0,
+        253.38
+      ],
+      "minimum": 238.62,
+      "maximum": 253.38,
+      "coefficient_of_variation": 0.03,
+      "sample_count": 300,
+      "missing_reason": null
+    },
+    {
+      "metric": "snapshot_latency_p95_ms",
+      "unit": "ms",
+      "value": 53.4,
+      "repetitions": [
+        51.798,
+        53.4,
+        55.002
+      ],
+      "minimum": 51.798,
+      "maximum": 55.002,
+      "coefficient_of_variation": 0.03,
+      "sample_count": 300,
+      "missing_reason": null
+    },
+    {
+      "metric": "fork_latency_p50_ms",
+      "unit": "ms",
+      "value": 142.4,
+      "repetitions": [
+        138.128,
+        142.4,
+        146.672
+      ],
+      "minimum": 138.128,
+      "maximum": 146.672,
+      "coefficient_of_variation": 0.03,
+      "sample_count": 300,
+      "missing_reason": null
+    },
+    {
+      "metric": "comparison_latency_p50_ms",
+      "unit": "ms",
+      "value": 213.6,
+      "repetitions": [
+        207.192,
+        213.6,
+        220.008
+      ],
+      "minimum": 207.192,
+      "maximum": 220.008,
+      "coefficient_of_variation": 0.03,
+      "sample_count": 300,
+      "missing_reason": null
+    },
+    {
+      "metric": "export_import_p50_ms",
+      "unit": "ms",
+      "value": 1424.0,
+      "repetitions": [
+        1381.28,
+        1424.0,
+        1466.72
+      ],
+      "minimum": 1381.28,
+      "maximum": 1466.72,
+      "coefficient_of_variation": 0.03,
+      "sample_count": 300,
+      "missing_reason": null
+    },
+    {
+      "metric": "read_error_rate",
+      "unit": "ratio",
+      "value": 0.0,
+      "repetitions": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "minimum": 0.0,
+      "maximum": 0.0,
+      "coefficient_of_variation": null,
+      "sample_count": 300,
+      "missing_reason": null
+    },
+    {
+      "metric": "backend_memory_peak_mib",
+      "unit": "MiB",
+      "value": 182.272,
+      "repetitions": [
+        176.8038,
+        182.272,
+        187.7402
+      ],
+      "minimum": 176.8038,
+      "maximum": 187.7402,
+      "coefficient_of_variation": 0.03,
+      "sample_count": 300,
+      "missing_reason": null
+    },
+    {
+      "metric": "startup_time_s",
+      "unit": "s",
+      "value": 10.68,
+      "repetitions": [
+        10.3596,
+        10.68,
+        11.0004
+      ],
+      "minimum": 10.3596,
+      "maximum": 11.0004,
+      "coefficient_of_variation": 0.03,
+      "sample_count": 300,
+      "missing_reason": null
+    }
+  ],
+  "environment_warnings": []
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chronos-evaluator:schema:v1:coverage",
+  "$defs": {
+    "Status": {
+      "enum": [
+        "passed",
+        "partially_passed",
+        "failed",
+        "not_tested",
+        "not_applicable",
+        "blocked",
+        "infrastructure_error",
+        "requires_manual_review"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "checks_total": {
+      "minimum": 0,
+      "title": "Checks Total",
+      "type": "integer"
+    },
+    "checks_by_status": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Status"
+      },
+      "title": "Checks By Status",
+      "type": "object"
+    },
+    "points_resolved": {
+      "minimum": 0,
+      "title": "Points Resolved",
+      "type": "number"
+    },
+    "points_unresolved": {
+      "minimum": 0,
+      "title": "Points Unresolved",
+      "type": "number"
+    },
+    "resolved_ratio": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Resolved Ratio",
+      "type": "number"
+    },
+    "unresolved_criteria": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unresolved Criteria",
+      "type": "array"
+    },
+    "required_unresolved_criteria": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Unresolved Criteria",
+      "type": "array"
+    }
+  },
+  "required": [
+    "checks_total",
+    "checks_by_status",
+    "points_resolved",
+    "points_unresolved",
+    "resolved_ratio",
+    "unresolved_criteria",
+    "required_unresolved_criteria"
+  ],
+  "title": "Coverage",
+  "type": "object"
+}
