@@ -1,0 +1,3437 @@
+openapi: 3.1.0
+info:
+  title: Chronos API
+  version: 1.0.0
+  description: Branching universe simulation. Authentication uses an HttpOnly session cookie; state-changing requests
+    also need the X-CSRF-Token header.
+servers:
+- url: /
+security:
+- session: []
+paths:
+  /healthz:
+    get:
+      summary: Liveness
+      tags:
+      - system
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                required:
+                - status
+  /readyz:
+    get:
+      summary: Readiness (database reachable and migrated)
+      tags:
+      - system
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                required:
+                - status
+        '503':
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/openapi.yaml:
+    get:
+      summary: This document
+      tags:
+      - system
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/yaml:
+              schema:
+                type: string
+  /api/v1/auth/register:
+    post:
+      summary: Create an account and sign in
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 10
+                  maxLength: 128
+                displayName:
+                  type: string
+                  maxLength: 80
+              required:
+              - email
+              - password
+              - displayName
+              additionalProperties: false
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/auth/login:
+    post:
+      summary: Sign in
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 10
+                  maxLength: 128
+              required:
+              - email
+              - password
+              additionalProperties: false
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke the session
+      tags:
+      - auth
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/auth/me:
+    get:
+      summary: Current user and CSRF token
+      tags:
+      - auth
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      summary: Update profile
+      tags:
+      - auth
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName:
+                  type: string
+              required:
+              - displayName
+              additionalProperties: false
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/auth/password:
+    post:
+      summary: Change password; signs out other sessions
+      tags:
+      - auth
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword:
+                  type: string
+                newPassword:
+                  type: string
+                  minLength: 10
+                  maxLength: 128
+              required:
+              - currentPassword
+              - newPassword
+              additionalProperties: false
+      responses:
+        '204':
+          description: Success
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes:
+    get:
+      summary: List own and shared universes
+      tags:
+      - universes
+      parameters:
+      - name: archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  universes:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Universe'
+                required:
+                - universes
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Create a universe and its root timeline
+      tags:
+      - universes
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UniverseInput'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Universe'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes/import:
+    post:
+      summary: Import a verified universe document
+      tags:
+      - universes
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Document'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Universe'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes/{id}:
+    get:
+      summary: Universe with its definition
+      tags:
+      - universes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Universe'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      summary: Edit metadata or definition
+      tags:
+      - universes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UniversePatch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Universe'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Delete a universe and all history
+      tags:
+      - universes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes/{id}/duplicate:
+    post:
+      summary: Copy a universe with timelines
+      tags:
+      - universes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Universe'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes/{id}/archive:
+    post:
+      summary: Archive (read-only) and cancel its jobs
+      tags:
+      - universes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Universe'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes/{id}/restore:
+    post:
+      summary: Restore an archived universe
+      tags:
+      - universes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Universe'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes/{id}/export:
+    get:
+      summary: Download the universe document
+      tags:
+      - universes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes/{id}/shares:
+    get:
+      summary: List read-only grants (owner)
+      tags:
+      - sharing
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shares:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Share'
+                required:
+                - shares
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Grant read-only access
+      tags:
+      - sharing
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+              - email
+              additionalProperties: false
+      responses:
+        '204':
+          description: Success
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes/{id}/shares/{userId}:
+    delete:
+      summary: Revoke access (owner, or yourself)
+      tags:
+      - sharing
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/universes/{id}/timelines:
+    get:
+      summary: Timelines of a universe
+      tags:
+      - timelines
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  timelines:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Timeline'
+                required:
+                - timelines
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Create a new root timeline
+      tags:
+      - timelines
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimelineInput'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timeline'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/timelines/{id}:
+    get:
+      summary: Timeline with configuration
+      tags:
+      - timelines
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timeline'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      summary: Rename, archive or reconfigure
+      tags:
+      - timelines
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimelinePatch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timeline'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Delete a leaf timeline
+      tags:
+      - timelines
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/timelines/{id}/fork:
+    post:
+      summary: Branch from a committed tick
+      tags:
+      - timelines
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForkInput'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timeline'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/timelines/{id}/simulate:
+    post:
+      summary: Queue a simulation job
+      tags:
+      - simulation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ticks:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                  description: At most the configured job limit (default 1000)
+              required:
+              - ticks
+              additionalProperties: false
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/timelines/{id}/jobs:
+    get:
+      summary: Recent jobs
+      tags:
+      - simulation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Job'
+                required:
+                - jobs
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/timelines/{id}/replay:
+    post:
+      summary: Re-simulate from tick 0 and verify stored history
+      tags:
+      - history
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: toTick
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplayReport'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/timelines/{id}/snapshots:
+    get:
+      summary: History summaries, down-sampled to `limit` points
+      tags:
+      - history
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 2000
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotPage'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/timelines/{id}/snapshots/{tick}:
+    get:
+      summary: Committed state at a tick
+      tags:
+      - history
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: tick
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Snapshot'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/timelines/{id}/events:
+    get:
+      summary: Events, status and execution history
+      tags:
+      - events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventList'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Add an event, active from the next tick
+      tags:
+      - events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventInfo'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/timelines/{id}/events/{eventId}:
+    delete:
+      summary: Cancel an event
+      tags:
+      - events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/jobs/{id}:
+    get:
+      summary: Job progress
+      tags:
+      - simulation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/jobs/{id}/cancel:
+    post:
+      summary: Cancel after the last committed tick
+      tags:
+      - simulation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/CSRF'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/jobs/{id}/stream:
+    get:
+      summary: 'Server-sent events: `progress` then `done`, each carrying a Job'
+      tags:
+      - simulation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or not visible to you
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate or quota limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/compare:
+    post:
+      summary: Compare 2-6 timelines; the first is the baseline
+      tags:
+      - history
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompareInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comparison'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Read-only access, CSRF or origin rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Content-Type must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: chronos_session
+  parameters:
+    CSRF:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema:
+        type: string
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+                required:
+                - field
+                - message
+          required:
+          - code
+          - message
+      required:
+      - error
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - email
+      - displayName
+      - createdAt
+    Session:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        csrfToken:
+          type: string
+          description: Send as X-CSRF-Token on state-changing requests
+      required:
+      - user
+      - csrfToken
+    Modifiers:
+      type: object
+      properties:
+        food:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 100000
+          description: Basis points; 10000 = 100 %
+        energy:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 100000
+          description: Basis points; 10000 = 100 %
+        materials:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 100000
+          description: Basis points; 10000 = 100 %
+      additionalProperties: false
+    Faction:
+      type: object
+      properties:
+        key:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 2000
+        population:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000000000000
+        food:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000000000000
+        energy:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000000000000
+        materials:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000000000000
+        technology:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+        stability:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+        productionModifiers:
+          $ref: '#/components/schemas/Modifiers'
+        consumptionModifiers:
+          $ref: '#/components/schemas/Modifiers'
+      required:
+      - key
+      - name
+      additionalProperties: false
+    Relationship:
+      type: object
+      properties:
+        source:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        target:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        score:
+          type: integer
+          format: int64
+          minimum: -100
+          maximum: 100
+        status:
+          type: string
+          enum:
+          - cooperative
+          - neutral
+          - hostile
+      description: status is derived from score when omitted (>=25 cooperative, <=-25 hostile)
+      required:
+      - source
+      - target
+      - score
+      additionalProperties: false
+    Params:
+      type: object
+      properties:
+        foodProductionRate:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000
+          description: Units per 1000 population per tick
+        foodConsumptionRate:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000
+          description: Units per 1000 population per tick
+        energyProductionRate:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000
+          description: Units per 1000 population per tick
+        energyConsumptionRate:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000
+          description: Units per 1000 population per tick
+        materialsProductionRate:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000
+          description: Units per 1000 population per tick
+        materialsConsumptionRate:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000
+          description: Units per 1000 population per tick
+        populationGrowthBp:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000
+        shortageDeclineBp:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000
+        shortageStabilityPenalty:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+        stabilityRecovery:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+        technologyProductionBpPerLevel:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+        productionVarianceBp:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 5000
+        cooperationBonusBp:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000
+        hostilityStabilityPenalty:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+      description: Omitted parameters keep their default or inherited value
+      additionalProperties: false
+    Condition:
+      type: object
+      properties:
+        and:
+          type: array
+          items:
+            $ref: '#/components/schemas/Condition'
+          minItems: 1
+        or:
+          type: array
+          items:
+            $ref: '#/components/schemas/Condition'
+          minItems: 1
+        field:
+          type: string
+          enum:
+          - population
+          - food
+          - energy
+          - materials
+          - technology
+          - stability
+          - tick
+          - relationship
+        faction:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        target:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        operator:
+          type: string
+          enum:
+          - gt
+          - gte
+          - lt
+          - lte
+          - eq
+          - ne
+        value:
+          type: integer
+          format: int64
+      description: Exactly one of `and`, `or`, or a comparison (field, operator, value). Max depth 5, 50 nodes.
+      additionalProperties: false
+    Action:
+      type: object
+      properties:
+        parameter:
+          type: string
+          enum:
+          - foodProductionRate
+          - foodConsumptionRate
+          - energyProductionRate
+          - energyConsumptionRate
+          - materialsProductionRate
+          - materialsConsumptionRate
+          - populationGrowthBp
+          - shortageDeclineBp
+          - shortageStabilityPenalty
+          - stabilityRecovery
+          - technologyProductionBpPerLevel
+          - productionVarianceBp
+          - cooperationBonusBp
+          - hostilityStabilityPenalty
+        operation:
+          type: string
+          enum:
+          - set
+          - add
+          - multiply
+        value:
+          type: integer
+          format: int64
+      required:
+      - parameter
+      - operation
+      - value
+      additionalProperties: false
+    Rule:
+      type: object
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        name:
+          type: string
+          maxLength: 100
+        priority:
+          type: integer
+          format: int64
+          minimum: -1000
+          maximum: 1000
+        appliesTo:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        condition:
+          $ref: '#/components/schemas/Condition'
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Action'
+          minItems: 1
+          maxItems: 20
+      required:
+      - id
+      - name
+      - actions
+      additionalProperties: false
+    Trigger:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - scheduled
+          - conditional
+        tick:
+          type: integer
+          format: int64
+          minimum: 1
+        condition:
+          $ref: '#/components/schemas/Condition'
+        once:
+          type: boolean
+          default: true
+      required:
+      - type
+      additionalProperties: false
+    Effect:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - population
+          - food
+          - energy
+          - materials
+          - technology
+          - stability
+          - relationship
+        faction:
+          type: string
+          description: Faction key or *
+        source:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        target:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        delta:
+          type: integer
+          format: int64
+      required:
+      - type
+      - delta
+      additionalProperties: false
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 2000
+        trigger:
+          $ref: '#/components/schemas/Trigger'
+        effects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Effect'
+          minItems: 1
+          maxItems: 20
+        chanceBp:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 10000
+          default: 10000
+      required:
+      - id
+      - name
+      - trigger
+      - effects
+      additionalProperties: false
+    TimelineEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 2000
+        trigger:
+          $ref: '#/components/schemas/Trigger'
+        effects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Effect'
+          minItems: 1
+          maxItems: 20
+        chanceBp:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 10000
+          default: 10000
+        activeFrom:
+          type: integer
+          format: int64
+          minimum: 1
+        retiredAfter:
+          type:
+          - integer
+          - 'null'
+          format: int64
+      required:
+      - id
+      - name
+      - trigger
+      - effects
+      - activeFrom
+      additionalProperties: false
+    EventInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 2000
+        trigger:
+          $ref: '#/components/schemas/Trigger'
+        effects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Effect'
+          minItems: 1
+          maxItems: 20
+        chanceBp:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 10000
+          default: 10000
+        activeFrom:
+          type: integer
+          format: int64
+          minimum: 1
+        retiredAfter:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        timelineId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - pending
+          - armed
+          - executed
+          - skipped
+          - cancelled
+        executionCount:
+          type: integer
+          format: int64
+        lastExecutionTick:
+          type:
+          - integer
+          - 'null'
+          format: int64
+      required:
+      - id
+      - name
+      - trigger
+      - effects
+      - timelineId
+      - status
+    Definition:
+      type: object
+      properties:
+        factions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Faction'
+          maxItems: 50
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/Relationship'
+        params:
+          $ref: '#/components/schemas/Params'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+          maxItems: 100
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+          maxItems: 500
+      additionalProperties: false
+    Change:
+      type: object
+      properties:
+        faction:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        source:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        target:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        field:
+          type: string
+        before:
+          type: integer
+          format: int64
+        after:
+          type: integer
+          format: int64
+      required:
+      - field
+      - before
+      - after
+    Execution:
+      type: object
+      properties:
+        tick:
+          type: integer
+          format: int64
+        eventId:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - scheduled
+          - conditional
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Change'
+      required:
+      - tick
+      - eventId
+      - name
+      - kind
+      - changes
+    FactionState:
+      type: object
+      properties:
+        key:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        population:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000000000000
+        food:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000000000000
+        energy:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000000000000
+        materials:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000000000000
+        technology:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+        stability:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+        productionModifiers:
+          $ref: '#/components/schemas/Modifiers'
+        consumptionModifiers:
+          $ref: '#/components/schemas/Modifiers'
+      required:
+      - key
+      - population
+      - food
+      - energy
+      - materials
+      - technology
+      - stability
+      - productionModifiers
+      - consumptionModifiers
+    State:
+      type: object
+      properties:
+        v:
+          type: integer
+          format: int64
+        tick:
+          type: integer
+          format: int64
+        factions:
+          type: array
+          items:
+            $ref: '#/components/schemas/FactionState'
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/Relationship'
+        fired:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+            description: Stable user-chosen identifier
+        latched:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+            description: Stable user-chosen identifier
+      description: Canonical simulation state; see docs/simulation-engine.md
+      required:
+      - v
+      - tick
+      - factions
+      - relationships
+      - fired
+      - latched
+      additionalProperties: false
+    Totals:
+      type: object
+      properties:
+        population:
+          type: integer
+          format: int64
+        food:
+          type: integer
+          format: int64
+        energy:
+          type: integer
+          format: int64
+        materials:
+          type: integer
+          format: int64
+        technology:
+          type: integer
+          format: int64
+        stability:
+          type: integer
+          format: int64
+      description: Sums of resources; technology and stability are means
+      required:
+      - population
+      - food
+      - energy
+      - materials
+      - technology
+      - stability
+    FactionMeta:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+      required:
+      - name
+      - description
+    Universe:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        seed:
+          type: integer
+          format: int64
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        schemaVersion:
+          type: integer
+          format: int64
+        revision:
+          type: integer
+          format: int64
+        role:
+          type: string
+          enum:
+          - owner
+          - viewer
+        ownerName:
+          type: string
+        archivedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        factionCount:
+          type: integer
+          format: int64
+        timelineCount:
+          type: integer
+          format: int64
+        definition:
+          $ref: '#/components/schemas/Definition'
+      required:
+      - id
+      - name
+      - seed
+      - schemaVersion
+      - role
+    UniverseInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 2000
+        seed:
+          type: integer
+          format: int64
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        definition:
+          $ref: '#/components/schemas/Definition'
+      required:
+      - name
+      additionalProperties: false
+    UniversePatch:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 2000
+        seed:
+          type: integer
+          format: int64
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        definition:
+          $ref: '#/components/schemas/Definition'
+        revision:
+          type: integer
+          format: int64
+          description: Reject with 409 if the universe changed meanwhile
+      additionalProperties: false
+    Share:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: string
+        displayName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - userId
+      - email
+      - displayName
+      - createdAt
+    Timeline:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        universeId:
+          type: string
+          format: uuid
+        parentId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        forkTick:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+        currentTick:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - active
+          - archived
+        seed:
+          type: integer
+          format: int64
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        params:
+          $ref: '#/components/schemas/Params'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        hash:
+          type: string
+        totals:
+          $ref: '#/components/schemas/Totals'
+        activeJobId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        factions:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FactionMeta'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+        role:
+          type: string
+          enum:
+          - owner
+          - viewer
+      required:
+      - id
+      - universeId
+      - forkTick
+      - name
+      - currentTick
+      - status
+      - seed
+      - params
+      - hash
+    TimelineInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 2000
+      required:
+      - name
+      additionalProperties: false
+    TimelinePatch:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - archived
+        seed:
+          type: integer
+          format: int64
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        params:
+          $ref: '#/components/schemas/Params'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+      description: seed, params and rules can change only before the timeline advances past its fork tick
+      additionalProperties: false
+    ForkInput:
+      type: object
+      properties:
+        tick:
+          type: integer
+          format: int64
+          minimum: 0
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 2000
+        seed:
+          type: integer
+          format: int64
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        params:
+          $ref: '#/components/schemas/Params'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+      required:
+      - tick
+      - name
+      additionalProperties: false
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        timelineId:
+          type: string
+          format: uuid
+        requestedTicks:
+          type: integer
+          format: int64
+        startTick:
+          type: integer
+          format: int64
+        targetTick:
+          type: integer
+          format: int64
+        completedTicks:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - cancelled
+        error:
+          type: string
+        cancelRequested:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        startedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        finishedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - id
+      - timelineId
+      - requestedTicks
+      - startTick
+      - targetTick
+      - completedTicks
+      - status
+      - error
+      - cancelRequested
+      - createdAt
+      - startedAt
+      - finishedAt
+    SnapshotSummary:
+      type: object
+      properties:
+        tick:
+          type: integer
+          format: int64
+        hash:
+          type: string
+        totals:
+          $ref: '#/components/schemas/Totals'
+      required:
+      - tick
+      - hash
+      - totals
+    SnapshotPage:
+      type: object
+      properties:
+        currentTick:
+          type: integer
+          format: int64
+        from:
+          type: integer
+          format: int64
+        to:
+          type: integer
+          format: int64
+        step:
+          type: integer
+          format: int64
+        snapshots:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotSummary'
+      required:
+      - currentTick
+      - from
+      - to
+      - step
+      - snapshots
+    Snapshot:
+      type: object
+      properties:
+        tick:
+          type: integer
+          format: int64
+        hash:
+          type: string
+        totals:
+          $ref: '#/components/schemas/Totals'
+        state:
+          $ref: '#/components/schemas/State'
+        factions:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FactionMeta'
+        executions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Execution'
+      required:
+      - tick
+      - hash
+      - totals
+      - state
+      - factions
+      - executions
+    EventList:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventInfo'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/Execution'
+      required:
+      - events
+      - history
+    ReplayReport:
+      type: object
+      properties:
+        verified:
+          type: boolean
+        toTick:
+          type: integer
+          format: int64
+        hash:
+          type: string
+        storedHash:
+          type: string
+        firstMismatchTick:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        eventLogMatches:
+          type: boolean
+        state:
+          $ref: '#/components/schemas/State'
+      required:
+      - verified
+      - toTick
+      - hash
+      - storedHash
+      - firstMismatchTick
+      - eventLogMatches
+      - state
+    CompareInput:
+      type: object
+      properties:
+        timelineIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 2
+          maxItems: 6
+          uniqueItems: true
+        tick:
+          type: integer
+          format: int64
+          minimum: 0
+      required:
+      - timelineIds
+      additionalProperties: false
+    ComparedTimeline:
+      type: object
+      properties:
+        timeline:
+          $ref: '#/components/schemas/Timeline'
+        tick:
+          type: integer
+          format: int64
+        hash:
+          type: string
+        totals:
+          $ref: '#/components/schemas/Totals'
+        state:
+          $ref: '#/components/schemas/State'
+        executionCount:
+          type: integer
+          format: int64
+        executions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Execution'
+        series:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotSummary'
+      required:
+      - timeline
+      - tick
+      - hash
+      - totals
+      - state
+      - executionCount
+      - executions
+      - series
+    MetricRow:
+      type: object
+      properties:
+        faction:
+          type: string
+          description: Faction key, or empty for totals
+        metric:
+          type: string
+        values:
+          type: array
+          items:
+            type:
+            - integer
+            - 'null'
+            format: int64
+        absolute:
+          type: array
+          items:
+            type:
+            - integer
+            - 'null'
+            format: int64
+        percent:
+          type: array
+          items:
+            type:
+            - number
+            - 'null'
+          description: null where the baseline is zero
+      required:
+      - faction
+      - metric
+      - values
+      - absolute
+      - percent
+    Divergence:
+      type: object
+      properties:
+        timelineId:
+          type: string
+          format: uuid
+        commonAncestorId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        lineageForkTick:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        firstDivergentTick:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        baselineEvents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Execution'
+        otherEvents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Execution'
+        paramChanges:
+          type: array
+          items:
+            type: object
+            properties:
+              parameter:
+                type: string
+              baseline:
+                type: integer
+                format: int64
+              other:
+                type: integer
+                format: int64
+            required:
+            - parameter
+            - baseline
+            - other
+        rulesOnlyBaseline:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+            description: Stable user-chosen identifier
+        rulesOnlyOther:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+            description: Stable user-chosen identifier
+        rulesChanged:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+            description: Stable user-chosen identifier
+        eventsOnlyBaseline:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+            description: Stable user-chosen identifier
+        eventsOnlyOther:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+            description: Stable user-chosen identifier
+        seedChanged:
+          type: boolean
+      required:
+      - timelineId
+      - commonAncestorId
+      - lineageForkTick
+      - firstDivergentTick
+      - baselineEvents
+      - otherEvents
+      - paramChanges
+      - rulesOnlyBaseline
+      - rulesOnlyOther
+      - rulesChanged
+      - eventsOnlyBaseline
+      - eventsOnlyOther
+      - seedChanged
+    Comparison:
+      type: object
+      properties:
+        timelines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComparedTimeline'
+        factions:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FactionMeta'
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricRow'
+        divergences:
+          type: array
+          items:
+            $ref: '#/components/schemas/Divergence'
+      required:
+      - timelines
+      - factions
+      - metrics
+      - divergences
+    DocumentTimeline:
+      type: object
+      properties:
+        ref:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        parentRef:
+          type:
+          - string
+          - 'null'
+          pattern: ^[a-z0-9][a-z0-9_-]{0,47}$
+          description: Stable user-chosen identifier
+        forkTick:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - archived
+        customized:
+          type: boolean
+        seed:
+          type: integer
+          format: int64
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        currentTick:
+          type: integer
+          format: int64
+        params:
+          $ref: '#/components/schemas/Params'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+        factions:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FactionMeta'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineEvent'
+        executions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Execution'
+        snapshots:
+          type: array
+          items:
+            type: object
+            properties:
+              tick:
+                type: integer
+                format: int64
+              hash:
+                type: string
+              state:
+                $ref: '#/components/schemas/State'
+            required:
+            - tick
+            - hash
+            - state
+      required:
+      - ref
+      - forkTick
+      - name
+      - status
+      - seed
+      - currentTick
+      - params
+      - factions
+      - snapshots
+      additionalProperties: false
+    Document:
+      type: object
+      properties:
+        format:
+          type: string
+          const: chronos.universe
+        formatVersion:
+          type: integer
+          const: 1
+        universe:
+          type: object
+          properties:
+            name:
+              type: string
+            description:
+              type: string
+            seed:
+              type: integer
+              format: int64
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            schemaVersion:
+              type: integer
+              format: int64
+            definition:
+              $ref: '#/components/schemas/Definition'
+          required:
+          - name
+          - seed
+          - schemaVersion
+          - definition
+          additionalProperties: false
+        timelines:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentTimeline'
+          minItems: 1
+      required:
+      - format
+      - formatVersion
+      - universe
+      - timelines
+      additionalProperties: false
