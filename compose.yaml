@@ -1,0 +1,85 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chronos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chronos-local-dev-only}
+      POSTGRES_DB: ${POSTGRES_DB:-chronos}
+    volumes:
+      - chronos_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    networks:
+      - chronos_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      CHRONOS_DATABASE_URL: postgres://${POSTGRES_USER:-chronos}:${POSTGRES_PASSWORD:-chronos-local-dev-only}@postgres:5432/${POSTGRES_DB:-chronos}?sslmode=disable
+      CHRONOS_BACKEND_PORT: '8081'
+      CHRONOS_SESSION_TTL: ${CHRONOS_SESSION_TTL:-168h}
+      CHRONOS_COOKIE_SECURE: ${CHRONOS_COOKIE_SECURE:-false}
+      CHRONOS_MAX_JOB_TICKS: ${CHRONOS_MAX_JOB_TICKS:-1000}
+      CHRONOS_MAX_CONCURRENT_JOBS: ${CHRONOS_MAX_CONCURRENT_JOBS:-4}
+      CHRONOS_BCRYPT_COST: ${CHRONOS_BCRYPT_COST:-12}
+      CHRONOS_CORS_ORIGINS: ${CHRONOS_CORS_ORIGINS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    networks:
+      - chronos_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CHRONOS_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+    networks:
+      - chronos_net
+
+networks:
+  chronos_net:
+    driver: bridge
+
+volumes:
+  chronos_pgdata:

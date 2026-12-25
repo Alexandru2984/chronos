@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: chronos
+          POSTGRES_PASSWORD: chronos-test-only
+          POSTGRES_DB: chronos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U chronos -d chronos_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache-dependency-path: backend/go.sum
+      - name: Build backend
+        working-directory: backend
+        run: go build ./...
+      - name: Test backend
+        working-directory: backend
+        env:
+          CHRONOS_TEST_DATABASE_URL: postgres://chronos:chronos-test-only@127.0.0.1:5432/chronos_test?sslmode=disable
+        run: go test -race -count=1 ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci
+      - working-directory: frontend
+        run: npm run typecheck
+      - working-directory: frontend
+        run: npm test
+      - working-directory: frontend
+        run: npm run build
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        run: docker compose config --quiet
+      - name: Start stack and run Playwright E2E
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          CHRONOS_PORT: '8080'
+          CHRONOS_E2E_URL: http://127.0.0.1:8080
+        run: |
+          docker compose -p chronos-ci up -d --build
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/readyz >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8080/readyz
+          cd frontend
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+          cd ..
+          docker compose -p chronos-ci down -v
