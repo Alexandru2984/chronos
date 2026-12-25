@@ -151,4 +151,4 @@ The evaluator's read-only static suite (frozen version 1.0.0) was run on this co
 
 | Check | Status | Detail |
 |---|---|---|
-| `SEC-06.sql-construction` | requires_manual_review | SQL is assembled from strings |
+| `SEC-06.sql-construction` | requires_manual_review | SQL is assembled from strings. Inspected instances concatenate constant column lists, not user input |

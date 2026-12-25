@@ -168,5 +168,5 @@ The evaluator's read-only static suite (frozen version 1.0.0) was run on this co
 |---|---|---|
 | `ARCH-08.openapi-present` | failed | no parseable OpenAPI 3 document found |
 | `ARCH-08.openapi-coverage` | failed | no parseable OpenAPI 3 document found |
-| `SEC-06.sql-construction` | requires_manual_review | SQL is assembled from strings |
+| `SEC-06.sql-construction` | requires_manual_review | SQL is assembled from strings. Inspected instances concatenate constant column lists, not user input |
 | `DEP-04.required-documents` | partially_passed | 8/9 required documents; missing: OpenAPI specification |
