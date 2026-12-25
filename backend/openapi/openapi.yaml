@@ -1,0 +1,1140 @@
+openapi: 3.1.0
+info:
+  title: Chronos Branching Universe Simulation Engine API
+  version: 1.0.0
+  description: >
+    REST and Server-Sent Events API for Chronos — deterministic discrete-tick universe
+    simulation, historical branching timelines, canonical SHA-256 snapshots, declarative
+    rule and event engines, timeline comparison, and versioned JSON import/export.
+servers:
+  - url: /
+    description: Single-entrypoint Chronos HTTP server
+security:
+  - cookieAuth: []
+    csrfToken: []
+  - bearerAuth: []
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: chronos_session
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    User:
+      type: object
+      required: [id, email, username, display_name, theme, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        display_name:
+          type: string
+        theme:
+          type: string
+          enum: [dark, light]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    AuthResponse:
+      type: object
+      required: [user, csrf_token]
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        csrf_token:
+          type: string
+    ResourceModifiers:
+      type: object
+      required: [food_bps, energy_bps, materials_bps]
+      properties:
+        food_bps:
+          type: integer
+          format: int64
+        energy_bps:
+          type: integer
+          format: int64
+        materials_bps:
+          type: integer
+          format: int64
+    FactionState:
+      type: object
+      required: [id, name, population, food, energy, materials, technology, stability, production_modifiers, consumption_modifiers]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        population:
+          type: integer
+          format: int64
+          minimum: 0
+        food:
+          type: integer
+          format: int64
+          minimum: 0
+        energy:
+          type: integer
+          format: int64
+          minimum: 0
+        materials:
+          type: integer
+          format: int64
+          minimum: 0
+        technology:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+        stability:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000
+        shortage:
+          type: boolean
+        production_modifiers:
+          $ref: '#/components/schemas/ResourceModifiers'
+        consumption_modifiers:
+          $ref: '#/components/schemas/ResourceModifiers'
+    RelationshipState:
+      type: object
+      required: [source_faction_id, target_faction_id, score, status]
+      properties:
+        source_faction_id:
+          type: string
+        target_faction_id:
+          type: string
+        score:
+          type: integer
+          format: int64
+          minimum: -100
+          maximum: 100
+        status:
+          type: string
+          enum: [cooperative, neutral, hostile]
+    BaseRules:
+      type: object
+      required:
+        - food_production_bps
+        - food_consumption_bps
+        - energy_production_bps
+        - energy_consumption_bps
+        - materials_production_bps
+        - materials_consumption_bps
+        - population_growth_bps
+        - shortage_population_decline_bps
+        - shortage_stability_penalty
+        - normal_stability_recovery
+        - tech_production_modifier_bps
+        - tech_consumption_reduction_bps
+      properties:
+        food_production_bps:
+          type: integer
+          format: int64
+        food_consumption_bps:
+          type: integer
+          format: int64
+        energy_production_bps:
+          type: integer
+          format: int64
+        energy_consumption_bps:
+          type: integer
+          format: int64
+        materials_production_bps:
+          type: integer
+          format: int64
+        materials_consumption_bps:
+          type: integer
+          format: int64
+        population_growth_bps:
+          type: integer
+          format: int64
+        shortage_population_decline_bps:
+          type: integer
+          format: int64
+        shortage_stability_penalty:
+          type: integer
+          format: int64
+        normal_stability_recovery:
+          type: integer
+          format: int64
+        tech_production_modifier_bps:
+          type: integer
+          format: int64
+        tech_consumption_reduction_bps:
+          type: integer
+          format: int64
+    ConditionNode:
+      type: object
+      properties:
+        logical_op:
+          type: string
+          enum: [AND, OR]
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConditionNode'
+        field:
+          type: string
+        operator:
+          type: string
+          enum: [gt, gte, lt, lte, eq, neq]
+        value:
+          type: integer
+          format: int64
+        faction_id:
+          type: string
+    RuleModifierAction:
+      type: object
+      required: [parameter, operation, value]
+      properties:
+        parameter:
+          type: string
+        operation:
+          type: string
+          enum: [add, set]
+        value:
+          type: integer
+          format: int64
+    ConditionalRule:
+      type: object
+      required: [id, name, priority, enabled, condition, actions]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        priority:
+          type: integer
+        enabled:
+          type: boolean
+        condition:
+          $ref: '#/components/schemas/ConditionNode'
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleModifierAction'
+    RuleSet:
+      type: object
+      required: [base_rules, conditional_rules]
+      properties:
+        base_rules:
+          $ref: '#/components/schemas/BaseRules'
+        conditional_rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConditionalRule'
+    InitialUniverseConfig:
+      type: object
+      required: [factions, relationships, rules]
+      properties:
+        factions:
+          type: array
+          items:
+            $ref: '#/components/schemas/FactionState'
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelationshipState'
+        rules:
+          $ref: '#/components/schemas/RuleSet'
+    Universe:
+      type: object
+      required: [id, owner_id, name, description, seed, schema_version, is_archived, is_shared_public, initial_config, timeline_count, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id:
+          type: string
+          format: uuid
+        owner_username:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        seed:
+          type: integer
+          format: int64
+        schema_version:
+          type: integer
+        is_archived:
+          type: boolean
+        is_shared_public:
+          type: boolean
+        initial_config:
+          $ref: '#/components/schemas/InitialUniverseConfig'
+        timeline_count:
+          type: integer
+        access_role:
+          type: string
+          enum: [owner, viewer]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Timeline:
+      type: object
+      required: [id, universe_id, fork_tick, name, description, current_tick, rules, status, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        universe_id:
+          type: string
+          format: uuid
+        parent_timeline_id:
+          type: [string, 'null']
+        fork_tick:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+        current_tick:
+          type: integer
+          format: int64
+        rules:
+          $ref: '#/components/schemas/RuleSet'
+        status:
+          type: string
+          enum: [active, archived]
+        latest_state_hash:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    EventTrigger:
+      type: object
+      properties:
+        target_tick:
+          type: integer
+          format: int64
+        min_tick:
+          type: integer
+          format: int64
+        one_time:
+          type: boolean
+        condition:
+          $ref: '#/components/schemas/ConditionNode'
+    EventEffect:
+      type: object
+      required: [type, delta]
+      properties:
+        type:
+          type: string
+          enum: [food_delta, energy_delta, materials_delta, population_delta, technology_delta, stability_delta, relationship_delta]
+        target_faction_id:
+          type: string
+        source_faction_id:
+          type: string
+        delta:
+          type: integer
+          format: int64
+        random_variance:
+          type: integer
+          format: int64
+    TimelineEvent:
+      type: object
+      required: [id, name, event_type, trigger, effects]
+      properties:
+        id:
+          type: string
+        timeline_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        event_type:
+          type: string
+          enum: [scheduled, conditional]
+        trigger:
+          $ref: '#/components/schemas/EventTrigger'
+        effects:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventEffect'
+        status:
+          type: string
+          enum: [pending, executed, cancelled]
+        executed_tick:
+          type: [integer, 'null']
+          format: int64
+    CanonicalWorldState:
+      type: object
+      required: [schema_version, tick, seed, factions, relationships, executed_event_ids]
+      properties:
+        schema_version:
+          type: integer
+        tick:
+          type: integer
+          format: int64
+        seed:
+          type: integer
+          format: int64
+        factions:
+          type: array
+          items:
+            $ref: '#/components/schemas/FactionState'
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelationshipState'
+        executed_event_ids:
+          type: array
+          items:
+            type: string
+    Snapshot:
+      type: object
+      required: [id, timeline_id, tick, state, state_hash, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        timeline_id:
+          type: string
+          format: uuid
+        tick:
+          type: integer
+          format: int64
+        state:
+          $ref: '#/components/schemas/CanonicalWorldState'
+        state_hash:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    SnapshotSummary:
+      type: object
+      required: [tick, state_hash, total_population, total_food, total_energy, total_materials, average_technology, average_stability, shortage_count, executed_events]
+      properties:
+        tick:
+          type: integer
+          format: int64
+        state_hash:
+          type: string
+        total_population:
+          type: integer
+          format: int64
+        total_food:
+          type: integer
+          format: int64
+        total_energy:
+          type: integer
+          format: int64
+        total_materials:
+          type: integer
+          format: int64
+        average_technology:
+          type: integer
+          format: int64
+        average_stability:
+          type: integer
+          format: int64
+        shortage_count:
+          type: integer
+        executed_events:
+          type: integer
+    SimulationJob:
+      type: object
+      required: [id, timeline_id, universe_id, created_by, start_tick, target_tick, current_tick, requested_ticks, completed_ticks, status, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        timeline_id:
+          type: string
+          format: uuid
+        universe_id:
+          type: string
+          format: uuid
+        created_by:
+          type: string
+          format: uuid
+        start_tick:
+          type: integer
+          format: int64
+        target_tick:
+          type: integer
+          format: int64
+        current_tick:
+          type: integer
+          format: int64
+        requested_ticks:
+          type: integer
+          format: int64
+        completed_ticks:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [queued, running, completed, cancelled, failed]
+        error_message:
+          type: string
+        started_at:
+          type: [string, 'null']
+          format: date-time
+        finished_at:
+          type: [string, 'null']
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    MetricDelta:
+      type: object
+      required: [baseline, value, absolute_diff, percentage_diff, percentage_defined]
+      properties:
+        baseline:
+          type: integer
+          format: int64
+        value:
+          type: integer
+          format: int64
+        absolute_diff:
+          type: integer
+          format: int64
+        percentage_diff:
+          type: [number, 'null']
+        percentage_defined:
+          type: boolean
+paths:
+  /healthz:
+    get:
+      summary: Process liveness check
+      security: []
+      responses:
+        '200':
+          description: Process alive
+  /readyz:
+    get:
+      summary: Database readiness check
+      security: []
+      responses:
+        '200':
+          description: Ready to serve requests
+        '503':
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/openapi.yaml:
+    get:
+      summary: Download OpenAPI 3.1.0 specification
+      security: []
+      responses:
+        '200':
+          description: YAML OpenAPI document
+  /api/v1/auth/register:
+    post:
+      summary: Register a new Chronos account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, username, password]
+              properties:
+                email:
+                  type: string
+                username:
+                  type: string
+                display_name:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '201':
+          description: Account created and session established
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Invalid registration payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: Duplicate email or username
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate an existing account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                identifier:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Authenticated session established
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke active session and clear cookies
+      responses:
+        '200':
+          description: Logged out
+  /api/v1/auth/me:
+    get:
+      summary: Retrieve current user profile and CSRF token
+      responses:
+        '200':
+          description: Current user and CSRF token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+    patch:
+      summary: Update user display name or theme
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name:
+                  type: string
+                theme:
+                  type: string
+                  enum: [dark, light]
+      responses:
+        '200':
+          description: Profile updated
+  /api/v1/auth/password:
+    post:
+      summary: Change account password and revoke other active sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password]
+              properties:
+                current_password:
+                  type: string
+                new_password:
+                  type: string
+      responses:
+        '200':
+          description: Password updated
+  /api/v1/universes:
+    get:
+      summary: List universes owned by or shared with the authenticated user
+      parameters:
+        - name: include_archived
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Universe list
+    post:
+      summary: Create a new universe and initialize its root timeline at tick 0
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                seed:
+                  type: integer
+                  format: int64
+                root_timeline_name:
+                  type: string
+                initial_config:
+                  $ref: '#/components/schemas/InitialUniverseConfig'
+      responses:
+        '201':
+          description: Universe and root timeline created
+  /api/v1/universes/import:
+    post:
+      summary: Validate and transactionally import a versioned JSON universe document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Universe imported
+        '400':
+          description: Validation failure
+  /api/v1/universes/{id}:
+    get:
+      summary: Retrieve universe metadata and initial simulation configuration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Universe details
+    patch:
+      summary: Update universe metadata, archive state, sharing flag, seed, or initial config
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Universe updated
+    delete:
+      summary: Permanently delete a universe and all associated timelines
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Universe deleted
+  /api/v1/universes/{id}/duplicate:
+    post:
+      summary: Duplicate universe configuration into a new owned universe
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Duplicated universe created
+  /api/v1/universes/{id}/export:
+    get:
+      summary: Export complete credential-free versioned JSON universe archive
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Versioned export JSON document
+  /api/v1/universes/{id}/shares:
+    get:
+      summary: List read-only sharing permissions for a universe
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Share entries
+    post:
+      summary: Grant read-only universe access to another user by email or username
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier]
+              properties:
+                identifier:
+                  type: string
+      responses:
+        '201':
+          description: Share granted
+  /api/v1/universes/{id}/shares/{shareId}:
+    delete:
+      summary: Revoke read-only universe sharing permission
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: shareId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Share removed
+  /api/v1/universes/{id}/timelines:
+    get:
+      summary: List all timelines belonging to a universe
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Timeline list
+    post:
+      summary: Create an additional root timeline at tick 0
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                rules:
+                  $ref: '#/components/schemas/RuleSet'
+      responses:
+        '201':
+          description: Root timeline created
+  /api/v1/timelines/{id}:
+    get:
+      summary: Retrieve timeline definition and rule configuration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Timeline details
+    patch:
+      summary: Rename, archive/restore, or update simulation rules for a timeline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Timeline updated
+    delete:
+      summary: Delete a leaf timeline without dependent child branches
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Timeline deleted
+        '409':
+          description: Timeline has dependent children or an active simulation job
+  /api/v1/timelines/{id}/fork:
+    post:
+      summary: Branch a child timeline from an exact committed historical tick
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, fork_tick]
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                fork_tick:
+                  type: integer
+                  format: int64
+                rules_override:
+                  $ref: '#/components/schemas/RuleSet'
+                initial_events:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/TimelineEvent'
+      responses:
+        '201':
+          description: Branched child timeline created
+        '400':
+          description: Invalid fork_tick or rule configuration
+  /api/v1/timelines/{id}/simulate:
+    post:
+      summary: Advance a timeline by 1..MAX_JOB_TICKS ticks synchronously or asynchronously
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticks]
+              properties:
+                ticks:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                  maximum: 1000
+                sync:
+                  type: boolean
+      responses:
+        '200':
+          description: Synchronous simulation job completed
+        '202':
+          description: Asynchronous simulation job queued
+        '409':
+          description: Conflicting simulation job already active on this timeline
+  /api/v1/timelines/{id}/replay:
+    post:
+      summary: Recompute deterministic simulation ticks and verify canonical SHA-256 snapshot hashes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deterministic replay verification report
+  /api/v1/timelines/{id}/snapshots:
+    get:
+      summary: List historical snapshot summaries across all committed ticks
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Snapshot summary series
+  /api/v1/timelines/{id}/snapshots/{tick}:
+    get:
+      summary: Inspect full canonical snapshot state and SHA-256 hash at a specific tick
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: tick
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Full canonical snapshot
+  /api/v1/timelines/{id}/events:
+    get:
+      summary: List scheduled/conditional events and persisted execution history for a timeline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Events and execution records
+    post:
+      summary: Register a scheduled or conditional event on a timeline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimelineEvent'
+      responses:
+        '201':
+          description: Event created
+  /api/v1/timelines/{id}/events/{eventId}:
+    delete:
+      summary: Delete an unexecuted event from a timeline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Event deleted
+  /api/v1/jobs/{id}:
+    get:
+      summary: Retrieve simulation job progress and status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Simulation job status
+  /api/v1/jobs/{id}/cancel:
+    post:
+      summary: Request cancellation of an active simulation job while preserving committed ticks
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job cancelled
+  /api/v1/jobs/{id}/stream:
+    get:
+      summary: Stream real-time simulation job progress via Server-Sent Events
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Server-Sent Events stream (text/event-stream)
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /api/v1/compare:
+    post:
+      summary: Compare two or more timelines with deltas, divergence points, series, and side-by-side faction states
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [timeline_ids]
+              properties:
+                timeline_ids:
+                  type: array
+                  minItems: 2
+                  items:
+                    type: string
+                at_tick:
+                  type: integer
+                  format: int64
+      responses:
+        '200':
+          description: Comparison payload
