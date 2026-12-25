@@ -1,0 +1,397 @@
+openapi: 3.0.3
+info:
+  title: Chronos API
+  version: 0.1.0
+  description: API for Chronos branching universe simulation engine.
+servers:
+  - url: /
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: OK }
+  /readyz:
+    get:
+      summary: Readiness check
+      responses:
+        '200': { description: Ready }
+        '503': { description: Not ready }
+  /api/v1/auth/register:
+    post:
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, display_name, password]
+              properties:
+                email: { type: string, format: email }
+                display_name: { type: string }
+                password: { type: string, minLength: 8 }
+      responses:
+        '201': { description: Created }
+        '409': { description: Email already registered }
+  /api/v1/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: OK }
+        '401': { description: Invalid credentials }
+  /api/v1/auth/logout:
+    post:
+      summary: Logout
+      responses:
+        '200': { description: OK }
+  /api/v1/auth/me:
+    get:
+      summary: Current user
+      responses:
+        '200': { description: OK }
+        '401': { description: Unauthorized }
+  /api/v1/universes:
+    get:
+      summary: List universes
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Create universe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UniverseCreate'
+      responses:
+        '201': { description: Created }
+  /api/v1/universes/import:
+    post:
+      summary: Import universe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201': { description: Imported }
+  /api/v1/universes/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    get:
+      summary: Get universe
+      responses:
+        '200': { description: OK }
+    patch:
+      summary: Update universe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UniversePatch'
+      responses:
+        '200': { description: OK }
+    delete:
+      summary: Delete universe
+      responses:
+        '200': { description: Deleted }
+  /api/v1/universes/{id}/export:
+    get:
+      summary: Export universe
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+  /api/v1/universes/{id}/duplicate:
+    post:
+      summary: Duplicate universe
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '201': { description: Created }
+  /api/v1/universes/{id}/share:
+    post:
+      summary: Share universe (read-only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string }
+                permission: { type: string, enum: [read] }
+      responses:
+        '200': { description: Shared }
+  /api/v1/universes/{id}/timelines:
+    get:
+      summary: List timelines
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Create timeline
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string }
+                parent_timeline_id: { type: string, nullable: true }
+                from_tick: { type: integer }
+      responses:
+        '201': { description: Created }
+  /api/v1/timelines/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    get:
+      summary: Get timeline
+      responses:
+        '200': { description: OK }
+    patch:
+      summary: Update timeline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string }
+                status: { type: string, enum: [active, archived] }
+                rules: { type: object }
+      responses:
+        '200': { description: OK }
+    delete:
+      summary: Delete timeline
+      responses:
+        '200': { description: Deleted }
+  /api/v1/timelines/{id}/fork:
+    post:
+      summary: Fork timeline
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fork_tick]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                fork_tick: { type: integer, minimum: 0 }
+      responses:
+        '201': { description: Created }
+  /api/v1/timelines/{id}/simulate:
+    post:
+      summary: Start simulation job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticks]
+              properties:
+                ticks: { type: integer, minimum: 1 }
+      responses:
+        '202': { description: Accepted }
+        '409': { description: Job already running }
+  /api/v1/timelines/{id}/snapshots:
+    get:
+      summary: List snapshots
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: from
+          schema: { type: integer }
+        - in: query
+          name: to
+          schema: { type: integer }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: include_state
+          schema: { type: boolean }
+      responses:
+        '200': { description: OK }
+  /api/v1/timelines/{id}/snapshots/{tick}:
+    get:
+      summary: Get snapshot
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: tick
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+        '404': { description: Not found }
+  /api/v1/timelines/{id}/events:
+    get:
+      summary: List events
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Create event
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCreate'
+      responses:
+        '201': { description: Created }
+  /api/v1/jobs/{id}:
+    get:
+      summary: Get job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+  /api/v1/jobs/{id}/cancel:
+    post:
+      summary: Cancel job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+  /api/v1/jobs/{id}/stream:
+    get:
+      summary: Stream job progress (SSE)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: text/event-stream
+  /api/v1/compare:
+    post:
+      summary: Compare timelines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [timeline_a, timeline_b]
+              properties:
+                timeline_a: { type: string }
+                timeline_b: { type: string }
+                tick: { type: integer }
+      responses:
+        '200': { description: OK }
+components:
+  schemas:
+    UniverseCreate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        seed: { type: integer }
+        initial_state: { type: object }
+        rules: { type: object }
+    UniversePatch:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        seed: { type: integer }
+        archived: { type: boolean }
+        initial_state: { type: object }
+        rules: { type: object }
+    EventCreate:
+      type: object
+      required: [name, kind, effects]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        kind: { type: string, enum: [scheduled, conditional] }
+        tick: { type: integer }
+        trigger_tick: { type: integer }
+        condition: { type: object, nullable: true }
+        effects:
+          type: array
+          items: { type: object }
+        priority: { type: integer }
+        one_time: { type: boolean }
