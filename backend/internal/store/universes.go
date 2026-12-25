@@ -381,7 +381,8 @@ func (s *Store) ListUniverses(ctx context.Context, userID string, includeArchive
 	query := `SELECT u.id, u.owner_id, u.name, u.description, u.seed, u.schema_version, u.archived,
 	                 u.created_at, u.updated_at,
 	                 CASE WHEN u.owner_id = $1 THEN 'owner' ELSE s.permission END AS access,
-	                 (SELECT count(*) FROM timelines t WHERE t.universe_id = u.id) AS timeline_count
+	                 (SELECT count(*) FROM timelines t WHERE t.universe_id = u.id) AS timeline_count,
+	                 (SELECT count(*) FROM factions f WHERE f.universe_id = u.id) AS faction_count
 	          FROM universes u
 	          LEFT JOIN universe_shares s ON s.universe_id = u.id AND s.user_id = $1
 	          WHERE (u.owner_id = $1 OR s.user_id = $1)`
@@ -399,9 +400,10 @@ func (s *Store) ListUniverses(ctx context.Context, userID string, includeArchive
 		var u Universe
 		var count int
 		if err := rows.Scan(&u.ID, &u.OwnerID, &u.Name, &u.Description, &u.Seed, &u.SchemaVersion,
-			&u.Archived, &u.CreatedAt, &u.UpdatedAt, &u.Access, &count); err != nil {
+			&u.Archived, &u.CreatedAt, &u.UpdatedAt, &u.Access, &count, &u.FactionCount); err != nil {
 			return nil, err
 		}
+		u.TimelineCount = count
 		u.Factions = []sim.Faction{}
 		u.Relationships = []sim.Relationship{}
 		u.Rules = sim.DefaultRules()

@@ -39,6 +39,8 @@ type Universe struct {
 	Events        []sim.Event     `json:"events"`
 	Timelines     []Timeline      `json:"timelines,omitempty"`
 	Shares        []Share         `json:"shares,omitempty"`
+	FactionCount  int             `json:"faction_count,omitempty"`
+	TimelineCount int             `json:"timeline_count,omitempty"`
 }
 
 type Share struct {
