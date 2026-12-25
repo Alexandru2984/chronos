@@ -219,6 +219,10 @@ func (s *Server) CreateUniverse(c *gin.Context) {
 	// factions
 	for i, fm := range body.Factions {
 		f := mapToFaction(u.ID, fm, i)
+		if err := simulation.ValidateFactionValues(f.Population, f.Food, f.Energy, f.Materials, f.Technology, f.Stability); err != nil {
+			c.JSON(400, gin.H{"error": err.Error()})
+			return
+		}
 		if err := s.Store.CreateFaction(c.Request.Context(), f); err != nil {
 			c.JSON(500, gin.H{"error": err.Error()})
 			return
@@ -451,6 +455,10 @@ func (s *Server) CreateFaction(c *gin.Context) {
 		return
 	}
 	f := mapToFaction(id, body, 0)
+	if err := simulation.ValidateFactionValues(f.Population, f.Food, f.Energy, f.Materials, f.Technology, f.Stability); err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return
+	}
 	if err := s.Store.CreateFaction(c.Request.Context(), f); err != nil {
 		c.JSON(500, gin.H{"error": err.Error()})
 		return
@@ -506,6 +514,10 @@ func (s *Server) UpdateFaction(c *gin.Context) {
 	}
 	if cm, ok := body["cons_modifiers"].(map[string]any); ok {
 		f.ConsModifiers = cm
+	}
+	if err := simulation.ValidateFactionValues(f.Population, f.Food, f.Energy, f.Materials, f.Technology, f.Stability); err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return
 	}
 	if err := s.Store.UpdateFaction(c.Request.Context(), f); err != nil {
 		c.JSON(500, gin.H{"error": err.Error()})

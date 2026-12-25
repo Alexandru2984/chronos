@@ -836,3 +836,26 @@ func StateToMap(s State) map[string]any {
 func ValidatePredicateWrapper(p any) error {
 	return validatePredicate(p)
 }
+
+// ValidateFactionValues exported helper
+func ValidateFactionValues(pop, food, energy, materials int64, tech, stab int) error {
+	if pop < 0 {
+		return fmt.Errorf("population must be >=0")
+	}
+	if food < 0 {
+		return fmt.Errorf("food must be >=0")
+	}
+	if energy < 0 {
+		return fmt.Errorf("energy must be >=0")
+	}
+	if materials < 0 {
+		return fmt.Errorf("materials must be >=0")
+	}
+	if tech < 0 || tech > 1000 {
+		return fmt.Errorf("technology out of range")
+	}
+	if stab < 0 || stab > 1000 {
+		return fmt.Errorf("stability out of range")
+	}
+	return nil
+}
