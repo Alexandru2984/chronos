@@ -63,7 +63,14 @@ func csrfOriginCheck() gin.HandlerFunc {
 		}
 		if origin := c.GetHeader("Origin"); origin != "" {
 			u, err := url.Parse(origin)
-			if err != nil || u.Host != c.Request.Host {
+			// Same-site semantics: compare hostnames, ignoring ports (dev
+			// proxies rewrite Host ports; cross-site origins still differ).
+			reqHost := c.Request.Host
+			reqHostname := reqHost
+			if i := strings.LastIndex(reqHost, ":"); i > 0 && !strings.Contains(reqHost[i:], "]") {
+				reqHostname = reqHost[:i]
+			}
+			if err != nil || u.Hostname() != reqHostname {
 				errResp(c, 403, "csrf_rejected", "origin does not match host")
 				c.Abort()
 				return
