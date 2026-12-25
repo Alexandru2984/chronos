@@ -1,0 +1,305 @@
+openapi: 3.0.3
+info:
+  title: Chronos Branching Universe Simulation Engine API
+  version: 1.0.0
+  description: |
+    REST and Server-Sent Events API for creating fictional universes, configuring factions,
+    diplomatic relationships, declarative rules, scheduled and conditional events, branching
+    timelines, running deterministic simulations, inspecting historical snapshots, and comparing outcomes.
+servers:
+  - url: /
+    description: Chronos HTTP Entrypoint
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Service is alive
+  /readyz:
+    get:
+      summary: Readiness probe (checks PostgreSQL connectivity)
+      responses:
+        "200":
+          description: Service and database are ready
+        "503":
+          description: Database unavailable
+  /api/v1/auth/register:
+    post:
+      summary: Register a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, username, password]
+              properties:
+                email: { type: string, format: email }
+                username: { type: string, minLength: 3, maxLength: 32 }
+                display_name: { type: string }
+                password: { type: string, minLength: 8, maxLength: 72 }
+      responses:
+        "201":
+          description: User registered and session cookie set
+        "400":
+          description: Validation error
+        "409":
+          description: Email or username already exists
+  /api/v1/auth/login:
+    post:
+      summary: Login with email or username and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password]
+              properties:
+                login: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: Authenticated successfully
+        "401":
+          description: Invalid credentials
+  /api/v1/auth/logout:
+    post:
+      summary: Logout and revoke current session
+      responses:
+        "200":
+          description: Logged out
+  /api/v1/auth/me:
+    get:
+      summary: Get current authenticated user and CSRF token
+      responses:
+        "200":
+          description: Current user profile
+        "401":
+          description: Unauthorized
+    patch:
+      summary: Update current user profile or password
+      responses:
+        "200":
+          description: Updated profile
+  /api/v1/universes:
+    get:
+      summary: List universes owned by or shared with current user
+      parameters:
+        - name: include_archived
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: List of universes
+    post:
+      summary: Create a new universe with root timeline at tick 0
+      responses:
+        "201":
+          description: Universe created
+  /api/v1/universes/{id}:
+    get:
+      summary: Get universe metadata and timelines
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Universe details
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    patch:
+      summary: Update universe metadata, seed, archive state, or initial config
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Updated universe
+    delete:
+      summary: Delete universe permanently
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Deleted
+  /api/v1/universes/{id}/duplicate:
+    post:
+      summary: Duplicate universe and all timelines
+      responses:
+        "201":
+          description: Duplicated universe
+  /api/v1/universes/{id}/shares:
+    get:
+      summary: List read-only shares for a universe
+      responses:
+        "200":
+          description: Share list
+    post:
+      summary: Share universe read-only with another user by username or email
+      responses:
+        "201":
+          description: Shared
+  /api/v1/universes/{id}/shares/{userId}:
+    delete:
+      summary: Revoke read-only share
+      responses:
+        "200":
+          description: Revoked
+  /api/v1/universes/{id}/export:
+    get:
+      summary: Export complete versioned universe JSON document (no credentials)
+      responses:
+        "200":
+          description: Versioned export document
+  /api/v1/universes/import:
+    post:
+      summary: Validate and transactionally import a versioned universe JSON document
+      responses:
+        "201":
+          description: Imported universe
+        "400":
+          description: Invalid or cyclic import document
+  /api/v1/universes/{id}/timelines:
+    get:
+      summary: List timelines in universe
+      responses:
+        "200":
+          description: Timeline list
+    post:
+      summary: Create a branched timeline in universe
+      responses:
+        "201":
+          description: Timeline created
+  /api/v1/timelines/{id}:
+    get:
+      summary: Get timeline detail with factions, relationships, and rules
+      responses:
+        "200":
+          description: Timeline detail
+    patch:
+      summary: Update timeline name, description, status, or simulation config
+      responses:
+        "200":
+          description: Updated timeline
+    delete:
+      summary: Delete a non-root timeline with no child branches
+      responses:
+        "200":
+          description: Deleted
+        "409":
+          description: Cannot delete root timeline or timeline with children
+  /api/v1/timelines/{id}/fork:
+    post:
+      summary: Fork a child timeline from a specific historical or current tick
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                fork_tick: { type: integer, minimum: 0 }
+      responses:
+        "201":
+          description: Child timeline created from exact parent snapshot
+        "400":
+          description: Invalid fork tick
+  /api/v1/timelines/{id}/simulate:
+    post:
+      summary: Advance a timeline by N ticks (asynchronously via job runner or sync for small batches)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticks]
+              properties:
+                ticks: { type: integer, minimum: 1, maximum: 1000 }
+                sync: { type: boolean }
+      responses:
+        "200":
+          description: Synchronous simulation completed
+        "202":
+          description: Asynchronous simulation job queued
+        "409":
+          description: Active simulation job already running for this timeline
+  /api/v1/timelines/{id}/snapshots:
+    get:
+      summary: List historical snapshots for a timeline
+      responses:
+        "200":
+          description: Snapshot list
+  /api/v1/timelines/{id}/snapshots/{tick}:
+    get:
+      summary: Retrieve historical snapshot at a specific tick
+      responses:
+        "200":
+          description: Snapshot detail including SHA-256 state hash
+  /api/v1/timelines/{id}/replay:
+    post:
+      summary: Deterministically replay timeline from initial snapshot and verify SHA-256 hashes
+      responses:
+        "200":
+          description: Replay verification report
+  /api/v1/timelines/{id}/events:
+    get:
+      summary: List scheduled events, conditional events, and event execution history
+      responses:
+        "200":
+          description: Events and execution records
+    post:
+      summary: Create a scheduled or conditional event on a timeline
+      responses:
+        "201":
+          description: Event created
+  /api/v1/jobs/{id}:
+    get:
+      summary: Get simulation job status and progress
+      responses:
+        "200":
+          description: Simulation job
+  /api/v1/jobs/{id}/cancel:
+    post:
+      summary: Request cancellation of a queued or running simulation job
+      responses:
+        "200":
+          description: Cancellation recorded
+  /api/v1/jobs/{id}/stream:
+    get:
+      summary: Server-Sent Events stream of simulation job progress and terminal status
+      responses:
+        "200":
+          description: text/event-stream SSE stream
+  /api/v1/compare:
+    post:
+      summary: Compare two or more timelines across metrics, events, entities, and divergence points
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [timeline_ids]
+              properties:
+                timeline_ids:
+                  type: array
+                  minItems: 2
+                  items: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Comparison metrics, divergence points, and aligned historical chart series

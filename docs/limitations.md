@@ -1,0 +1,7 @@
+# Known Limitations
+
+1. **Single-Universe Comparison Scope in UI**: While `POST /api/v1/compare` supports comparing any accessible timeline UUIDs (including across universes), the frontend Comparison Workspace (`/universes/:id/compare`) currently lists timelines belonging to the selected universe.
+2. **Synchronous Step Batch Cap**: The inline `sync: true` mode on `POST /api/v1/timelines/:id/simulate` is capped at 50 ticks to prevent HTTP request timeouts; larger runs (up to `MAX_JOB_TICKS`, default 1000) execute asynchronously via the bounded worker pool with SSE progress streaming.
+3. **Rule Effect Scope**: Declarative conditional rules modify simulation rates (food/energy/materials production and consumption, population growth/decline basis points, stability penalty/recovery, tech modifier, and per-tick technology delta) rather than directly mutating diplomatic relationships; diplomatic relationship changes are handled by scheduled and conditional events.
+4. **In-Memory SSE Broker**: The SSE progress broadcaster runs in-process inside the backend container. Clients reconnecting or running behind multiple backend replicas fall back to database polling on `/api/v1/jobs/:id` and SSE keepalive sync checks.
+5. **Initial Faction Editing After Simulation**: Adding or editing factions on a timeline at `current_tick > 0` updates the timeline's current working state and future ticks without rewriting past historical snapshots (`tick < current_tick`).
