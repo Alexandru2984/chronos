@@ -376,21 +376,69 @@ func SortState(s *State) {
 
 // CanonicalBytes returns the deterministic canonical serialization of a state.
 // Format (documented in docs/simulation-engine.md): compact JSON with fixed
-// struct field order, factions sorted by stable faction id, relationships
-// sorted by (source,target), no timestamps or database identifiers
-// (timeline/universe ids are excluded; faction ids are stable entity keys).
+// field order; factions sorted by stable faction id and relationships sorted
+// by (source,target), but database identifiers are excluded — relationships
+// reference factions by their sorted position index. No timestamps, timeline
+// ids or universe ids are included, so the hash is invariant across
+// export/import id remapping.
+type canonicalFaction struct {
+	Population             int64 `json:"population"`
+	Food                   int64 `json:"food"`
+	Energy                 int64 `json:"energy"`
+	Materials              int64 `json:"materials"`
+	Technology             int64 `json:"technology"`
+	Stability              int64 `json:"stability"`
+	ProductionModifierBps  int64 `json:"production_modifier_bps"`
+	ConsumptionModifierBps int64 `json:"consumption_modifier_bps"`
+}
+
+type canonicalRelationship struct {
+	SourceIndex int `json:"source_index"`
+	TargetIndex int `json:"target_index"`
+	Score       int64 `json:"score"`
+	Status      string `json:"status"`
+}
+
+type canonicalState struct {
+	Tick          int64                   `json:"tick"`
+	Factions      []canonicalFaction      `json:"factions"`
+	Relationships []canonicalRelationship `json:"relationships"`
+}
+
 func CanonicalBytes(s State) ([]byte, error) {
-	c := s
-	c.Factions = append([]FactionState(nil), s.Factions...)
-	c.Relationships = append([]Relationship(nil), s.Relationships...)
+	c := Clone(s)
 	SortState(&c)
-	if c.Factions == nil {
-		c.Factions = []FactionState{}
+	idx := map[string]int{}
+	cs := canonicalState{Tick: c.Tick, Factions: []canonicalFaction{}, Relationships: []canonicalRelationship{}}
+	for i, f := range c.Factions {
+		idx[f.ID] = i
+		cs.Factions = append(cs.Factions, canonicalFaction{
+			Population: f.Population, Food: f.Food, Energy: f.Energy, Materials: f.Materials,
+			Technology: f.Technology, Stability: f.Stability,
+			ProductionModifierBps: f.ProductionModifierBps, ConsumptionModifierBps: f.ConsumptionModifierBps,
+		})
 	}
-	if c.Relationships == nil {
-		c.Relationships = []Relationship{}
+	for _, r := range c.Relationships {
+		si, ok1 := idx[r.SourceFactionID]
+		ti, ok2 := idx[r.TargetFactionID]
+		if !ok1 || !ok2 {
+			continue
+		}
+		cs.Relationships = append(cs.Relationships, canonicalRelationship{
+			SourceIndex: si, TargetIndex: ti, Score: r.Score, Status: StatusForScore(r.Score),
+		})
 	}
-	return json.Marshal(c)
+	sortCanonicalRels(cs.Relationships)
+	return json.Marshal(cs)
+}
+
+func sortCanonicalRels(rels []canonicalRelationship) {
+	for i := 1; i < len(rels); i++ {
+		for j := i; j > 0 && (rels[j].SourceIndex < rels[j-1].SourceIndex ||
+			(rels[j].SourceIndex == rels[j-1].SourceIndex && rels[j].TargetIndex < rels[j-1].TargetIndex)); j-- {
+			rels[j], rels[j-1] = rels[j-1], rels[j]
+		}
+	}
 }
 
 // Hash returns the SHA-256 hex hash of the canonical state.

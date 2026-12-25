@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: Chronos API
+  version: 1.0.0
+  description: Branching universe simulation engine API. Errors use {"error":{"code":string,"message":string}}.
+servers:
+  - url: /api/v1
+paths:
+  /healthz:
+    get: {summary: Liveness, responses: {'200': {description: ok}}}
+  /readyz:
+    get: {summary: Readiness (database ping), responses: {'200': {description: ready}, '503': {description: not ready}}}
+  /auth/register:
+    post: {summary: Register, requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/AuthRequest'}}}}, responses: {'201': {description: created}, '400': {description: invalid}, '409': {description: email taken}}}
+  /auth/login:
+    post: {summary: Login, requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/AuthRequest'}}}}, responses: {'200': {description: ok}, '401': {description: invalid credentials}}}
+  /auth/logout:
+    post: {summary: Logout, responses: {'200': {description: ok}}}
+  /auth/me:
+    get: {summary: Current user, responses: {'200': {description: user}, '401': {description: unauthorized}}}
+    patch: {summary: Update profile, responses: {'200': {description: user}}}
+  /universes:
+    get: {summary: List universes (owned + shared), responses: {'200': {description: list}}}
+    post: {summary: Create universe with factions, relationships, rules, root timeline, responses: {'201': {description: created}}}
+  /universes/{id}:
+    get: {summary: Get universe, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: universe}, '404': {description: not found}}}
+    patch: {summary: Update/archive/restore universe (owner), parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: universe}}}
+    delete: {summary: Delete universe (owner, ?confirm=true), parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: deleted}}}
+  /universes/{id}/duplicate:
+    post: {summary: Duplicate universe (owner), parameters: [{$ref: '#/components/parameters/Id'}], responses: {'201': {description: created}}}
+  /universes/{id}/factions:
+    get: {summary: List factions, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: list}}}
+    post: {summary: Create faction, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'201': {description: created}}}
+  /universes/{id}/relationships:
+    get: {summary: List relationships, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: list}}}
+    post: {summary: Create relationship, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'201': {description: created}}}
+  /universes/{id}/shares:
+    get: {summary: List shares (owner), parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: list}}}
+    post: {summary: Share read-only by email or user_id, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'201': {description: shared}}}
+  /universes/{id}/timelines:
+    get: {summary: List timelines, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: list}}}
+    post: {summary: Create timeline at tick 0 from definitions, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'201': {description: created}}}
+  /universes/{id}/export:
+    get: {summary: Export versioned JSON document, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: document}}}
+  /universes/import:
+    post: {summary: Import versioned JSON document (transactional), responses: {'201': {description: created}, '400': {description: invalid document}}}
+  /timelines/{id}:
+    get: {summary: Get timeline, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: timeline}}}
+    patch: {summary: Rename/archive/update rules, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: timeline}}}
+    delete: {summary: Delete leaf timeline (?confirm=true), parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: deleted}, '409': {description: conflict}}}
+  /timelines/{id}/fork:
+    post: {summary: Fork at committed tick, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'201': {description: child timeline}}}
+  /timelines/{id}/simulate:
+    post: {summary: Start async simulation job {ticks}, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'202': {description: job}, '409': {description: job conflict}}}
+  /timelines/{id}/replay:
+    post: {summary: Deterministic replay verification, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: replay result}}}
+  /timelines/{id}/snapshots:
+    get: {summary: List snapshot ticks/hashes (?full=1 for states), parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: list}}}
+  /timelines/{id}/snapshots/{tick}:
+    get: {summary: Snapshot at tick, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/Tick'}], responses: {'200': {description: snapshot}}}
+  /timelines/{id}/events:
+    get: {summary: List events with executions, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: list}}}
+    post: {summary: Create event, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'201': {description: created}}}
+  /jobs/{id}:
+    get: {summary: Get job, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: job}}}
+  /jobs/{id}/cancel:
+    post: {summary: Cancel job, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: job}}}
+  /jobs/{id}/stream:
+    get: {summary: SSE progress stream, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: text/event-stream}}}
+  /compare:
+    post: {summary: Compare two timelines, requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/CompareRequest'}}}}, responses: {'200': {description: comparison}}}
+components:
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: string}}
+    Tick: {name: tick, in: path, required: true, schema: {type: integer, format: int64}}
+  schemas:
+    AuthRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: {type: string, format: email}
+        password: {type: string, minLength: 8}
+        display_name: {type: string}
+    CompareRequest:
+      type: object
+      required: [timeline_a, timeline_b]
+      properties:
+        timeline_a: {type: string}
+        timeline_b: {type: string}
+        tick_a: {type: integer, format: int64}
+        tick_b: {type: integer, format: int64}
