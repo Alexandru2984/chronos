@@ -1,0 +1,125 @@
+openapi: 3.0.3
+info:
+  title: Chronos API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /healthz:
+    get:
+      responses:
+        '200':
+          description: OK
+  /readyz:
+    get:
+      responses:
+        '200':
+          description: Ready
+  /auth/register:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+                display_name: { type: string }
+      responses:
+        '201': { description: Created }
+  /auth/login:
+    post:
+      responses:
+        '200': { description: OK }
+  /auth/logout:
+    post:
+      responses:
+        '200': { description: OK }
+  /auth/me:
+    get:
+      responses:
+        '200': { description: OK }
+  /universes:
+    get:
+      responses:
+        '200': { description: OK }
+    post:
+      responses:
+        '201': { description: Created }
+  /universes/{id}:
+    get:
+      responses:
+        '200': { description: OK }
+    patch:
+      responses:
+        '200': { description: OK }
+    delete:
+      responses:
+        '200': { description: OK }
+  /universes/{id}/timelines:
+    get:
+      responses:
+        '200': { description: OK }
+    post:
+      responses:
+        '201': { description: Created }
+  /timelines/{id}:
+    get:
+      responses:
+        '200': { description: OK }
+    patch:
+      responses:
+        '200': { description: OK }
+    delete:
+      responses:
+        '200': { description: OK }
+  /timelines/{id}/fork:
+    post:
+      responses:
+        '201': { description: Created }
+  /timelines/{id}/simulate:
+    post:
+      responses:
+        '200': { description: OK }
+        '202': { description: Accepted }
+  /timelines/{id}/snapshots:
+    get:
+      responses:
+        '200': { description: OK }
+  /timelines/{id}/snapshots/{tick}:
+    get:
+      responses:
+        '200': { description: OK }
+  /timelines/{id}/events:
+    get:
+      responses:
+        '200': { description: OK }
+    post:
+      responses:
+        '201': { description: Created }
+  /jobs/{id}:
+    get:
+      responses:
+        '200': { description: OK }
+  /jobs/{id}/cancel:
+    post:
+      responses:
+        '200': { description: OK }
+  /jobs/{id}/stream:
+    get:
+      responses:
+        '200': { description: OK }
+  /compare:
+    post:
+      responses:
+        '200': { description: OK }
+  /universes/{id}/export:
+    get:
+      responses:
+        '200': { description: OK }
+  /universes/import:
+    post:
+      responses:
+        '201': { description: Created }
