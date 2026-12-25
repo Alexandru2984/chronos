@@ -527,10 +527,14 @@ def health_checks(tree: SourceTree) -> Finding:
     return "every long-running service has a health check", ["compose.yaml"]
 
 
-def _limits(service: dict[str, Any]) -> tuple[float | None, float | None]:
+def _raw_limits(service: dict[str, Any]) -> tuple[Any, str]:
     limits = ((service.get("deploy") or {}).get("resources") or {}).get("limits") or {}
-    cpu = limits.get("cpus", service.get("cpus"))
-    memory = str(limits.get("memory", service.get("mem_limit", "")) or "")
+    memory = limits.get("memory", service.get("mem_limit", "")) or ""
+    return limits.get("cpus", service.get("cpus")), str(memory)
+
+
+def _limits(service: dict[str, Any]) -> tuple[float | None, float | None]:
+    cpu, memory = _raw_limits(service)
     match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*([kmg])i?b?", memory.lower())
     mebibytes = float(match[1]) * {"k": 1 / 1024, "m": 1, "g": 1024}[match[2]] if match else None
     try:
@@ -549,8 +553,9 @@ def resource_limits(tree: SourceTree) -> Finding:
         present[name] = limits in configured
         if present[name]:
             configured.remove(limits)
-    if not all(present.values()) and any("${" in str(s) for s in tree.services.values()):
-        raise NeedsReview(f"limits may be interpolated; literal matches: {present}")
+    interpolated = any("$" in str(_raw_limits(service)) for service in tree.services.values())
+    if not all(present.values()) and interpolated:
+        raise NeedsReview(f"limits are interpolated; literal matches: {present}")
     proportion(present, "mandated limits")
     return "all mandated CPU and memory limits are configured", ["compose.yaml"]
 

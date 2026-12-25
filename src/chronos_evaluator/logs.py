@@ -27,6 +27,8 @@ class _JsonFormatter(logging.Formatter):
             "event": record.getMessage(),
             **self._redactor.data(fields),
         }
+        if record.exc_info:
+            entry["traceback"] = self.formatException(record.exc_info)
         return json.dumps(entry, ensure_ascii=False, default=str)
 
 

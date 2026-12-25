@@ -22,7 +22,7 @@ from chronos_evaluator.lab import Lab, Universe
 from chronos_evaluator.lifecycle import Deployment, ResourceSample
 from chronos_evaluator.oracle import Definition, Faction
 from chronos_evaluator.oracle.model import OracleModel
-from chronos_evaluator.outcomes import Blocked, NotTested, Outcome
+from chronos_evaluator.outcomes import Blocked, NotTested, Outcome, ParticipantFailure
 from chronos_evaluator.results import (
     Attribution,
     CheckResult,
@@ -435,6 +435,11 @@ def run_performance(
     )
 
 
+def _outcome(error: Outcome | AssertionError) -> Outcome:
+    """Assertions of the shared client describe wrong behaviour of the application."""
+    return error if isinstance(error, Outcome) else ParticipantFailure(str(error))
+
+
 def _measure(
     workload: Workload,
     open_account: Callable[[], Lab],
@@ -452,17 +457,18 @@ def _measure(
     }
     try:
         benchmark = Benchmark(open_account(), workload, deployment)
-    except Outcome as error:
+    except (Outcome, AssertionError) as error:
         for names in metrics.values():
-            failures.update(dict.fromkeys(names, error))
+            failures.update(dict.fromkeys(names, _outcome(error)))
         return []
 
     def stage(name: str, action: Callable[[], Any]) -> Any:
         try:
             return action()
-        except Outcome as error:
+        except (Outcome, AssertionError) as error:
             recorded = {item.metric for item in benchmark.measurements}
-            failures.update({key: error for key in metrics[name] if key not in recorded})
+            outcome = _outcome(error)
+            failures.update({key: outcome for key in metrics[name] if key not in recorded})
             return None
 
     with benchmark.sampler.running():

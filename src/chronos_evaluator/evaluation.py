@@ -125,12 +125,15 @@ class Evaluator:
         ]
 
     def _uniform(
-        self, suite: Suite, state: SuiteState, status: Status, message: str
+        self,
+        suite: Suite,
+        state: SuiteState,
+        status: Status,
+        message: str,
+        attribution: Attribution = Attribution.EVALUATOR,
     ) -> SuiteResult:
         """The same unresolved result for every selected check of a suite."""
-        infrastructure = status is Status.INFRASTRUCTURE_ERROR
-        model = suite_model(suite)
-        return model(
+        return suite_model(suite)(
             suite=suite,
             state=state,
             message=message,
@@ -139,9 +142,7 @@ class Evaluator:
                     check_id=check,
                     suite=suite,
                     status=status,
-                    attribution=(
-                        Attribution.ENVIRONMENT if infrastructure else Attribution.EVALUATOR
-                    ),
+                    attribution=attribution,
                     message=message,
                 )
                 for check in self._selected(suite)
@@ -225,6 +226,16 @@ class Evaluator:
         )
         return run_pytest_suite(session, request.suite_timeout)
 
+    def _guarded(self, suite: Suite, target: Target, cpu_count: int) -> SuiteResult:
+        """A defect of the evaluator must neither blame the target nor lose other suites."""
+        try:
+            return self._run_live(suite, target, cpu_count)
+        except Exception as error:
+            LOGGER.exception("suite_crashed", extra={"fields": {"suite": suite.value}})
+            state, status = SuiteState.INFRASTRUCTURE_ERROR, Status.INFRASTRUCTURE_ERROR
+            message = f"evaluator error {type(error).__name__}: {error}"
+            return self._uniform(suite, state, status, message)
+
     def _live_results(self, cpu_count: int) -> list[SuiteResult]:
         target = self.request.target
         results = []
@@ -238,11 +249,13 @@ class Evaluator:
             # Checked before every suite: a crash must not be mistaken for missing features.
             if failure := self._reachable(target):
                 state, status = SuiteState.INFRASTRUCTURE_ERROR, Status.INFRASTRUCTURE_ERROR
-                results.append(self._uniform(suite, state, status, failure))
+                results.append(
+                    self._uniform(suite, state, status, failure, Attribution.ENVIRONMENT)
+                )
                 log("suite_skipped", suite=suite.value, reason=failure)
                 continue
             log("suite_started", suite=suite.value, checks=len(self._selected(suite)))
-            result = self._complete(self._run_live(suite, target, cpu_count))
+            result = self._complete(self._guarded(suite, target, cpu_count))
             results.append(result)
             log(
                 "suite_finished",

@@ -177,6 +177,9 @@ def evaluate(arguments: argparse.Namespace) -> int:
     if arguments.target:
         ports = frozenset(arguments.allow_port)
         target = authorize(arguments.target, arguments.authorize_target, ports)
+    for directory in (arguments.source, arguments.test_evidence):
+        if directory and not directory.is_dir():
+            raise UsageError(f"{directory} is not a directory")
     run = _run_metadata(arguments, synthetic=synthetic)
     if not synthetic and not arguments.allow_unfrozen and frozen_digest() is None:
         changed = ", ".join(compare_manifest()[:5])
@@ -331,21 +334,20 @@ def freeze(arguments: argparse.Namespace) -> int:
 
 
 def self_test(arguments: argparse.Namespace) -> int:
-    """Two bounded processes: the unit tests and a complete synthetic evaluation."""
+    """Validate all assets, then run independent parts in at most two processes."""
     output = REPORTS / f"self-test-{datetime.now(UTC):%Y%m%dT%H%M%SZ}"
     suites = [suite.value for suite in Suite if suite is not Suite.BROWSER or arguments.browser]
     module = [sys.executable, "-m"]
     selection = [item for suite in suites for item in ("--suite", suite)]
+    defects = str(ROOT / "tests" / "test_defects.py")
+    unit_tests = [str(ROOT / "tests"), "--ignore", defects]
     commands = {
-        "unit tests": [*module, "pytest", "-q", str(ROOT / "tests")],
         "synthetic evaluation": [
-            *module,
-            "chronos_evaluator",
-            "evaluate",
-            "--output",
-            str(output),
+            *(*module, "chronos_evaluator", "evaluate", "--output", str(output)),
             *selection,
         ],
+        "unit tests": [*module, "pytest", "-q", *unit_tests],
+        "defect detection": [*module, "pytest", "-q", defects],
     }
 
     def run(command: list[str]) -> subprocess.CompletedProcess[str]:

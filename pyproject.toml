@@ -34,6 +34,7 @@ where = ["src"]
 # Live-target suites (functional/, integration/, security/) are only ever
 # collected by the orchestrator; plain `pytest` runs the evaluator self-tests.
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
   "check(check_id): rubric check produced by a live-target test",
