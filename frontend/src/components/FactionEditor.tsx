@@ -67,7 +67,7 @@ export function FactionEditor({ factions, onChange, disabled }: Props) {
             )}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Name" htmlFor={`fac-name-${idx}`}>
+            <Field label={`Faction ${idx + 1} name`} htmlFor={`fac-name-${idx}`}>
               <input
                 id={`fac-name-${idx}`}
                 className="ch-input"
@@ -76,7 +76,7 @@ export function FactionEditor({ factions, onChange, disabled }: Props) {
                 onChange={(e) => update(idx, { name: e.target.value })}
               />
             </Field>
-            <Field label="Description" htmlFor={`fac-desc-${idx}`}>
+            <Field label={`Faction ${idx + 1} description`} htmlFor={`fac-desc-${idx}`}>
               <input
                 id={`fac-desc-${idx}`}
                 className="ch-input"
@@ -86,7 +86,7 @@ export function FactionEditor({ factions, onChange, disabled }: Props) {
               />
             </Field>
             {numericFields.map(({ key, label, max }) => (
-              <Field key={key} label={label} htmlFor={`fac-${key}-${idx}`}>
+              <Field key={key} label={`Faction ${idx + 1} ${label}`} htmlFor={`fac-${key}-${idx}`}>
                 <input
                   id={`fac-${key}-${idx}`}
                   type="number"
@@ -108,7 +108,7 @@ export function FactionEditor({ factions, onChange, disabled }: Props) {
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {(['food', 'energy', 'materials'] as const).map((key) => (
-                    <Field key={key} label={key} htmlFor={`${kind}-${key}-${idx}`}>
+                    <Field key={key} label={`Faction ${idx + 1} ${kind === 'production_modifiers' ? 'production' : 'consumption'} ${key} bps`} htmlFor={`${kind}-${key}-${idx}`}>
                       <input
                         id={`${kind}-${key}-${idx}`}
                         type="number"

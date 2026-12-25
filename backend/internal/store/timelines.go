@@ -32,6 +32,40 @@ func (s *Store) ListTimelines(ctx context.Context, universeID string) ([]Timelin
 	return out, rows.Err()
 }
 
+// ListAccessibleTimelines returns every timeline in universes owned by or
+// shared with the user, including the owning universe's name.
+func (s *Store) ListAccessibleTimelines(ctx context.Context, userID string) ([]Timeline, error) {
+	rows, err := s.pool.Query(ctx,
+		`SELECT t.id, t.universe_id, t.parent_timeline_id, t.fork_tick, t.name, t.description,
+		        t.current_tick, t.status, t.rules, t.created_at, t.updated_at, u.name,
+		        (SELECT s.state_hash FROM snapshots s WHERE s.timeline_id = t.id AND s.tick = t.current_tick)
+		 FROM timelines t
+		 JOIN universes u ON u.id = t.universe_id
+		 LEFT JOIN universe_shares sh ON sh.universe_id = u.id AND sh.user_id = $1
+		 WHERE u.owner_id = $1 OR sh.user_id = $1
+		 ORDER BY u.name, t.created_at, t.id LIMIT 500`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Timeline{}
+	for rows.Next() {
+		var t Timeline
+		var rulesJSON []byte
+		if err := rows.Scan(&t.ID, &t.UniverseID, &t.ParentTimelineID, &t.ForkTick, &t.Name, &t.Description,
+			&t.CurrentTick, &t.Status, &rulesJSON, &t.CreatedAt, &t.UpdatedAt, &t.UniverseName, &t.HeadHash); err != nil {
+			return nil, err
+		}
+		t.Rules = sim.DefaultRules()
+		if err := json.Unmarshal(rulesJSON, &t.Rules); err != nil {
+			return nil, err
+		}
+		t.Events = []sim.Event{}
+		out = append(out, t)
+	}
+	return out, rows.Err()
+}
+
 func (s *Store) GetTimeline(ctx context.Context, timelineID string) (Timeline, error) {
 	t, err := scanTimeline(s.pool.QueryRow(ctx,
 		`SELECT t.id, t.universe_id, t.parent_timeline_id, t.fork_tick, t.name, t.description,

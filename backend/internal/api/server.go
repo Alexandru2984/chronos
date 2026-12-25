@@ -118,6 +118,7 @@ func (s *Server) Handler() http.Handler {
 		protected.GET("/universes/:id/timelines", s.listTimelines)
 		protected.POST("/universes/:id/timelines", s.createTimeline)
 
+		protected.GET("/timelines", s.listAccessibleTimelines)
 		protected.GET("/timelines/:id", s.getTimeline)
 		protected.PATCH("/timelines/:id", s.patchTimeline)
 		protected.DELETE("/timelines/:id", s.deleteTimeline)

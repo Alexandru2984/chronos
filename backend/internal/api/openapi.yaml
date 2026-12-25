@@ -455,6 +455,11 @@ paths:
       summary: Create an additional root timeline at tick 0
       responses:
         '201': {description: Created timeline}
+  /api/v1/timelines:
+    get:
+      summary: List all timelines accessible to the current user
+      responses:
+        '200': {description: Timelines with universe_name}
   /api/v1/timelines/{id}:
     parameters:
       - {in: path, name: id, required: true, schema: {type: string, format: uuid}}

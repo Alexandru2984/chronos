@@ -23,6 +23,15 @@ func (s *Server) timelineAccess(c *gin.Context, timelineID, minAccess string) (s
 	return tl, true
 }
 
+func (s *Server) listAccessibleTimelines(c *gin.Context) {
+	tls, err := s.cfg.Store.ListAccessibleTimelines(c.Request.Context(), currentUser(c).ID)
+	if err != nil {
+		mapStoreError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"timelines": tls})
+}
+
 func (s *Server) listTimelines(c *gin.Context) {
 	id, ok := parseUUIDParam(c, "id")
 	if !ok {

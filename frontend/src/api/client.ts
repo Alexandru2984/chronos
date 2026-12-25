@@ -111,6 +111,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ name, description }),
     }),
+  listTimelines: () => request<{ timelines: Timeline[] }>('/timelines'),
   getTimeline: (id: string) => request<{ timeline: Timeline }>(`/timelines/${id}`),
   patchTimeline: (id: string, patch: { name?: string; description?: string; status?: 'active' | 'archived' }) =>
     request<{ timeline: Timeline }>(`/timelines/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),

@@ -208,7 +208,7 @@ export function TimelinePage() {
             </div>
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <Field label="Advance to tick" htmlFor="sim-target">
+            <Field label="Ticks to advance" htmlFor="sim-target">
               <input
                 id="sim-target"
                 type="number"

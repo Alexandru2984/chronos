@@ -3,12 +3,12 @@ import { Link, useLocation } from 'react-router-dom';
 import { api } from '../api/client';
 import { MetricsChart } from '../components/MetricsChart';
 import { Alert, Field, Loading, PageHeader, Panel } from '../components/ui';
-import type { ComparisonResult, Universe } from '../types';
+import type { ComparisonResult, Timeline } from '../types';
 
 export function ComparePage() {
   const location = useLocation();
   const preselected = (location.state as { selected?: string[] } | null)?.selected ?? [];
-  const [universes, setUniverses] = useState<Universe[]>([]);
+  const [timelines, setTimelines] = useState<Timeline[]>([]);
   const [selected, setSelected] = useState<string[]>(preselected);
   const [result, setResult] = useState<ComparisonResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -16,15 +16,16 @@ export function ComparePage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    void api.listUniverses(false)
-      .then((res) => setUniverses(res.universes))
+    void api.listTimelines()
+      .then((res) => setTimelines(res.timelines))
       .catch((e) => setError(e instanceof Error ? e.message : 'Could not load timelines'))
       .finally(() => setLoading(false));
   }, []);
 
-  const allTimelines = universes.flatMap((u) =>
-    u.timelines.map((t) => ({ id: t.id, label: `${u.name} / ${t.name} (tick ${t.current_tick})` })),
-  );
+  const allTimelines = timelines.map((t) => ({
+    id: t.id,
+    label: `${t.universe_name ?? 'Universe'} / ${t.name} (tick ${t.current_tick})`,
+  }));
 
   const runCompare = useCallback(async (ids: string[]) => {
     if (ids.length < 2) {

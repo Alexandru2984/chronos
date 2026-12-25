@@ -298,6 +298,10 @@ func TestReferenceScenarioAndReplayViaAPI(t *testing.T) {
 		"relationships": []sim.Relationship{},
 	})
 	tl := rootTimelineID(c, uid)
+	allTL := c.must("GET", "/api/v1/timelines", nil, http.StatusOK)["timelines"].([]any)
+	if len(allTL) != 1 || allTL[0].(map[string]any)["universe_name"] != "Reference" {
+		t.Fatalf("accessible timelines endpoint failed: %v", allTL)
+	}
 	job1 := c.must("POST", "/api/v1/timelines/"+tl+"/simulate", map[string]any{"target_tick": 1}, http.StatusAccepted)
 	j := waitJob(c, job1["job"].(map[string]any)["id"].(string))
 	if j["status"] != "completed" {

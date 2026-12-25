@@ -63,6 +63,7 @@ type Timeline struct {
 	Rules            sim.Rules `json:"rules"`
 	Events           []sim.Event `json:"events,omitempty"`
 	HeadHash         string    `json:"head_hash,omitempty"`
+	UniverseName     string    `json:"universe_name,omitempty"`
 	CreatedAt        time.Time `json:"created_at"`
 	UpdatedAt        time.Time `json:"updated_at"`
 }

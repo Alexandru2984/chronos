@@ -113,6 +113,7 @@ export interface Timeline {
   rules: Rules;
   events?: TimelineEvent[];
   head_hash?: string;
+  universe_name?: string;
   created_at: string;
   updated_at: string;
 }
