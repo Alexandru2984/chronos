@@ -125,9 +125,12 @@ func validateStateInto(s *State, ve *ValidationError) {
 }
 
 func validateModifiers(field string, m Modifiers, ve *ValidationError) {
-	for name, v := range map[string]int64{"food": m.Food, "energy": m.Energy, "materials": m.Materials} {
-		if v < -100 || v > 1000 {
-			ve.add(field+"."+name, "must be between -100 and 1000")
+	for _, f := range []struct {
+		name string
+		v    int64
+	}{{"food", m.Food}, {"energy", m.Energy}, {"materials", m.Materials}} {
+		if f.v < -100 || f.v > 1000 {
+			ve.add(field+"."+f.name, "must be between -100 and 1000")
 		}
 	}
 }

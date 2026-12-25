@@ -1,0 +1,95 @@
+name: chronos
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chronos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chronos}
+      POSTGRES_DB: ${POSTGRES_DB:-chronos}
+    command: ["postgres", "-c", "max_connections=100", "-c", "shared_buffers=128MB"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - chronos
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-chronos}:${POSTGRES_PASSWORD:-chronos}@db:5432/${POSTGRES_DB:-chronos}?sslmode=disable
+      CHRONOS_ADDR: ":8081"
+      CHRONOS_SESSION_TTL_HOURS: ${CHRONOS_SESSION_TTL_HOURS:-168}
+      CHRONOS_COOKIE_SECURE: ${CHRONOS_COOKIE_SECURE:-false}
+      CHRONOS_MAX_JOB_TICKS: ${CHRONOS_MAX_JOB_TICKS:-1000}
+      CHRONOS_WORKERS: ${CHRONOS_WORKERS:-4}
+      CHRONOS_CORS_ORIGINS: ${CHRONOS_CORS_ORIGINS:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8081"
+    networks:
+      - chronos
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/readyz >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:${CHRONOS_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - chronos
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+networks:
+  chronos:
+    driver: bridge
+
+volumes:
+  pgdata:

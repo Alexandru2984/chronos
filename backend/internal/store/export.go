@@ -291,11 +291,23 @@ func ValidateExportDocument(doc *ExportDocument) error {
 			return fmt.Errorf("%w: timeline %q tick 0 does not match universe initial state", ErrInvalid, t.Ref)
 		}
 		// Events and execution history.
+		factionIDs := map[string]bool{}
+		for _, f := range u.Factions {
+			factionIDs[f.StableID] = true
+		}
 		eventByID := map[string]engine.Event{}
 		for k := range t.Events {
 			ev := t.Events[k]
 			if err := engine.ValidateEvent(ev, 0); err != nil {
 				return fmt.Errorf("%w: timeline %q event %q: %v", ErrInvalid, t.Ref, ev.ID, err)
+			}
+			if ev.TargetFactionID != "" && ev.TargetFactionID != "*" && !factionIDs[ev.TargetFactionID] {
+				return fmt.Errorf("%w: timeline %q event %q targets unknown faction %q", ErrInvalid, t.Ref, ev.ID, ev.TargetFactionID)
+			}
+			if ev.Condition != nil {
+				if err := validateConditionFactions(*ev.Condition, factionIDs); err != nil {
+					return fmt.Errorf("%w: timeline %q event %q: %v", ErrInvalid, t.Ref, ev.ID, err)
+				}
 			}
 			if ev.CreatedAtTick < 0 || ev.CreatedAtTick > t.CurrentTick {
 				return fmt.Errorf("%w: timeline %q event %q created_at_tick is invalid", ErrInvalid, t.Ref, ev.ID)
@@ -371,6 +383,29 @@ func ValidateExportDocument(doc *ExportDocument) error {
 		for tick := int64(0); tick <= t.ForkTick; tick++ {
 			if t.Snapshots[tick].StateHash != parent.Snapshots[tick].StateHash {
 				return fmt.Errorf("%w: timeline %q does not match parent history at tick %d", ErrInvalid, ref, tick)
+			}
+		}
+	}
+	return nil
+}
+
+func validateConditionFactions(c engine.Condition, factionIDs map[string]bool) error {
+	switch c.Type {
+	case "comparison":
+		if c.Metric == "relationship_score" {
+			if !factionIDs[c.Source] {
+				return fmt.Errorf("condition references unknown source faction %q", c.Source)
+			}
+			if !factionIDs[c.Target] {
+				return fmt.Errorf("condition references unknown target faction %q", c.Target)
+			}
+		} else if c.FactionID != "" && c.FactionID != "*" && !factionIDs[c.FactionID] {
+			return fmt.Errorf("condition references unknown faction %q", c.FactionID)
+		}
+	case "group":
+		for _, child := range c.Conditions {
+			if err := validateConditionFactions(child, factionIDs); err != nil {
+				return err
 			}
 		}
 	}

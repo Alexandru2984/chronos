@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    min-height: 100vh;
+  }
+  * {
+    @apply border-slate-200 dark:border-slate-800;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white dark:ring-offset-slate-950;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border bg-white shadow-sm dark:bg-slate-900;
+  }
+  .input-base {
+    @apply w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500 dark:disabled:bg-slate-900;
+  }
+  .label-base {
+    @apply mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300;
+  }
+}
+
+/* React Flow theme adjustments */
+.react-flow__controls button {
+  @apply border-slate-200 bg-white fill-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:fill-slate-200;
+}
+.react-flow__edge-text {
+  @apply fill-slate-600 text-[11px] dark:fill-slate-300;
+}
+.react-flow__edge-textbg {
+  @apply fill-white dark:fill-slate-900;
+}

@@ -238,6 +238,11 @@ func (s *Server) bodyLimitMiddleware() gin.HandlerFunc {
 		if c.Request.URL.Path == "/api/v1/universes/import" {
 			limit = s.cfg.MaxImportBytes
 		}
+		if c.Request.ContentLength > limit {
+			writeError(c, http.StatusRequestEntityTooLarge, "payload_too_large", fmt.Sprintf("request body exceeds the %d byte limit", limit))
+			c.Abort()
+			return
+		}
 		if c.Request.Body != nil {
 			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
 		}

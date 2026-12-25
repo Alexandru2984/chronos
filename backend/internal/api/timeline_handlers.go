@@ -324,7 +324,7 @@ func (s *Server) handleReplay(c *gin.Context) {
 		expected[m.Tick] = m.StateHash
 	}
 	state := *baseSnap.State
-	var mismatches []replayMismatch
+	mismatches := []replayMismatch{}
 	checked := 0
 	for tick := timeline.BaseTick + 1; tick <= toTick; tick++ {
 		next, _, err := engine.AdvanceTick(state, cfg, tracker)
