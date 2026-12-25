@@ -1,0 +1,17 @@
+wave|model|slug|port
+free|opencode/big-pickle|big-pickle|21001
+free|opencode/deepseek-v4.1-flash-free|deepseek-v4.1-flash-free|21002
+free|opencode/flint-v1.1-free|flint-v1.1-free|21003
+free|opencode/hy4-flash-free|hy4-flash-free|21004
+free|opencode/iceman-free|iceman-free|21005
+free|opencode/mimo-v2.6-flash-free|mimo-v2.6-flash-free|21006
+free|opencode/muse-ember-1.1-free|muse-ember-1.1-free|21007
+free|opencode/nemotron-3.5-lightning-free|nemotron-3.5-lightning-free|21008
+free|opencode/nemotron-3.5-super-vl-free|nemotron-3.5-super-vl-free|21009
+free|opencode-go/iceman-contributor-free|iceman-contributor-free|21010
+go|opencode-go/kimi-k3.1-pro|kimi-k3.1-pro|21011
+go|opencode-go/glm-5.4|glm-5.4|21012
+go|opencode-go/deepseek-v4-pro|deepseek-v4-pro|21013
+go|opencode-go/minimax-m4|minimax-m4|21014
+go|opencode-go/qwen4-max|qwen4-max|21015
+go|opencode-go/subq-savant-1.5|subq-savant-1.5|21016
