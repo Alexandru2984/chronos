@@ -287,6 +287,16 @@ func (s *Store) ImportUniverse(ctx context.Context, userID string, doc *ExportDo
 		if ex.Tick < 1 {
 			return nil, fmt.Errorf("invalid execution tick %d", ex.Tick)
 		}
+		found := false
+		for _, ev := range eventsByTimeline[ex.TimelineID] {
+			if ev.EventID == ex.EventID {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, fmt.Errorf("execution references unknown event %q", ex.EventID)
+		}
 		execsByTimeline[ex.TimelineID] = append(execsByTimeline[ex.TimelineID], ex)
 	}
 	for _, exs := range execsByTimeline {

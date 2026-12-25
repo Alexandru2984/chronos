@@ -461,14 +461,21 @@ func (s *Store) UpdateEvent(ctx context.Context, timelineID, eventID string, ev 
 }
 
 func (s *Store) DeleteEvent(ctx context.Context, timelineID, eventID string) error {
-	ct, err := s.pool.Exec(ctx, `DELETE FROM events WHERE timeline_id=$1::uuid AND event_id=$2`, timelineID, eventID)
+	var executed bool
+	err := s.pool.QueryRow(ctx, `SELECT execution_tick IS NOT NULL OR EXISTS (
+        SELECT 1 FROM event_executions x WHERE x.timeline_id=events.timeline_id AND x.event_id=events.event_id)
+        FROM events WHERE timeline_id=$1::uuid AND event_id=$2`, timelineID, eventID).Scan(&executed)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrNotFound
+	}
 	if err != nil {
 		return err
 	}
-	if ct.RowsAffected() == 0 {
-		return ErrNotFound
+	if executed {
+		return fmt.Errorf("cannot delete an event that has already executed")
 	}
-	return nil
+	_, err = s.pool.Exec(ctx, `DELETE FROM events WHERE timeline_id=$1::uuid AND event_id=$2`, timelineID, eventID)
+	return err
 }
 
 func (s *Store) ListEvents(ctx context.Context, timelineID string) ([]EventRecord, error) {
