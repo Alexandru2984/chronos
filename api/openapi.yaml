@@ -1,0 +1,916 @@
+openapi: 3.0.3
+info:
+  title: Chronos API
+  version: 1.0.0
+  description: |
+    REST API for the Chronos branching universe simulation engine.
+
+    All endpoints are prefixed with `/api/v1` except `/healthz`, `/readyz`,
+    `/openapi.json` and `/api/v1/docs`. Errors use the envelope
+    `{"error":{"code":"...","message":"..."}}`.
+
+    Authentication uses an HTTP-only session cookie. Mutating requests must
+    include the `X-CSRF-Token` header returned by registration or login.
+servers:
+  - url: /
+tags:
+  - name: system
+  - name: auth
+  - name: universes
+  - name: timelines
+  - name: jobs
+  - name: compare
+
+paths:
+  /healthz:
+    get:
+      tags: [system]
+      summary: Liveness probe
+      responses:
+        '200':
+          description: Service is running
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /readyz:
+    get:
+      tags: [system]
+      summary: Readiness probe
+      responses:
+        '200':
+          description: Database reachable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ready' }
+        '503':
+          description: Database unavailable
+  /api/v1/auth/register:
+    post:
+      tags: [auth]
+      summary: Register a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/v1/auth/login:
+    post:
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { description: Authenticated, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /api/v1/auth/logout:
+    post:
+      tags: [auth]
+      summary: Revoke the current session
+      responses:
+        '204': { description: Logged out }
+  /api/v1/auth/me:
+    get:
+      tags: [auth]
+      summary: Current user
+      responses:
+        '200': { description: Current user, content: { application/json: { schema: { $ref: '#/components/schemas/UserResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [auth]
+      summary: Update profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name: { type: string, maxLength: 100 }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/UserResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/v1/universes:
+    get:
+      tags: [universes]
+      summary: List owned and shared universes
+      responses:
+        '200':
+          description: Universes visible to the caller
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  universes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Universe' }
+    post:
+      tags: [universes]
+      summary: Create a universe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateUniverseRequest' }
+      responses:
+        '201':
+          description: Created universe and root timeline
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  universe: { $ref: '#/components/schemas/Universe' }
+                  root_timeline_id: { type: string, format: uuid }
+        '422': { $ref: '#/components/responses/Error' }
+  /api/v1/universes/import:
+    post:
+      tags: [universes]
+      summary: Import a versioned universe document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [document]
+              properties:
+                document: { $ref: '#/components/schemas/ExportDocument' }
+      responses:
+        '201': { description: Imported, content: { application/json: { schema: { type: object, properties: { universe: { $ref: '#/components/schemas/Universe' } } } } } }
+        '422': { $ref: '#/components/responses/Error' }
+  /api/v1/universes/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [universes]
+      summary: Get a universe
+      responses:
+        '200': { description: Universe, content: { application/json: { schema: { type: object, properties: { universe: { $ref: '#/components/schemas/Universe' } } } } } }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [universes]
+      summary: Update metadata, seed or configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 200 }
+                description: { type: string, maxLength: 5000 }
+                seed: { type: integer, format: int64 }
+                config: { $ref: '#/components/schemas/SimulationConfigPatch' }
+                status: { type: string, enum: [active, archived] }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { type: object, properties: { universe: { $ref: '#/components/schemas/Universe' } } } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [universes]
+      summary: Delete a universe (confirmation required)
+      parameters:
+        - { name: confirm, in: query, required: true, schema: { type: string }, description: Exact universe name }
+      responses:
+        '204': { description: Deleted }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/v1/universes/{id}/archive:
+    post:
+      tags: [universes]
+      summary: Archive a universe
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Archived }
+  /api/v1/universes/{id}/restore:
+    post:
+      tags: [universes]
+      summary: Restore an archived universe
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Restored }
+  /api/v1/universes/{id}/duplicate:
+    post:
+      tags: [universes]
+      summary: Duplicate a readable universe
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '201': { description: Copy created }
+  /api/v1/universes/{id}/export:
+    get:
+      tags: [universes]
+      summary: Export a complete versioned universe document
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: Export document
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExportDocument' }
+  /api/v1/universes/{id}/shares:
+    get:
+      tags: [universes]
+      summary: List read-only shares
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Shares }
+    post:
+      tags: [universes]
+      summary: Grant read access
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+                permission: { type: string, enum: [read], default: read }
+      responses:
+        '204': { description: Granted }
+    delete:
+      tags: [universes]
+      summary: Revoke read access
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: email, in: query, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Revoked }
+
+  /api/v1/universes/{id}/timelines:
+    get:
+      tags: [timelines]
+      summary: List timelines
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Timelines }
+    post:
+      tags: [timelines]
+      summary: Create a branch from an existing timeline
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ForkRequest' }
+      responses:
+        '201': { description: Branch created }
+  /api/v1/timelines/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [timelines]
+      summary: Get a timeline
+      responses:
+        '200': { description: Timeline }
+    patch:
+      tags: [timelines]
+      summary: Rename, describe or archive a timeline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 200 }
+                description: { type: string }
+                status: { type: string, enum: [active, archived] }
+      responses:
+        '200': { description: Updated }
+    delete:
+      tags: [timelines]
+      summary: Delete a non-root childless timeline
+      parameters:
+        - { name: confirm, in: query, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Deleted }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/v1/timelines/{id}/fork:
+    post:
+      tags: [timelines]
+      summary: Fork at a historical tick
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ForkRequest' }
+      responses:
+        '201': { description: Child timeline created }
+        '422': { $ref: '#/components/responses/Error' }
+  /api/v1/timelines/{id}/simulate:
+    post:
+      tags: [timelines]
+      summary: Enqueue an asynchronous simulation job
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticks]
+              properties:
+                ticks: { type: integer, minimum: 1, maximum: 1000 }
+      responses:
+        '202':
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job: { $ref: '#/components/schemas/Job' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/v1/timelines/{id}/replay:
+    post:
+      tags: [timelines]
+      summary: Deterministic replay without persistence
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from_tick, to_tick]
+              properties:
+                from_tick: { type: integer, minimum: 0 }
+                to_tick: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Reconstructed state, executions and canonical hash
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReplayResponse' }
+  /api/v1/timelines/{id}/snapshots:
+    get:
+      tags: [timelines]
+      summary: List committed snapshots
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Snapshot metadata }
+  /api/v1/timelines/{id}/snapshots/{tick}:
+    get:
+      tags: [timelines]
+      summary: Inspect one committed tick
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: tick, in: path, required: true, schema: { type: integer, minimum: 0 } }
+      responses:
+        '200':
+          description: Full state plus verified canonical hash
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Snapshot' }
+  /api/v1/timelines/{id}/events:
+    get:
+      tags: [timelines]
+      summary: List event definitions
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Events }
+    post:
+      tags: [timelines]
+      summary: Create an event
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventRequest' }
+      responses:
+        '201': { description: Created }
+        '422': { $ref: '#/components/responses/Error' }
+  /api/v1/timelines/{id}/events/{eventId}:
+    patch:
+      tags: [timelines]
+      summary: Update an unexecuted event
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: eventId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventRequest' }
+      responses:
+        '200': { description: Updated }
+    delete:
+      tags: [timelines]
+      summary: Delete an unexecuted event
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: eventId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Deleted }
+  /api/v1/timelines/{id}/jobs:
+    get:
+      tags: [timelines]
+      summary: List recent jobs
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Jobs }
+  /api/v1/timelines/{id}/stream:
+    get:
+      tags: [timelines]
+      summary: Server-Sent Events progress for a timeline
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: text/event-stream progress events
+
+  /api/v1/jobs/{id}:
+    get:
+      tags: [jobs]
+      summary: Get a job
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Job }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/v1/jobs/{id}/cancel:
+    post:
+      tags: [jobs]
+      summary: Request cancellation
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: Cancellation requested or applied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id: { type: string }
+                  status: { type: string }
+                  cancel_requested: { type: boolean }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/v1/jobs/{id}/stream:
+    get:
+      tags: [jobs]
+      summary: Server-Sent Events progress for a job
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: text/event-stream progress events }
+
+  /api/v1/compare:
+    post:
+      tags: [compare]
+      summary: Compare two or more timelines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [timeline_ids]
+              properties:
+                timeline_ids:
+                  type: array
+                  minItems: 2
+                  maxItems: 8
+                  items: { type: string, format: uuid }
+                tick: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Comparison including absolute/percentage differences and divergence tick
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompareResponse' }
+        '422': { $ref: '#/components/responses/Error' }
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Structured error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Health:
+      type: object
+      properties:
+        status: { type: string, example: ok }
+    Ready:
+      type: object
+      properties:
+        status: { type: string, example: ready }
+        database: { type: boolean }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: validation_error }
+            message: { type: string, example: Invalid field value }
+    User:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        username: { type: string }
+        display_name: { type: string }
+        created_at: { type: string, format: date-time }
+    AuthResponse:
+      type: object
+      properties:
+        user: { $ref: '#/components/schemas/User' }
+        csrf_token: { type: string }
+    UserResponse:
+      type: object
+      properties:
+        user: { $ref: '#/components/schemas/User' }
+    RegisterRequest:
+      type: object
+      required: [email, username, password]
+      properties:
+        email: { type: string, format: email }
+        username: { type: string, pattern: '^[a-z0-9_]{3,32}$' }
+        password: { type: string, minLength: 10, maxLength: 200 }
+        display_name: { type: string, maxLength: 100 }
+    LoginRequest:
+      type: object
+      required: [login, password]
+      properties:
+        login: { type: string }
+        password: { type: string }
+    FactionState:
+      type: object
+      properties:
+        population: { type: integer, format: int64, minimum: 0 }
+        food: { type: integer, format: int64, minimum: 0 }
+        energy: { type: integer, format: int64, minimum: 0 }
+        materials: { type: integer, format: int64, minimum: 0 }
+        technology: { type: integer, minimum: 0, maximum: 1000 }
+        stability: { type: integer, minimum: 0, maximum: 1000 }
+    FactionConfig:
+      type: object
+      required: [id, name, initial_state]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        initial_state: { $ref: '#/components/schemas/FactionState' }
+        production_modifiers:
+          type: object
+          additionalProperties: { type: integer }
+          description: Basis-point multipliers per resource (10000 = 1.0).
+        consumption_modifiers:
+          type: object
+          additionalProperties: { type: integer }
+    RelationshipConfig:
+      type: object
+      required: [id, source_faction_id, target_faction_id, score]
+      properties:
+        id: { type: string }
+        source_faction_id: { type: string }
+        target_faction_id: { type: string }
+        score: { type: integer, minimum: -100, maximum: 100 }
+    Condition:
+      type: object
+      required: [field, operator, value]
+      properties:
+        faction_id: { type: string }
+        target_faction_id: { type: string }
+        field: { type: string, enum: [population, food, energy, materials, technology, stability, tick, relationship_score] }
+        operator: { type: string, enum: [gt, gte, lt, lte, eq, neq] }
+        value: { type: integer, format: int64 }
+    Effect:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [resource, population, technology, stability, relationship] }
+        resource: { type: string, enum: [food, energy, materials] }
+        amount: { type: integer, format: int64 }
+        source_faction_id: { type: string }
+        target_faction_id: { type: string }
+        score_delta: { type: integer }
+    Rules:
+      type: object
+      properties:
+        food_production_per_population: { type: integer, minimum: 0 }
+        food_consumption_per_population: { type: integer, minimum: 0 }
+        energy_production_per_population: { type: integer, minimum: 0 }
+        energy_consumption_per_population: { type: integer, minimum: 0 }
+        materials_production_divisor: { type: integer, minimum: 1 }
+        population_growth_basis_points: { type: integer, minimum: 0 }
+        population_decline_basis_points: { type: integer, minimum: 0 }
+        shortage_stability_penalty: { type: integer, minimum: 0 }
+        stability_recovery: { type: integer, minimum: 0 }
+        technology_growth_basis_points: { type: integer, minimum: 0 }
+        conditional_rules:
+          type: array
+          items: { $ref: '#/components/schemas/ConditionalRule' }
+    ConditionalRule:
+      type: object
+      required: [id, name, priority, conditions, effects]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        priority: { type: integer }
+        match_any: { type: boolean }
+        conditions:
+          type: array
+          items: { $ref: '#/components/schemas/Condition' }
+        effects:
+          type: array
+          items: { $ref: '#/components/schemas/Effect' }
+    SimulationConfig:
+      type: object
+      required: [schema_version, seed, factions, relationships, rules, settings]
+      properties:
+        schema_version: { type: integer, example: 1 }
+        seed: { type: integer, format: int64 }
+        factions:
+          type: array
+          items: { $ref: '#/components/schemas/FactionConfig' }
+        relationships:
+          type: array
+          items: { $ref: '#/components/schemas/RelationshipConfig' }
+        rules: { $ref: '#/components/schemas/Rules' }
+        settings:
+          type: object
+          properties:
+            max_ticks_per_job: { type: integer, minimum: 1, maximum: 1000 }
+    SimulationConfigPatch:
+      type: object
+      description: Partial configuration; omitted fields keep their defaults or current values.
+      properties:
+        schema_version: { type: integer }
+        seed: { type: integer, format: int64 }
+        factions:
+          type: array
+          items: { $ref: '#/components/schemas/FactionConfig' }
+        relationships:
+          type: array
+          items: { $ref: '#/components/schemas/RelationshipConfig' }
+        rules: { $ref: '#/components/schemas/Rules' }
+        settings:
+          type: object
+          properties:
+            max_ticks_per_job: { type: integer, minimum: 1, maximum: 1000 }
+    Universe:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        owner_id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        seed: { type: integer, format: int64 }
+        schema_version: { type: integer }
+        config: { $ref: '#/components/schemas/SimulationConfig' }
+        status: { type: string, enum: [active, archived] }
+        access: { type: string, enum: [owner, read] }
+        root_timeline_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    CreateUniverseRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 5000 }
+        seed: { type: integer, format: int64 }
+        config: { $ref: '#/components/schemas/SimulationConfigPatch' }
+    Timeline:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        universe_id: { type: string, format: uuid }
+        parent_id: { type: string, format: uuid, nullable: true }
+        fork_tick: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        seed: { type: integer, format: int64 }
+        current_tick: { type: integer }
+        state_hash: { type: string, nullable: true }
+        status: { type: string, enum: [active, archived] }
+        access: { type: string, enum: [owner, read] }
+    ForkRequest:
+      type: object
+      properties:
+        source_timeline_id: { type: string, format: uuid }
+        fork_tick: { type: integer, minimum: 0 }
+        name: { type: string }
+        description: { type: string }
+    Trigger:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [scheduled, conditional] }
+        at_tick: { type: integer, minimum: 1 }
+        once: { type: boolean }
+        match_any: { type: boolean }
+        conditions:
+          type: array
+          items: { $ref: '#/components/schemas/Condition' }
+    EventRequest:
+      type: object
+      required: [name, trigger, effects]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        trigger: { $ref: '#/components/schemas/Trigger' }
+        effects:
+          type: array
+          items: { $ref: '#/components/schemas/Effect' }
+        enabled: { type: boolean }
+    Event:
+      allOf:
+        - $ref: '#/components/schemas/EventRequest'
+        - type: object
+          properties:
+            id: { type: string }
+            status: { type: string, enum: [pending, executed, skipped_before_fork, expired] }
+            execution_tick: { type: integer, nullable: true }
+    Snapshot:
+      type: object
+      properties:
+        timeline_id: { type: string }
+        tick: { type: integer }
+        state:
+          type: object
+          properties:
+            tick: { type: integer }
+            factions:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  state: { $ref: '#/components/schemas/FactionState' }
+            relationships:
+              type: array
+              items:
+                type: object
+                properties:
+                  source_id: { type: string }
+                  target_id: { type: string }
+                  score: { type: integer }
+        state_hash: { type: string, description: Hex-encoded SHA-256 of the canonical state document }
+        verified: { type: boolean }
+    ReplayResponse:
+      type: object
+      properties:
+        timeline_id: { type: string }
+        from_tick: { type: integer }
+        to_tick: { type: integer }
+        state: { type: object }
+        executions:
+          type: array
+          items:
+            type: object
+            properties:
+              event_id: { type: string }
+              tick: { type: integer }
+        state_hash: { type: string }
+    Job:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        timeline_id: { type: string, format: uuid }
+        requested_ticks: { type: integer }
+        status: { type: string, enum: [pending, running, completed, failed, cancelled] }
+        current_tick: { type: integer }
+        error: { type: string }
+        cancel_requested: { type: boolean }
+        created_at: { type: string, format: date-time }
+        started_at: { type: string, format: date-time, nullable: true }
+        finished_at: { type: string, format: date-time, nullable: true }
+    CompareResponse:
+      type: object
+      properties:
+        tick: { type: integer }
+        timelines:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              current_tick: { type: integer }
+              state_hash: { type: string }
+        entities:
+          type: array
+          items:
+            type: object
+            properties:
+              faction_id: { type: string }
+              name: { type: string }
+              values: { type: object, additionalProperties: { $ref: '#/components/schemas/FactionState' } }
+              diffs_from_first:
+                type: object
+                additionalProperties:
+                  type: object
+                  properties:
+                    absolute: { $ref: '#/components/schemas/FactionState' }
+                    percentage:
+                      type: object
+                      additionalProperties: { type: number, nullable: true }
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              timeline_id: { type: string }
+              events:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    event_id: { type: string }
+                    name: { type: string }
+                    tick: { type: integer }
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              timeline_id: { type: string }
+              points:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    tick: { type: integer }
+                    total_population: { type: integer }
+                    total_food: { type: integer }
+                    average_stability: { type: integer }
+        divergence_tick: { type: integer, nullable: true }
+    ExportDocument:
+      type: object
+      required: [format, version, universe, timelines, snapshots, events, executions]
+      properties:
+        format: { type: string, example: chronos-universe }
+        version: { type: integer, example: 1 }
+        exported_at: { type: string, format: date-time }
+        universe:
+          type: object
+          properties:
+            id: { type: string }
+            name: { type: string }
+            description: { type: string }
+            seed: { type: integer, format: int64 }
+            schema_version: { type: integer }
+            config: { $ref: '#/components/schemas/SimulationConfig' }
+            status: { type: string }
+        timelines:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              parent_id: { type: string, nullable: true }
+              fork_tick: { type: integer }
+              name: { type: string }
+              description: { type: string }
+              seed: { type: integer, format: int64 }
+              config: { $ref: '#/components/schemas/SimulationConfig' }
+              current_tick: { type: integer }
+              status: { type: string }
+        snapshots:
+          type: array
+          items:
+            type: object
+            properties:
+              timeline_id: { type: string }
+              tick: { type: integer }
+              state: { type: object }
+              state_hash: { type: string }
+        events:
+          type: array
+          items: { $ref: '#/components/schemas/Event' }
+        executions:
+          type: array
+          items:
+            type: object
+            properties:
+              timeline_id: { type: string }
+              event_id: { type: string }
+              tick: { type: integer }
+        shares:
+          type: array
+          items:
+            type: object
+            properties:
+              grantee_email: { type: string }
+              permission: { type: string }

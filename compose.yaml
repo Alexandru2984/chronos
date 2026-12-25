@@ -1,0 +1,91 @@
+# Chronos deployment.
+#
+# Start with:
+#   docker compose -p chronos up -d --build
+#
+# The single published entry point is the frontend container on
+# 127.0.0.1:${CHRONOS_PORT} (default 8080). PostgreSQL is never published.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chronos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chronos_change_me}
+      POSTGRES_DB: chronos
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - chronos_pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chronos -d chronos"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://chronos:${POSTGRES_PASSWORD:-chronos_change_me}@db:5432/chronos?sslmode=disable
+      MIGRATIONS_DIR: /app/migrations
+      PORT: "8080"
+      SIM_WORKERS: ${SIM_WORKERS:-4}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-168}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      MAX_REQUEST_BYTES_MB: ${MAX_REQUEST_BYTES_MB:-8}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+      - edge
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+
+  frontend:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CHRONOS_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - edge
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+networks:
+  internal:
+    driver: bridge
+  edge:
+    driver: bridge
+
+volumes:
+  chronos_pgdata:
+    driver: local
