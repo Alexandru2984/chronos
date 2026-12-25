@@ -1,0 +1,51 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "conditional-once",
+  "title": "One-time conditional event",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "10"
+  ],
+  "derivation": "Population first reaches 102 at the end of tick 2; +50 materials exactly once.",
+  "checks": [
+    "SIM-06.one-time"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "windfall",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "population", "operator": "gte", "value": 102},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "materials", "delta": 50}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 101, "food": 200, "energy": 100, "materials": 110, "technology": 10, "stability": 505}
+      },
+      "2": {
+        "Aurora": {"population": 102, "food": 301, "energy": 100, "materials": 170, "technology": 10, "stability": 510}
+      },
+      "3": {
+        "Aurora": {"population": 103, "food": 403, "energy": 100, "materials": 180, "technology": 10, "stability": 515}
+      },
+      "4": {
+        "Aurora": {"population": 104, "food": 506, "energy": 100, "materials": 190, "technology": 10, "stability": 520}
+      }
+    },
+    "executions": [
+      {"event": "windfall", "tick": 2}
+    ]
+  }
+}

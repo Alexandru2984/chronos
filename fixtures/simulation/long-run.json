@@ -1,0 +1,36 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "long-run",
+  "title": "One hundred reference ticks",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "8.3"
+  ],
+  "derivation": "Checkpoints computed by the independent awk recurrence recorded in docs/reference-oracle.md, not by the oracle.",
+  "checks": [
+    "SIM-02.long-run"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500}
+    ]
+  },
+  "expected": {
+    "states": {
+      "10": {
+        "Aurora": {"population": 110, "food": 1145, "energy": 100, "materials": 200, "technology": 10, "stability": 550}
+      },
+      "50": {
+        "Aurora": {"population": 150, "food": 6325, "energy": 100, "materials": 700, "technology": 10, "stability": 750}
+      },
+      "99": {
+        "Aurora": {"population": 199, "food": 14851, "energy": 100, "materials": 1531, "technology": 10, "stability": 995}
+      },
+      "100": {
+        "Aurora": {"population": 200, "food": 15050, "energy": 100, "materials": 1550, "technology": 10, "stability": 1000}
+      }
+    }
+  }
+}

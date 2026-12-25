@@ -1,0 +1,84 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "composite",
+  "title": "Several factions, relationships and events",
+  "provenance": "derived",
+  "spec_refs": [
+    "7",
+    "8",
+    "10"
+  ],
+  "derivation": "Aurora follows the reference scenario plus 40 energy at tick 2. Borealis gains floor(2.5)=2 people. Cygnus fires +5 technology at tick 1.",
+  "checks": [
+    "SIM-07.identical-inputs",
+    "FUNC-09.round-trip",
+    "SEC-07.state-survives-restart"
+  ],
+  "ambiguities": [
+    "AMB-02"
+  ],
+  "definition": {
+    "seed": 987654321,
+    "factions": [
+      {"key": "Cygnus", "population": 99, "food": 1, "energy": 2, "materials": 3, "technology": 4, "stability": 5},
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500},
+      {"key": "Borealis", "population": 250, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 995}
+    ],
+    "relationships": [
+      {"source": "Aurora", "target": "Borealis", "score": -25}
+    ],
+    "events": [
+      {
+        "id": "gift",
+        "trigger": {"tick": 2},
+        "effects": [
+          {"faction": "Aurora", "field": "energy", "delta": 40}
+        ]
+      },
+      {
+        "id": "insight",
+        "trigger": {
+          "when": {"faction": "Cygnus", "field": "food", "operator": "gte", "value": 100},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Cygnus", "field": "technology", "delta": 5}
+        ]
+      },
+      {
+        "id": "accord",
+        "trigger": {"tick": 2},
+        "effects": [
+          {"source": "Aurora", "target": "Borealis", "delta": 5}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 101, "food": 200, "energy": 100, "materials": 110, "technology": 10, "stability": 505},
+        "Borealis": {"population": 252, "food": 250, "energy": 0, "materials": 25, "technology": 0, "stability": 1000},
+        "Cygnus": {"population": 99, "food": 100, "energy": 2, "materials": 12, "technology": 9, "stability": 10}
+      },
+      "2": {
+        "Aurora": {"population": 102, "food": 301, "energy": 140, "materials": 120, "technology": 10, "stability": 510},
+        "Borealis": {"population": 254, "food": 502, "energy": 0, "materials": 50, "technology": 0, "stability": 1000},
+        "Cygnus": {"population": 99, "food": 199, "energy": 2, "materials": 21, "technology": 9, "stability": 15}
+      }
+    },
+    "executions": [
+      {"event": "insight", "tick": 1},
+      {"event": "accord", "tick": 2},
+      {"event": "gift", "tick": 2}
+    ],
+    "relationships": {
+      "1": [
+        {"source": "Aurora", "target": "Borealis", "score": -25}
+      ],
+      "2": [
+        {"source": "Aurora", "target": "Borealis", "score": -20}
+      ]
+    }
+  }
+}

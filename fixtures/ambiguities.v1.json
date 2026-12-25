@@ -1,0 +1,220 @@
+{
+  "register_version": "1.0.0",
+  "ambiguities": [
+    {
+      "id": "AMB-01",
+      "spec_refs": [
+        "8.2"
+      ],
+      "question": "What remains of a resource that cannot cover its consumption?",
+      "parameter": "shortage_remainder",
+      "options": [
+        {"value": "consumed", "disposition": "primary", "rationale": "Consumption is a subtraction bounded at zero, so all available units are used."},
+        {"value": "retained", "disposition": "review", "rationale": "Leaving the stock untouched also keeps resources non-negative."}
+      ],
+      "treatment": "Exact match with the primary reading passes; the alternative is referred to a reviewer."
+    },
+    {
+      "id": "AMB-02",
+      "spec_refs": [
+        "8.2",
+        "10"
+      ],
+      "question": "Does an event scheduled for tick N affect the transition that produces tick N?",
+      "parameter": "scheduled_tick",
+      "options": [
+        {"value": "produced_tick", "disposition": "primary", "rationale": "Section 8.2 applies events while processing a tick, whose result is that tick's snapshot."},
+        {"value": "following_tick", "disposition": "review", "rationale": "An implementation may execute events when the current tick equals N, producing N+1."}
+      ],
+      "treatment": "The off-by-one alternative is referred to a reviewer instead of being failed automatically."
+    },
+    {
+      "id": "AMB-03",
+      "spec_refs": [
+        "8.2"
+      ],
+      "question": "How are stable identifiers ordered?",
+      "parameter": "identifier_order",
+      "options": [
+        {"value": "lexicographic", "disposition": "primary", "rationale": "Text comparison is defined for every identifier type."},
+        {"value": "numeric", "disposition": "accepted", "rationale": "Numeric identifiers are naturally ordered by value."}
+      ],
+      "treatment": "The oracle is relabelled with the identifiers returned by the target; either order passes."
+    },
+    {
+      "id": "AMB-04",
+      "spec_refs": [
+        "8.2"
+      ],
+      "question": "Do predicates observe the effects of earlier conditional events in the same tick?",
+      "parameter": "predicate_state",
+      "options": [
+        {"value": "after_stability", "disposition": "primary", "rationale": "Events are evaluated once after stability updates and must not cascade."},
+        {"value": "sequential", "disposition": "review", "rationale": "Sequential evaluation can be read as evaluating each event once."}
+      ],
+      "treatment": "Cascading within one tick is referred to a reviewer."
+    },
+    {
+      "id": "AMB-05",
+      "spec_refs": [
+        "10"
+      ],
+      "question": "When does a conditional event that is not one-time repeat?",
+      "parameter": "repeat_trigger",
+      "options": [
+        {"value": "while_true", "disposition": "primary", "rationale": "The predicate is evaluated in every tick."},
+        {"value": "on_transition", "disposition": "accepted", "rationale": "'Becomes true' may describe a false-to-true transition."}
+      ],
+      "treatment": "Repeating events are not scored. Scored fixtures use one-time events whose predicate is initially false."
+    },
+    {
+      "id": "AMB-06",
+      "spec_refs": [
+        "9"
+      ],
+      "question": "Which rule wins when priorities conflict?",
+      "parameter": "rule_precedence",
+      "options": [
+        {"value": "highest_number", "disposition": "primary", "rationale": "Common reading of a higher priority."},
+        {"value": "lowest_number", "disposition": "accepted", "rationale": "Priority 1 is also commonly read as first."}
+      ],
+      "treatment": "Either precedence passes, provided the result does not depend on insertion order."
+    },
+    {
+      "id": "AMB-07",
+      "spec_refs": [
+        "9"
+      ],
+      "question": "What does a conditional rule do when it matches?",
+      "parameter": null,
+      "options": [],
+      "treatment": "The specification defines predicates but no actions. The oracle's rate override is an evaluator extension; targets are checked for acceptance, validation and determinism only."
+    },
+    {
+      "id": "AMB-08",
+      "spec_refs": [
+        "7",
+        "9"
+      ],
+      "question": "How do technology, production and consumption modifiers change production?",
+      "parameter": null,
+      "options": [],
+      "treatment": "No formula is given. The reference scenario proves that defaults are neutral at technology 10. Targets are only required to accept a modifier and to change results deterministically."
+    },
+    {
+      "id": "AMB-09",
+      "spec_refs": [
+        "8",
+        "8.2"
+      ],
+      "question": "Are out-of-range event effects clamped, or is the simulation rejected?",
+      "parameter": null,
+      "options": [],
+      "treatment": "Values must stay inside documented ranges. Clamping, rejecting the event and failing the job explicitly all pass; storing an out-of-range value fails."
+    },
+    {
+      "id": "AMB-10",
+      "spec_refs": [
+        "8"
+      ],
+      "question": "Is arithmetic overflow rejected, saturated or reported?",
+      "parameter": null,
+      "options": [],
+      "treatment": "Any explicit handling passes; wrapped or silently imprecise values fail."
+    },
+    {
+      "id": "AMB-11",
+      "spec_refs": [
+        "11"
+      ],
+      "question": "Does a fork inherit future events and rules of its parent?",
+      "parameter": null,
+      "options": [],
+      "treatment": "Only state inheritance is mandatory. Scored fork scenarios have no pending events after the fork tick."
+    },
+    {
+      "id": "AMB-12",
+      "spec_refs": [
+        "12"
+      ],
+      "question": "Are faction identifiers part of the canonical hash?",
+      "parameter": null,
+      "options": [],
+      "treatment": "Database identifiers are excluded, but faction identifiers are 'stable identifiers'. Hash equality is only required between a parent and its fork at the same tick; a mismatch with changed faction identifiers is referred to a reviewer."
+    },
+    {
+      "id": "AMB-13",
+      "spec_refs": [
+        "8.2",
+        "11"
+      ],
+      "question": "Is tick 0 available as a snapshot?",
+      "parameter": null,
+      "options": [],
+      "treatment": "Tick 0 is expected because root timelines begin there; tests that do not need it never depend on it."
+    },
+    {
+      "id": "AMB-14",
+      "spec_refs": [
+        "14"
+      ],
+      "question": "Which timeline is the denominator of percentage differences?",
+      "parameter": null,
+      "options": [],
+      "treatment": "The base is not evaluated. Undefined percentages may be null, omitted or explained, but must never be NaN or Infinity."
+    },
+    {
+      "id": "AMB-15",
+      "spec_refs": [
+        "13",
+        "16"
+      ],
+      "question": "Is a single tick executed synchronously or as a job?",
+      "parameter": null,
+      "options": [],
+      "treatment": "Both are accepted. Responses without a job are treated as synchronous and verified through the timeline."
+    },
+    {
+      "id": "AMB-16",
+      "spec_refs": [
+        "5",
+        "6",
+        "12"
+      ],
+      "question": "Which endpoints implement archive, duplicate, sharing and replay?",
+      "parameter": null,
+      "options": [],
+      "treatment": "Section 16 names none. Without an adapter mapping these checks are not_tested, never failed."
+    },
+    {
+      "id": "AMB-17",
+      "spec_refs": [
+        "16"
+      ],
+      "question": "What are the request and response shapes?",
+      "parameter": null,
+      "options": [],
+      "treatment": "Not specified. The default adapter documents evaluator conventions; participant adapters declare renamed fields. Shape mismatches with the default adapter are blocked, not failed."
+    },
+    {
+      "id": "AMB-18",
+      "spec_refs": [
+        "8"
+      ],
+      "question": "Does the seed influence default rules?",
+      "parameter": null,
+      "options": [],
+      "treatment": "No default rule uses randomness, so the seed must not change reference results."
+    },
+    {
+      "id": "AMB-19",
+      "spec_refs": [
+        "8.2"
+      ],
+      "question": "Is the stability penalty applied once per tick or once per scarce resource?",
+      "parameter": null,
+      "options": [],
+      "treatment": "The rule reads '20 points per tick' and 'a shortage exists', so exactly one penalty applies. This is treated as normative."
+    }
+  ]
+}

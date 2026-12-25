@@ -1,0 +1,31 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "extinction",
+  "title": "Complete population loss",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "9"
+  ],
+  "derivation": "A decline of 10000 basis points removes everyone; an empty faction has no shortage and recovers stability.",
+  "checks": [
+    "SIM-03.population-floor"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "rates": {"food_production": 0, "decline_bp": 10000},
+    "factions": [
+      {"key": "Aurora", "population": 30, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 500}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 0, "food": 0, "energy": 0, "materials": 3, "technology": 0, "stability": 480}
+      },
+      "2": {
+        "Aurora": {"population": 0, "food": 0, "energy": 0, "materials": 3, "technology": 0, "stability": 485}
+      }
+    }
+  }
+}

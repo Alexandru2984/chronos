@@ -1,0 +1,34 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "stability-floor",
+  "title": "Stability lower bound",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "9"
+  ],
+  "derivation": "Penalties 30, 10, then clamped to 0. Declines floor(2)=2, floor(1.96)=1, floor(1.94)=1.",
+  "checks": [
+    "SIM-03.stability-floor"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "rates": {"food_production": 0},
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 30}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 98, "food": 0, "energy": 0, "materials": 10, "technology": 0, "stability": 10}
+      },
+      "2": {
+        "Aurora": {"population": 97, "food": 0, "energy": 0, "materials": 19, "technology": 0, "stability": 0}
+      },
+      "3": {
+        "Aurora": {"population": 96, "food": 0, "energy": 0, "materials": 28, "technology": 0, "stability": 0}
+      }
+    }
+  }
+}

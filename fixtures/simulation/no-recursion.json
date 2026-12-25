@@ -1,0 +1,60 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "no-recursion",
+  "title": "Conditional effects do not cascade within a tick",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2"
+  ],
+  "derivation": "The first event raises food to 1301 at tick 2. The second must wait for tick 3, when food is 1403.",
+  "checks": [
+    "SIM-06.no-recursion"
+  ],
+  "ambiguities": [
+    "AMB-04"
+  ],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "a-harvest",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "population", "operator": "gte", "value": 102},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "food", "delta": 1000}
+        ]
+      },
+      {
+        "id": "b-trade",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "food", "operator": "gte", "value": 1300},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "materials", "delta": 500}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "2": {
+        "Aurora": {"population": 102, "food": 1301, "energy": 100, "materials": 120, "technology": 10, "stability": 510}
+      },
+      "3": {
+        "Aurora": {"population": 103, "food": 1403, "energy": 100, "materials": 630, "technology": 10, "stability": 515}
+      },
+      "4": {
+        "Aurora": {"population": 104, "food": 1506, "energy": 100, "materials": 640, "technology": 10, "stability": 520}
+      }
+    },
+    "executions": [
+      {"event": "a-harvest", "tick": 2},
+      {"event": "b-trade", "tick": 3}
+    ]
+  }
+}

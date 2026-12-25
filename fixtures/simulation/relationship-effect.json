@@ -1,0 +1,73 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "relationship-effect",
+  "title": "Diplomatic relationship effects",
+  "provenance": "derived",
+  "spec_refs": [
+    "7",
+    "10"
+  ],
+  "derivation": "10+20=30, 30-50=-20, -20-100 is clamped to -100.",
+  "checks": [
+    "SIM-06.relationship-effect"
+  ],
+  "ambiguities": [
+    "AMB-02"
+  ],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 0, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 0},
+      {"key": "Borealis", "population": 0, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 0}
+    ],
+    "relationships": [
+      {"source": "Aurora", "target": "Borealis", "score": 10}
+    ],
+    "events": [
+      {
+        "id": "treaty",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"source": "Aurora", "target": "Borealis", "delta": 20}
+        ]
+      },
+      {
+        "id": "betrayal",
+        "trigger": {"tick": 2},
+        "effects": [
+          {"source": "Aurora", "target": "Borealis", "delta": -50}
+        ]
+      },
+      {
+        "id": "war",
+        "trigger": {"tick": 3},
+        "effects": [
+          {"source": "Aurora", "target": "Borealis", "delta": -100}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 0, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 5},
+        "Borealis": {"population": 0, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 5}
+      }
+    },
+    "executions": [
+      {"event": "treaty", "tick": 1},
+      {"event": "betrayal", "tick": 2},
+      {"event": "war", "tick": 3}
+    ],
+    "relationships": {
+      "1": [
+        {"source": "Aurora", "target": "Borealis", "score": 30}
+      ],
+      "2": [
+        {"source": "Aurora", "target": "Borealis", "score": -20}
+      ],
+      "3": [
+        {"source": "Aurora", "target": "Borealis", "score": -100}
+      ]
+    }
+  }
+}

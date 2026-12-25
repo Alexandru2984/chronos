@@ -1,0 +1,31 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "double-shortage",
+  "title": "Simultaneous food and energy shortage",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "9"
+  ],
+  "derivation": "Both productions 0 with empty stocks. One decline of floor(20)=20 then floor(19.6)=19 and one penalty of 20 per tick.",
+  "checks": [
+    "SIM-03.single-penalty"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "rates": {"food_production": 0, "energy_production": 0},
+    "factions": [
+      {"key": "Aurora", "population": 1000, "food": 0, "energy": 0, "materials": 0, "technology": 10, "stability": 500}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 980, "food": 0, "energy": 0, "materials": 100, "technology": 10, "stability": 480}
+      },
+      "2": {
+        "Aurora": {"population": 961, "food": 0, "energy": 0, "materials": 198, "technology": 10, "stability": 460}
+      }
+    }
+  }
+}

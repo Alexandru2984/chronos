@@ -1,0 +1,27 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "technology-modifier",
+  "title": "Technology production modifier",
+  "provenance": "derived",
+  "spec_refs": [
+    "9"
+  ],
+  "derivation": "Evaluator extension. Technology 100 at 10bp per level gives factor 1.1: food 100+220-100, energy 100+110-100, materials 100+11.",
+  "checks": [
+    "SIM-09.technology-modifier"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "rates": {"technology_production_bp": 10},
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 100, "stability": 500}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 101, "food": 220, "energy": 110, "materials": 111, "technology": 100, "stability": 505}
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "reference",
+  "title": "Reference scenario of section 8.3",
+  "provenance": "specification",
+  "spec_refs": [
+    "8.3"
+  ],
+  "derivation": "Copied verbatim from the specification.",
+  "checks": [
+    "SIM-01.tick-1",
+    "SIM-01.tick-2"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 101, "food": 200, "energy": 100, "materials": 110, "technology": 10, "stability": 505}
+      },
+      "2": {
+        "Aurora": {"population": 102, "food": 301, "energy": 100, "materials": 120, "technology": 10, "stability": 510}
+      }
+    }
+  }
+}

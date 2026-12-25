@@ -1,0 +1,104 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "operators",
+  "title": "All comparison operators",
+  "provenance": "derived",
+  "spec_refs": [
+    "9",
+    "10"
+  ],
+  "derivation": "Energy falls 1000, 900, 799. Tick 1 satisfies gte(+2), lte(+8), neq(+32)=42. Tick 2 adds gt(+1), lt(+4), eq(+16)=63.",
+  "checks": [
+    "SIM-06.operators"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "rates": {"energy_production": 0},
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 0, "energy": 1000, "materials": 0, "technology": 0, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "op-gt",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "population", "operator": "gt", "value": 101},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 1}
+        ]
+      },
+      {
+        "id": "op-gte",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "population", "operator": "gte", "value": 101},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 2}
+        ]
+      },
+      {
+        "id": "op-lt",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "energy", "operator": "lt", "value": 900},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 4}
+        ]
+      },
+      {
+        "id": "op-lte",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "energy", "operator": "lte", "value": 900},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 8}
+        ]
+      },
+      {
+        "id": "op-eq",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "population", "operator": "eq", "value": 102},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 16}
+        ]
+      },
+      {
+        "id": "op-neq",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "population", "operator": "neq", "value": 100},
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 32}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 101, "food": 100, "energy": 900, "materials": 10, "technology": 42, "stability": 505}
+      },
+      "2": {
+        "Aurora": {"population": 102, "food": 201, "energy": 799, "materials": 20, "technology": 63, "stability": 510}
+      },
+      "3": {
+        "Aurora": {"population": 103, "food": 303, "energy": 697, "materials": 30, "technology": 63, "stability": 515}
+      }
+    },
+    "executions": [
+      {"event": "op-gte", "tick": 1},
+      {"event": "op-lte", "tick": 1},
+      {"event": "op-neq", "tick": 1},
+      {"event": "op-eq", "tick": 2},
+      {"event": "op-gt", "tick": 2},
+      {"event": "op-lt", "tick": 2}
+    ]
+  }
+}

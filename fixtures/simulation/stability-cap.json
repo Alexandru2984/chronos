@@ -1,0 +1,29 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "stability-cap",
+  "title": "Stability upper bound",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2"
+  ],
+  "derivation": "998+5 is clamped to 1000. Population 50 grows by floor(0.5)=0.",
+  "checks": [
+    "SIM-02.stability-cap"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 50, "food": 0, "energy": 0, "materials": 0, "technology": 1000, "stability": 998}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 50, "food": 50, "energy": 0, "materials": 5, "technology": 1000, "stability": 1000}
+      },
+      "2": {
+        "Aurora": {"population": 50, "food": 100, "energy": 0, "materials": 10, "technology": 1000, "stability": 1000}
+      }
+    }
+  }
+}

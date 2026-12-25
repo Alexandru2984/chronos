@@ -1,0 +1,717 @@
+{
+  "rubric_version": "1.0.0",
+  "specification_sha256": "1e8508716009ba54e57f303433f1cba5ab430ec0eaf5760e489663d1c6c0059e",
+  "total_points": 100,
+  "categories": [
+    {
+      "id": "SIM",
+      "title": "Simulation correctness",
+      "points": 25,
+      "criteria": [
+        {
+          "id": "SIM-01",
+          "title": "Reference scenario",
+          "description": "The normative scenario of section 8.3 must match exactly; there is no partial credit.",
+          "points": 5,
+          "scoring": "all_or_nothing",
+          "spec_refs": ["8.3"],
+          "checks": [
+            {"id": "SIM-01.tick-1", "title": "Reference scenario state after tick 1 matches exactly", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-01.tick-2", "title": "Reference scenario state after tick 2 matches exactly", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SIM-02",
+          "title": "Default dynamics",
+          "description": "Integer floor arithmetic, clamping and long-run accuracy under default rules.",
+          "points": 3,
+          "spec_refs": ["8.1", "8.2"],
+          "checks": [
+            {"id": "SIM-02.floor-rounding", "title": "Floor rounding of growth and materials for several factions", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SIM-02.zero-population", "title": "Zero population neither produces, consumes nor grows", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-02.stability-cap", "title": "Stability is clamped at 1000", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-02.long-run", "title": "One hundred ticks match the oracle at every checkpoint", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SIM-03",
+          "title": "Resource shortages",
+          "description": "Shortage detection, population decline and stability penalties.",
+          "points": 4,
+          "spec_refs": ["8.2"],
+          "checks": [
+            {"id": "SIM-03.food-shortage", "title": "Food shortage triggers decline and penalty exactly", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SIM-03.energy-shortage", "title": "Energy shortage triggers decline and penalty exactly", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SIM-03.single-penalty", "title": "Simultaneous shortages apply one decline and one penalty per tick", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-03.recovery", "title": "Growth and stability recovery resume once the shortage ends", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-03.stability-floor", "title": "Stability is clamped at 0", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-03.population-floor", "title": "Population decline floors correctly and never becomes negative", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SIM-04",
+          "title": "Configured rates",
+          "description": "User-configured numeric rates change the simulation exactly as declared.",
+          "points": 2,
+          "spec_refs": ["8.1", "9"],
+          "checks": [
+            {"id": "SIM-04.resource-rates", "title": "Custom production and consumption rates are applied exactly", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-04.population-stability-rates", "title": "Custom growth, penalty and recovery rates are applied exactly", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SIM-05",
+          "title": "Scheduled events",
+          "description": "Events apply at their tick, before production, in stable identifier order.",
+          "points": 3,
+          "spec_refs": ["8.2", "10"],
+          "checks": [
+            {"id": "SIM-05.before-production", "title": "A population event affects production in the same tick", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SIM-05.effect-targets", "title": "Events modify every supported faction attribute", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-05.stable-order", "title": "Same-tick events apply in stable identifier order", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-05.bounded-effects", "title": "Event effects never push values outside their documented ranges", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SIM-06",
+          "title": "Conditional events",
+          "description": "Predicates are evaluated once per tick after stability updates.",
+          "points": 3,
+          "spec_refs": ["8.2", "9", "10"],
+          "checks": [
+            {"id": "SIM-06.one-time", "title": "A one-time conditional event fires on the first satisfying tick only", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SIM-06.operators", "title": "All six comparison operators evaluate correctly", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-06.logical-operators", "title": "Logical AND and OR combine predicates correctly", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-06.no-recursion", "title": "Conditional effects do not trigger further events within the tick", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-06.relationship-effect", "title": "Events modify diplomatic relationship scores within bounds", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SIM-07",
+          "title": "Determinism and replay",
+          "description": "Identical inputs reproduce identical canonical state and hashes.",
+          "points": 3,
+          "spec_refs": ["8", "12"],
+          "checks": [
+            {"id": "SIM-07.identical-inputs", "title": "Two identical universes evolve identically", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SIM-07.immutable-history", "title": "Previously read snapshots are unchanged by later simulation", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-07.hash-format", "title": "Snapshots expose SHA-256 state hashes", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-07.hash-reproducible", "title": "Identical states of a parent and its fork share the same hash", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-07.replay", "title": "Replaying a timeline reproduces its committed state", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SIM-08",
+          "title": "Numerical safety",
+          "description": "Range validation and overflow prevention for signed 64-bit values.",
+          "points": 1,
+          "spec_refs": ["8", "8.1"],
+          "checks": [
+            {"id": "SIM-08.no-wraparound", "title": "Values near the 64-bit limit never wrap around", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-08.invalid-initial-state", "title": "Out-of-range initial states are rejected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SIM-09",
+          "title": "Rule priorities and technology",
+          "description": "Explicit priorities and technology modifiers influence results deterministically.",
+          "points": 1,
+          "spec_refs": ["9"],
+          "checks": [
+            {"id": "SIM-09.priority-order", "title": "Conflicting rules resolve by priority, not by insertion order", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SIM-09.technology-modifier", "title": "A configured technology modifier changes production deterministically", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FUNC",
+      "title": "Functional completeness",
+      "points": 20,
+      "criteria": [
+        {
+          "id": "FUNC-01",
+          "title": "Accounts and sessions",
+          "description": "Registration, login, logout, profile and session persistence.",
+          "points": 2,
+          "spec_refs": ["5", "16"],
+          "checks": [
+            {"id": "FUNC-01.register", "title": "A new account can be registered", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-01.login", "title": "A registered account can log in from a fresh client", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-01.profile", "title": "The current user profile is returned", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-01.invalid-login", "title": "A wrong password is rejected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-01.session-persistence", "title": "A session is reusable across independent connections", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-01.logout", "title": "Logout invalidates the session on the server", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "FUNC-02",
+          "title": "Universe management",
+          "description": "Lifecycle of universes including archival and duplication.",
+          "points": 3,
+          "spec_refs": ["6", "16"],
+          "checks": [
+            {"id": "FUNC-02.create-retrieve", "title": "A universe is created and retrieved with its metadata", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "FUNC-02.list", "title": "Universes appear in the owner's list", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-02.update", "title": "Universe metadata can be updated", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-02.seed", "title": "The simulation seed is persisted", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-02.archive-restore", "title": "A universe can be archived and restored", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-02.duplicate", "title": "A universe can be duplicated independently", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-02.delete", "title": "A deleted universe is no longer available", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "FUNC-03",
+          "title": "Factions, resources and relationships",
+          "description": "First-class entities with resources, modifiers and diplomacy.",
+          "points": 2,
+          "spec_refs": ["7"],
+          "checks": [
+            {"id": "FUNC-03.faction-attributes", "title": "Faction identity and all six simulation values round-trip", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "FUNC-03.faction-modifiers", "title": "Production and consumption modifiers can be configured", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-03.relationships", "title": "Diplomatic relationships round-trip with their score", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-03.relationship-range", "title": "Relationship scores outside -100..100 are rejected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "FUNC-04",
+          "title": "Rules and events",
+          "description": "Validated declarative rules and complete event records.",
+          "points": 2,
+          "spec_refs": ["9", "10"],
+          "checks": [
+            {"id": "FUNC-04.rules-persisted", "title": "Configured simulation rules are persisted", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-04.conditional-rule", "title": "A conditional rule with identifier and priority is accepted", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-04.event-create-list", "title": "Scheduled and conditional events can be created and listed", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-04.event-attributes", "title": "Events expose every mandatory attribute", "suite": "functional", "weight": 1, "rule": {"type": "proportional", "items": "mandatory event attributes listed in section 10"}, "evidence": ["http_exchange"]},
+            {"id": "FUNC-04.event-history", "title": "Executed events report their execution status and tick", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-04.invalid-operator", "title": "Unknown operators are rejected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-04.invalid-field", "title": "Unknown predicate fields are rejected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-04.invalid-rate", "title": "Out-of-range rates are rejected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "FUNC-05",
+          "title": "Timelines and branching",
+          "description": "Root timelines, historical and nested forks, and isolation.",
+          "points": 4,
+          "spec_refs": ["11", "16"],
+          "checks": [
+            {"id": "FUNC-05.root-timeline", "title": "A new universe has a root timeline at tick zero", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-05.fork-historical", "title": "A timeline can be forked at a historical tick", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "FUNC-05.fork-inherits-state", "title": "A fork inherits the exact parent state", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "FUNC-05.nested-fork", "title": "Forks of forks are supported", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-05.independent-evolution", "title": "Parent and child evolve independently", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "FUNC-05.invalid-fork", "title": "Negative and future fork ticks are rejected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-05.update", "title": "Timelines can be renamed", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-05.delete", "title": "A leaf timeline can be deleted without affecting its parent", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "FUNC-06",
+          "title": "Snapshots",
+          "description": "Historical state inspection.",
+          "points": 1,
+          "spec_refs": ["12", "16"],
+          "checks": [
+            {"id": "FUNC-06.list", "title": "Committed snapshots are listed", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-06.by-tick", "title": "Any committed tick can be inspected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-06.missing", "title": "An uncommitted tick returns a client error", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "FUNC-07",
+          "title": "Simulation jobs",
+          "description": "Single and multi-tick execution with progress, cancellation and streaming.",
+          "points": 2,
+          "spec_refs": ["2", "13", "16"],
+          "checks": [
+            {"id": "FUNC-07.single-tick", "title": "A single tick can be simulated", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-07.multi-tick", "title": "A multi-tick job completes and advances the timeline", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-07.progress", "title": "Job status reports progress", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-07.cancel", "title": "Cancellation preserves the last committed tick", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "FUNC-07.conflict", "title": "A conflicting job on the same timeline is not executed concurrently", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-07.event-stream", "title": "Job progress is available as server-sent events", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "FUNC-08",
+          "title": "Timeline comparison",
+          "description": "Statistical comparison of at least two timelines.",
+          "points": 2,
+          "spec_refs": ["14", "16"],
+          "checks": [
+            {"id": "FUNC-08.compare", "title": "Two timelines can be compared", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "FUNC-08.differences", "title": "Reported absolute differences match the snapshots", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-08.zero-denominator", "title": "Zero denominators never produce NaN or Infinity", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-08.single-timeline", "title": "A comparison of fewer than two timelines is rejected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "FUNC-09",
+          "title": "Import, export and sharing",
+          "description": "Versioned JSON documents and read-only sharing.",
+          "points": 2,
+          "spec_refs": ["5", "6", "18"],
+          "checks": [
+            {"id": "FUNC-09.export-versioned", "title": "The export is a versioned JSON document", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-09.export-complete", "title": "The export contains rules, timelines, snapshots and events", "suite": "functional", "weight": 1, "rule": {"type": "proportional", "items": "mandatory export sections listed in section 18"}, "evidence": ["http_exchange"]},
+            {"id": "FUNC-09.round-trip", "title": "An exported universe can be imported with identical state", "suite": "functional", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "FUNC-09.malformed-import", "title": "Malformed import documents are rejected", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "FUNC-09.share-read", "title": "A shared universe is readable by the grantee", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ARCH",
+      "title": "Architecture and code quality",
+      "points": 15,
+      "criteria": [
+        {
+          "id": "ARCH-01",
+          "title": "Required technology stack",
+          "description": "Objective compliance with the mandatory stack.",
+          "points": 3,
+          "spec_refs": ["2"],
+          "checks": [
+            {"id": "ARCH-01.backend-stack", "title": "Backend uses Go, Gin and pgx", "suite": "static", "weight": 2, "rule": {"type": "proportional", "items": "required backend technologies"}, "evidence": ["source_reference"]},
+            {"id": "ARCH-01.go-version", "title": "The Go module targets Go 1.26", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "ARCH-01.frontend-stack", "title": "Frontend uses the required libraries", "suite": "static", "weight": 2, "rule": {"type": "proportional", "items": "required frontend technologies"}, "evidence": ["source_reference"]},
+            {"id": "ARCH-01.postgres-version", "title": "Compose uses PostgreSQL 17", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "ARCH-01.no-prohibited-infrastructure", "title": "No prohibited service or external AI dependency is present", "suite": "static", "weight": 1, "evidence": ["source_reference"]}
+          ]
+        },
+        {
+          "id": "ARCH-02",
+          "title": "Separation of concerns",
+          "description": "Simulation logic independent of HTTP and database details.",
+          "points": 3,
+          "spec_refs": ["8"],
+          "checks": [
+            {"id": "ARCH-02.engine-isolation", "title": "Simulation packages do not import HTTP or database libraries", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "ARCH-02.layering-review", "title": "Transport, domain, persistence and UI responsibilities are separated", "suite": "manual", "weight": 2, "rule": {"type": "proportional", "items": "rating scale"}, "evidence": ["reviewer_note"], "guidance": "Score 1.0 / 0.75 / 0.5 / 0.25 / 0.0 using the anchors in docs/code-quality-review.md; cite file and line for every deduction."}
+          ]
+        },
+        {
+          "id": "ARCH-03",
+          "title": "Modularity and maintainability",
+          "description": "Cohesive modules, readable code and testable boundaries.",
+          "points": 2,
+          "spec_refs": ["1", "8"],
+          "checks": [
+            {"id": "ARCH-03.modularity-review", "title": "Modules are cohesive with explicit boundaries", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "rating scale"}, "evidence": ["reviewer_note"], "guidance": "Score 1.0 / 0.75 / 0.5 / 0.25 / 0.0 using the anchors in docs/code-quality-review.md; cite file and line for every deduction."},
+            {"id": "ARCH-03.maintainability-review", "title": "Code is readable, consistent and testable", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "rating scale"}, "evidence": ["reviewer_note"], "guidance": "Score 1.0 / 0.75 / 0.5 / 0.25 / 0.0 using the anchors in docs/code-quality-review.md; cite file and line for every deduction."}
+          ]
+        },
+        {
+          "id": "ARCH-04",
+          "title": "Error handling",
+          "description": "Errors are propagated, classified and reported safely.",
+          "points": 1,
+          "spec_refs": ["16", "19"],
+          "checks": [
+            {"id": "ARCH-04.error-handling-review", "title": "Errors are handled explicitly and reported without leaking internals", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "rating scale"}, "evidence": ["reviewer_note"], "guidance": "Score 1.0 / 0.75 / 0.5 / 0.25 / 0.0 using the anchors in docs/code-quality-review.md; cite file and line for every deduction."}
+          ]
+        },
+        {
+          "id": "ARCH-05",
+          "title": "Database design",
+          "description": "Versioned migrations, constraints and transaction boundaries.",
+          "points": 2,
+          "spec_refs": ["13", "17"],
+          "checks": [
+            {"id": "ARCH-05.versioned-migrations", "title": "Versioned SQL migrations are present", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "ARCH-05.schema-constraints", "title": "Migrations define foreign keys, unique constraints and indexes", "suite": "static", "weight": 1, "rule": {"type": "proportional", "items": "constraint kinds"}, "evidence": ["source_reference"]},
+            {"id": "ARCH-05.transactions-review", "title": "Transaction boundaries and data access are sound", "suite": "manual", "weight": 2, "rule": {"type": "proportional", "items": "rating scale"}, "evidence": ["reviewer_note"], "guidance": "Score 1.0 / 0.75 / 0.5 / 0.25 / 0.0 using the anchors in docs/code-quality-review.md; cite file and line for every deduction."}
+          ]
+        },
+        {
+          "id": "ARCH-06",
+          "title": "Concurrency management",
+          "description": "Bounded workers, cancellation and safe shared state.",
+          "points": 2,
+          "spec_refs": ["2", "13"],
+          "checks": [
+            {"id": "ARCH-06.concurrency-review", "title": "Workers are bounded, cancellable and free of evident races", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "rating scale"}, "evidence": ["reviewer_note"], "guidance": "Score 1.0 / 0.75 / 0.5 / 0.25 / 0.0 using the anchors in docs/code-quality-review.md; cite file and line for every deduction."}
+          ]
+        },
+        {
+          "id": "ARCH-07",
+          "title": "Type safety and dependencies",
+          "description": "Strict typing and reproducible dependency resolution.",
+          "points": 1,
+          "spec_refs": ["2"],
+          "checks": [
+            {"id": "ARCH-07.typescript-strict", "title": "TypeScript strict mode is enabled", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "ARCH-07.lockfiles", "title": "Dependency lock files are committed", "suite": "static", "weight": 1, "rule": {"type": "proportional", "items": "lock files (Go and Node)"}, "evidence": ["source_reference"]},
+            {"id": "ARCH-07.type-safety-review", "title": "Types model the domain without unjustified escape hatches", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "rating scale"}, "evidence": ["reviewer_note"], "guidance": "Score 1.0 / 0.75 / 0.5 / 0.25 / 0.0 using the anchors in docs/code-quality-review.md; cite file and line for every deduction."}
+          ]
+        },
+        {
+          "id": "ARCH-08",
+          "title": "API contract documentation",
+          "description": "A machine-readable OpenAPI description of the mandated API.",
+          "points": 1,
+          "spec_refs": ["16", "22"],
+          "checks": [
+            {"id": "ARCH-08.openapi-present", "title": "An OpenAPI document is present and parseable", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "ARCH-08.openapi-coverage", "title": "The OpenAPI document covers the mandated endpoints", "suite": "static", "weight": 2, "rule": {"type": "proportional", "items": "mandated operations of section 16"}, "evidence": ["source_reference"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SEC",
+      "title": "Security and data integrity",
+      "points": 10,
+      "criteria": [
+        {
+          "id": "SEC-01",
+          "title": "Authentication enforcement",
+          "description": "Protected endpoints reject anonymous requests.",
+          "points": 1,
+          "spec_refs": ["5", "19"],
+          "checks": [
+            {"id": "SEC-01.anonymous-rejected", "title": "Every protected endpoint rejects anonymous requests", "suite": "security", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SEC-02",
+          "title": "Ownership isolation",
+          "description": "Resources of one synthetic account are invisible to another.",
+          "points": 2,
+          "spec_refs": ["5", "19"],
+          "checks": [
+            {"id": "SEC-02.foreign-read", "title": "Another account cannot read private resources", "suite": "security", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SEC-02.foreign-write", "title": "Another account cannot modify private resources", "suite": "security", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SEC-02.list-isolation", "title": "Lists never contain resources of other accounts", "suite": "security", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-02.foreign-job", "title": "Another account cannot read or cancel jobs", "suite": "security", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-02.foreign-compare", "title": "Another account cannot compare private timelines", "suite": "security", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SEC-03",
+          "title": "Read-only sharing",
+          "description": "Sharing grants no write capability.",
+          "points": 1,
+          "spec_refs": ["5"],
+          "checks": [
+            {"id": "SEC-03.shared-write-denied", "title": "A grantee cannot modify a shared universe", "suite": "security", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SEC-04",
+          "title": "Session, CSRF, CORS and headers",
+          "description": "Browser-facing protections.",
+          "points": 1,
+          "spec_refs": ["5", "19"],
+          "checks": [
+            {"id": "SEC-04.session-cookie", "title": "Session cookies use HttpOnly and SameSite", "suite": "security", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-04.csrf", "title": "State-changing cross-origin requests are not accepted with ambient credentials", "suite": "security", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-04.cors", "title": "CORS does not grant credentials to arbitrary origins", "suite": "security", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-04.security-headers", "title": "Baseline HTTP security headers are present", "suite": "security", "weight": 1, "rule": {"type": "proportional", "items": "baseline headers"}, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SEC-05",
+          "title": "Input and workload limits",
+          "description": "Bounded requests and safe error handling.",
+          "points": 1,
+          "spec_refs": ["13", "16", "19"],
+          "checks": [
+            {"id": "SEC-05.malformed-json", "title": "Malformed JSON yields a client error", "suite": "security", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-05.request-size", "title": "An oversized request body is rejected", "suite": "security", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-05.job-length", "title": "Jobs beyond the default 1000 tick limit are rejected", "suite": "security", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-05.error-format", "title": "Errors are consistent JSON without internal details", "suite": "security", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SEC-06",
+          "title": "Secrets and storage practices",
+          "description": "Password hashing, secret handling and parameterised SQL.",
+          "points": 1,
+          "spec_refs": ["5", "18", "19"],
+          "checks": [
+            {"id": "SEC-06.password-hashing", "title": "A dedicated password hashing algorithm is used", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "SEC-06.no-committed-secrets", "title": "No credentials are committed to the repository", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "SEC-06.sql-construction", "title": "SQL is parameterised rather than built from strings", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "SEC-06.credentials-not-exposed", "title": "API responses and exports contain no credentials", "suite": "security", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "SEC-07",
+          "title": "Persistence and data integrity",
+          "description": "Durability, recovery, idempotency and atomicity.",
+          "points": 3,
+          "spec_refs": ["10", "12", "13", "17", "18"],
+          "checks": [
+            {"id": "SEC-07.state-survives-restart", "title": "Universes, timelines and snapshots survive a restart", "suite": "integration", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SEC-07.session-survives-restart", "title": "Persisted sessions survive a restart", "suite": "integration", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-07.migrations-rerun", "title": "The application becomes ready again on an already migrated database", "suite": "integration", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-07.job-recovery", "title": "An interrupted job is recovered without corrupting the timeline", "suite": "integration", "weight": 2, "evidence": ["http_exchange"]},
+            {"id": "SEC-07.event-idempotency", "title": "Events are not executed twice after a restart", "suite": "integration", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-07.branch-isolation", "title": "Branch isolation is preserved across a restart", "suite": "integration", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-07.import-atomicity", "title": "A rejected import leaves no partial data", "suite": "integration", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "SEC-07.concurrent-advance", "title": "Concurrent simulation requests never lose or duplicate ticks", "suite": "integration", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UI",
+      "title": "UI and UX",
+      "points": 10,
+      "criteria": [
+        {
+          "id": "UI-01",
+          "title": "Core workflows",
+          "description": "The primary workflows are operable in a real browser.",
+          "points": 3,
+          "spec_refs": ["15"],
+          "checks": [
+            {"id": "UI-01.register-login", "title": "Registration and login work in the browser", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-01.create-universe", "title": "A universe can be created in the browser", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-01.manage-factions", "title": "A faction can be added in the browser", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-01.run-simulation", "title": "A simulation can be executed from the control panel", "suite": "browser", "weight": 1, "evidence": ["screenshot"]}
+          ]
+        },
+        {
+          "id": "UI-02",
+          "title": "Timelines, snapshots and comparison",
+          "description": "Exploration of alternative histories.",
+          "points": 2,
+          "spec_refs": ["11", "14", "15"],
+          "checks": [
+            {"id": "UI-02.timeline-graph", "title": "The timeline graph renders existing timelines", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-02.branch-timeline", "title": "A timeline can be branched in the browser", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-02.inspect-snapshot", "title": "A historical snapshot can be inspected", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-02.comparison-charts", "title": "The comparison workspace renders charts", "suite": "browser", "weight": 1, "evidence": ["screenshot"]}
+          ]
+        },
+        {
+          "id": "UI-03",
+          "title": "Editors and data exchange",
+          "description": "Rule and event editors, import and export.",
+          "points": 1,
+          "spec_refs": ["15"],
+          "checks": [
+            {"id": "UI-03.rule-editor", "title": "The rule editor is reachable and editable", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-03.event-editor", "title": "The event editor is reachable and editable", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-03.import-export", "title": "Export and import controls are functional", "suite": "browser", "weight": 1, "evidence": ["screenshot"]}
+          ]
+        },
+        {
+          "id": "UI-04",
+          "title": "Interface states",
+          "description": "Errors, loading, empty states and confirmations.",
+          "points": 1,
+          "spec_refs": ["15"],
+          "checks": [
+            {"id": "UI-04.form-errors", "title": "Invalid login shows a visible error", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-04.clean-console", "title": "Core pages load without console errors or failed requests", "suite": "browser", "weight": 1, "evidence": ["screenshot"]},
+            {"id": "UI-04.states-review", "title": "Loading, empty, error and confirmation states are meaningful", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "states confirmed by the reviewer"}, "evidence": ["reviewer_note"], "guidance": "Award 0.25 for each of: loading, empty, error, destructive-action confirmation. Reference a screenshot for each."}
+          ]
+        },
+        {
+          "id": "UI-05",
+          "title": "Responsive layout",
+          "description": "Desktop, laptop and mobile viewports.",
+          "points": 1,
+          "spec_refs": ["15"],
+          "checks": [
+            {"id": "UI-05.no-overflow", "title": "Core pages have no horizontal overflow at each viewport", "suite": "browser", "weight": 1, "rule": {"type": "proportional", "items": "viewports without horizontal overflow"}, "evidence": ["screenshot"]},
+            {"id": "UI-05.responsive-review", "title": "Layouts remain usable at each viewport", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "viewports rated usable"}, "evidence": ["reviewer_note"], "guidance": "Award one third per viewport (1440x900, 1280x800, 390x844) on which every captured page is usable."}
+          ]
+        },
+        {
+          "id": "UI-06",
+          "title": "Basic accessibility",
+          "description": "Labelled controls and keyboard operation.",
+          "points": 1,
+          "spec_refs": ["15"],
+          "checks": [
+            {"id": "UI-06.labelled-controls", "title": "Form controls have accessible names", "suite": "browser", "weight": 1, "rule": {"type": "proportional", "items": "visible form controls with an accessible name"}, "evidence": ["screenshot"]},
+            {"id": "UI-06.keyboard-login", "title": "The login form is operable using only the keyboard", "suite": "browser", "weight": 1, "evidence": ["screenshot"]}
+          ]
+        },
+        {
+          "id": "UI-07",
+          "title": "Visual quality",
+          "description": "Consistency, themes and readability judged by a reviewer.",
+          "points": 1,
+          "spec_refs": ["15"],
+          "checks": [
+            {"id": "UI-07.visual-review", "title": "The interface is consistent, readable and polished in both themes", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "checklist items"}, "evidence": ["reviewer_note"], "guidance": "Award 0.2 for each item of the visual checklist in docs/manual-review-checklist.md."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST",
+      "title": "Automated testing",
+      "points": 10,
+      "criteria": [
+        {
+          "id": "TEST-01",
+          "title": "Backend test suite",
+          "description": "The participant's Go test suite executed in isolation.",
+          "points": 3,
+          "spec_refs": ["21"],
+          "checks": [
+            {"id": "TEST-01.backend-suite", "title": "The Go test suite passes", "suite": "test_evidence", "weight": 1, "rule": {"type": "proportional", "items": "executed tests that pass"}, "evidence": ["test_report"]}
+          ]
+        },
+        {
+          "id": "TEST-02",
+          "title": "Backend test coverage of the specification",
+          "description": "Meaningful coverage of the mandated topics.",
+          "points": 3,
+          "spec_refs": ["21"],
+          "checks": [
+            {"id": "TEST-02.backend-topics", "title": "Mandated backend topics are covered by meaningful tests", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "the 18 backend topics listed in section 21"}, "evidence": ["reviewer_note"], "guidance": "Award 1/18 per topic covered by a test that would fail if the behaviour were broken. Record the test name for each topic."}
+          ]
+        },
+        {
+          "id": "TEST-03",
+          "title": "Frontend unit tests",
+          "description": "Component and workflow tests.",
+          "points": 1,
+          "spec_refs": ["21"],
+          "checks": [
+            {"id": "TEST-03.frontend-suite", "title": "The Vitest suite passes", "suite": "test_evidence", "weight": 1, "rule": {"type": "proportional", "items": "executed tests that pass"}, "evidence": ["test_report"]}
+          ]
+        },
+        {
+          "id": "TEST-04",
+          "title": "End-to-end tests",
+          "description": "Playwright coverage of the mandated workflows.",
+          "points": 2,
+          "spec_refs": ["21"],
+          "checks": [
+            {"id": "TEST-04.e2e-suite", "title": "The Playwright suite passes", "suite": "test_evidence", "weight": 1, "rule": {"type": "proportional", "items": "executed tests that pass"}, "evidence": ["test_report"]},
+            {"id": "TEST-04.e2e-workflows", "title": "Mandated workflows are covered by meaningful Playwright tests", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "the 6 Playwright workflows listed in section 21"}, "evidence": ["reviewer_note"], "guidance": "Award 1/6 per workflow covered end to end without mocked API responses."}
+          ]
+        },
+        {
+          "id": "TEST-05",
+          "title": "Continuous integration",
+          "description": "Automated checks on GitHub Actions.",
+          "points": 1,
+          "spec_refs": ["2"],
+          "checks": [
+            {"id": "TEST-05.ci-workflow", "title": "A GitHub Actions workflow runs backend and frontend tests", "suite": "static", "weight": 1, "rule": {"type": "proportional", "items": "test commands present in workflows"}, "evidence": ["source_reference"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PERF",
+      "title": "Performance",
+      "points": 5,
+      "criteria": [
+        {
+          "id": "PERF-01",
+          "title": "Read latency",
+          "description": "Latency of authenticated reads under bounded load.",
+          "points": 1,
+          "spec_refs": ["23"],
+          "checks": [
+            {"id": "PERF-01.read-latency", "title": "95th percentile latency of authenticated universe reads", "suite": "performance", "weight": 1, "rule": {"type": "threshold_bands", "metric": "read_latency_p95_ms", "unit": "ms", "better": "lower", "bands": [{"limit": 50, "fraction": 1}, {"limit": 150, "fraction": 0.5}, {"limit": 500, "fraction": 0.25}]}, "evidence": ["measurement"]}
+          ]
+        },
+        {
+          "id": "PERF-02",
+          "title": "Simulation throughput",
+          "description": "Committed ticks per second for the maximum default job.",
+          "points": 2,
+          "spec_refs": ["13", "23"],
+          "checks": [
+            {"id": "PERF-02.ticks-per-second", "title": "Committed simulation ticks per second", "suite": "performance", "weight": 1, "rule": {"type": "threshold_bands", "metric": "simulation_ticks_per_second", "unit": "ticks/s", "better": "higher", "bands": [{"limit": 200, "fraction": 1}, {"limit": 100, "fraction": 0.75}, {"limit": 50, "fraction": 0.5}, {"limit": 20, "fraction": 0.25}]}, "evidence": ["measurement"]}
+          ]
+        },
+        {
+          "id": "PERF-03",
+          "title": "Domain operation latency",
+          "description": "Snapshot, fork, comparison and data exchange durations.",
+          "points": 1,
+          "spec_refs": ["12", "14", "18", "23"],
+          "checks": [
+            {"id": "PERF-03.snapshot-latency", "title": "95th percentile latency of snapshot retrieval", "suite": "performance", "weight": 1, "rule": {"type": "threshold_bands", "metric": "snapshot_latency_p95_ms", "unit": "ms", "better": "lower", "bands": [{"limit": 75, "fraction": 1}, {"limit": 250, "fraction": 0.5}, {"limit": 750, "fraction": 0.25}]}, "evidence": ["measurement"]},
+            {"id": "PERF-03.fork-latency", "title": "Median duration of a historical fork", "suite": "performance", "weight": 1, "rule": {"type": "threshold_bands", "metric": "fork_latency_p50_ms", "unit": "ms", "better": "lower", "bands": [{"limit": 200, "fraction": 1}, {"limit": 1000, "fraction": 0.5}, {"limit": 3000, "fraction": 0.25}]}, "evidence": ["measurement"]},
+            {"id": "PERF-03.comparison-latency", "title": "Median duration of a two-timeline comparison", "suite": "performance", "weight": 1, "rule": {"type": "threshold_bands", "metric": "comparison_latency_p50_ms", "unit": "ms", "better": "lower", "bands": [{"limit": 300, "fraction": 1}, {"limit": 1000, "fraction": 0.5}, {"limit": 3000, "fraction": 0.25}]}, "evidence": ["measurement"]},
+            {"id": "PERF-03.export-import-duration", "title": "Median duration of an export and import cycle", "suite": "performance", "weight": 1, "rule": {"type": "threshold_bands", "metric": "export_import_p50_ms", "unit": "ms", "better": "lower", "bands": [{"limit": 2000, "fraction": 1}, {"limit": 5000, "fraction": 0.5}, {"limit": 15000, "fraction": 0.25}]}, "evidence": ["measurement"]}
+          ]
+        },
+        {
+          "id": "PERF-04",
+          "title": "Stability and resources",
+          "description": "Errors, memory and startup under the contract limits.",
+          "points": 1,
+          "spec_refs": ["20", "23"],
+          "checks": [
+            {"id": "PERF-04.error-rate", "title": "Error rate during the read workload", "suite": "performance", "weight": 1, "rule": {"type": "threshold_bands", "metric": "read_error_rate", "unit": "ratio", "better": "lower", "bands": [{"limit": 0, "fraction": 1}, {"limit": 0.001, "fraction": 0.5}]}, "evidence": ["measurement"]},
+            {"id": "PERF-04.memory-peak", "title": "Peak backend memory relative to its 512 MiB limit", "suite": "performance", "weight": 1, "rule": {"type": "threshold_bands", "metric": "backend_memory_peak_mib", "unit": "MiB", "better": "lower", "bands": [{"limit": 256, "fraction": 1}, {"limit": 448, "fraction": 0.5}]}, "evidence": ["measurement"]},
+            {"id": "PERF-04.startup-time", "title": "Time from restart to readiness", "suite": "performance", "weight": 1, "rule": {"type": "threshold_bands", "metric": "startup_time_s", "unit": "s", "better": "lower", "bands": [{"limit": 15, "fraction": 1}, {"limit": 45, "fraction": 0.5}, {"limit": 90, "fraction": 0.25}]}, "evidence": ["measurement"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEP",
+      "title": "Deployment and documentation",
+      "points": 5,
+      "criteria": [
+        {
+          "id": "DEP-01",
+          "title": "Compose contract",
+          "description": "Static compliance with the deployment contract.",
+          "points": 2,
+          "spec_refs": ["20"],
+          "checks": [
+            {"id": "DEP-01.compose-file", "title": "A root-level compose.yaml defines the application", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "DEP-01.published-port", "title": "One loopback port is published through CHRONOS_PORT to 8080", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "DEP-01.database-private", "title": "PostgreSQL is not published to the host", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "DEP-01.forbidden-options", "title": "No forbidden container options are used", "suite": "static", "weight": 1, "evidence": ["source_reference"]},
+            {"id": "DEP-01.health-checks", "title": "Database and application health checks are defined", "suite": "static", "weight": 1, "rule": {"type": "proportional", "items": "long-running services with a health check"}, "evidence": ["source_reference"]},
+            {"id": "DEP-01.resource-limits", "title": "The mandated CPU and memory limits are configured", "suite": "static", "weight": 1, "rule": {"type": "proportional", "items": "mandated limits configured"}, "evidence": ["source_reference"]}
+          ]
+        },
+        {
+          "id": "DEP-02",
+          "title": "Container images",
+          "description": "Multi-stage builds and non-root execution.",
+          "points": 1,
+          "spec_refs": ["20"],
+          "checks": [
+            {"id": "DEP-02.multi-stage", "title": "Application images use multi-stage builds", "suite": "static", "weight": 1, "rule": {"type": "proportional", "items": "Dockerfiles with several stages"}, "evidence": ["source_reference"]},
+            {"id": "DEP-02.non-root", "title": "Application containers run as a non-root user", "suite": "static", "weight": 1, "rule": {"type": "proportional", "items": "application Dockerfiles with a non-root user"}, "evidence": ["source_reference"]}
+          ]
+        },
+        {
+          "id": "DEP-03",
+          "title": "Runtime contract",
+          "description": "Health endpoints and a single HTTP entry point.",
+          "points": 1,
+          "spec_refs": ["16", "20"],
+          "checks": [
+            {"id": "DEP-03.health-endpoints", "title": "Health and readiness endpoints respond", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]},
+            {"id": "DEP-03.single-entry-point", "title": "Frontend and API share one entry point", "suite": "functional", "weight": 1, "evidence": ["http_exchange"]}
+          ]
+        },
+        {
+          "id": "DEP-04",
+          "title": "Documentation",
+          "description": "Required documents and environment template.",
+          "points": 1,
+          "spec_refs": ["20", "22"],
+          "checks": [
+            {"id": "DEP-04.required-documents", "title": "All required documents are present and non-trivial", "suite": "static", "weight": 1, "rule": {"type": "proportional", "items": "documents listed in section 22"}, "evidence": ["source_reference"]},
+            {"id": "DEP-04.environment-template", "title": ".env.example documents every Compose variable", "suite": "static", "weight": 1, "rule": {"type": "proportional", "items": "Compose variables documented"}, "evidence": ["source_reference"]},
+            {"id": "DEP-04.accuracy-review", "title": "Documentation matches the implemented behaviour", "suite": "manual", "weight": 1, "rule": {"type": "proportional", "items": "rating scale"}, "evidence": ["reviewer_note"], "guidance": "Score 1.0 / 0.75 / 0.5 / 0.25 / 0.0 using the anchors in docs/code-quality-review.md; cite file and line for every deduction."}
+          ]
+        }
+      ]
+    }
+  ]
+}

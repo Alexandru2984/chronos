@@ -1,0 +1,34 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "decline-rounding",
+  "title": "Floor rounding of population decline",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "9"
+  ],
+  "derivation": "floor(49*200/10000)=0 and floor(50*200/10000)=1.",
+  "checks": [
+    "SIM-03.population-floor"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "rates": {"food_production": 0},
+    "factions": [
+      {"key": "Frost", "population": 49, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 500},
+      {"key": "Gale", "population": 50, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 500}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Frost": {"population": 49, "food": 0, "energy": 0, "materials": 4, "technology": 0, "stability": 480},
+        "Gale": {"population": 49, "food": 0, "energy": 0, "materials": 5, "technology": 0, "stability": 480}
+      },
+      "2": {
+        "Frost": {"population": 49, "food": 0, "energy": 0, "materials": 8, "technology": 0, "stability": 460},
+        "Gale": {"population": 49, "food": 0, "energy": 0, "materials": 9, "technology": 0, "stability": 460}
+      }
+    }
+  }
+}

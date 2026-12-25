@@ -1,0 +1,36 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "food-shortage",
+  "title": "Food shortage",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "9"
+  ],
+  "derivation": "Food production 0. Tick 1: 1500-1000=500. Tick 2: 500<1010, food 0, decline floor(20.2)=20, stability -20. Tick 3: decline floor(19.8)=19.",
+  "checks": [
+    "SIM-03.food-shortage"
+  ],
+  "ambiguities": [
+    "AMB-01"
+  ],
+  "definition": {
+    "rates": {"food_production": 0},
+    "factions": [
+      {"key": "Aurora", "population": 1000, "food": 1500, "energy": 0, "materials": 0, "technology": 10, "stability": 500}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 1010, "food": 500, "energy": 0, "materials": 100, "technology": 10, "stability": 505}
+      },
+      "2": {
+        "Aurora": {"population": 990, "food": 0, "energy": 0, "materials": 201, "technology": 10, "stability": 485}
+      },
+      "3": {
+        "Aurora": {"population": 971, "food": 0, "energy": 0, "materials": 300, "technology": 10, "stability": 465}
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "stable-order",
+  "title": "Order-sensitive events in one tick",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "10"
+  ],
+  "derivation": "Technology 500 with clamping after each effect: +700=1000, -600=400, +900=1000, -200=800. Other orders give other results.",
+  "checks": [
+    "SIM-05.stable-order"
+  ],
+  "ambiguities": [
+    "AMB-02",
+    "AMB-03"
+  ],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 500, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "a",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 700}
+        ]
+      },
+      {
+        "id": "b",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": -600}
+        ]
+      },
+      {
+        "id": "c",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 900}
+        ]
+      },
+      {
+        "id": "d",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": -200}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 101, "food": 200, "energy": 100, "materials": 110, "technology": 800, "stability": 505}
+      }
+    },
+    "executions": [
+      {"event": "a", "tick": 1},
+      {"event": "b", "tick": 1},
+      {"event": "c", "tick": 1},
+      {"event": "d", "tick": 1}
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "population-stability-rates",
+  "title": "Custom growth, decline, penalty and recovery",
+  "provenance": "derived",
+  "spec_refs": [
+    "9"
+  ],
+  "derivation": "Growth 250bp: +10. Decline 1000bp: floor(41)=41 then floor(36.9)=36. Recovery 7, penalty 50.",
+  "checks": [
+    "SIM-04.population-stability-rates"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "rates": {"food_production": 0, "growth_bp": 250, "decline_bp": 1000, "stability_penalty": 50, "stability_recovery": 7},
+    "factions": [
+      {"key": "Aurora", "population": 400, "food": 800, "energy": 0, "materials": 0, "technology": 0, "stability": 200}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 410, "food": 400, "energy": 0, "materials": 40, "technology": 0, "stability": 207}
+      },
+      "2": {
+        "Aurora": {"population": 369, "food": 0, "energy": 0, "materials": 81, "technology": 0, "stability": 157}
+      },
+      "3": {
+        "Aurora": {"population": 333, "food": 0, "energy": 0, "materials": 117, "technology": 0, "stability": 107}
+      }
+    }
+  }
+}

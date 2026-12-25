@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chronos-evaluator"
+version = "1.0.0"
+description = "Independent benchmark evaluation framework for Chronos implementations"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "httpx==0.29.0",
+  "jsonschema==4.26.0",
+  "pydantic==2.14.4",
+  "pytest==9.2.0",
+  "PyYAML==6.0.5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy==2.5.0",
+  "ruff==0.17.8",
+  "types-jsonschema",
+  "types-PyYAML",
+]
+
+[project.scripts]
+chronos-eval = "chronos_evaluator.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+# Live-target suites (functional/, integration/, security/) are only ever
+# collected by the orchestrator; plain `pytest` runs the evaluator self-tests.
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "check(check_id): rubric check produced by a live-target test",
+  "browser: requires the local Playwright installation",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "S"]
+ignore = [
+  "S101",   # assertions are the reporting mechanism of the pytest suites
+  "S603",   # subprocesses use fixed argument vectors, never a shell
+  "S607",   # docker/npx/git are resolved from PATH on purpose
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S310"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[tool.setuptools.package-data]
+chronos_evaluator = ["py.typed", "synthetic/*.html"]

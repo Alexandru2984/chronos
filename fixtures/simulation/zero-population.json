@@ -1,0 +1,30 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "zero-population",
+  "title": "Zero population",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.1",
+    "8.2"
+  ],
+  "derivation": "No production or consumption, hence no shortage; only stability recovers.",
+  "checks": [
+    "SIM-02.zero-population"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 0, "food": 10, "energy": 20, "materials": 30, "technology": 5, "stability": 100}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 0, "food": 10, "energy": 20, "materials": 30, "technology": 5, "stability": 105}
+      },
+      "2": {
+        "Aurora": {"population": 0, "food": 10, "energy": 20, "materials": 30, "technology": 5, "stability": 110}
+      }
+    }
+  }
+}

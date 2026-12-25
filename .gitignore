@@ -1,0 +1,19 @@
+# Environments and caches
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Evaluation output is operator data, never committed by default
+reports/*
+!reports/.gitkeep
+e2e/test-results/
+e2e/playwright-report/
+
+# Secrets and local overrides
+.env
+.env.*

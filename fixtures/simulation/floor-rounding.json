@@ -1,0 +1,39 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "floor-rounding",
+  "title": "Floor rounding of growth and materials",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.1",
+    "8.2"
+  ],
+  "derivation": "Growth is floor(p/100): 99 gives 0, 100 gives 1, 199 gives 1, 250 gives 2. Materials gain floor(p/10). Food gains 2p-p.",
+  "checks": [
+    "SIM-02.floor-rounding"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "factions": [
+      {"key": "Ash", "population": 99, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 0},
+      {"key": "Birch", "population": 100, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 0},
+      {"key": "Cedar", "population": 199, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 0},
+      {"key": "Dune", "population": 250, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 0}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Ash": {"population": 99, "food": 99, "energy": 0, "materials": 9, "technology": 0, "stability": 5},
+        "Birch": {"population": 101, "food": 100, "energy": 0, "materials": 10, "technology": 0, "stability": 5},
+        "Cedar": {"population": 200, "food": 199, "energy": 0, "materials": 19, "technology": 0, "stability": 5},
+        "Dune": {"population": 252, "food": 250, "energy": 0, "materials": 25, "technology": 0, "stability": 5}
+      },
+      "2": {
+        "Ash": {"population": 99, "food": 198, "energy": 0, "materials": 18, "technology": 0, "stability": 10},
+        "Birch": {"population": 102, "food": 201, "energy": 0, "materials": 20, "technology": 0, "stability": 10},
+        "Cedar": {"population": 202, "food": 399, "energy": 0, "materials": 39, "technology": 0, "stability": 10},
+        "Dune": {"population": 254, "food": 502, "energy": 0, "materials": 50, "technology": 0, "stability": 10}
+      }
+    }
+  }
+}

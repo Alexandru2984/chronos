@@ -1,0 +1,26 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "large-quantities",
+  "title": "Exact arithmetic beyond double precision",
+  "provenance": "derived",
+  "spec_refs": [
+    "8"
+  ],
+  "derivation": "Population 10^15+1: growth floor((10^15+1)/100)=10^13, materials floor((10^15+1)/10)=10^14.",
+  "checks": [
+    "SIM-08.no-wraparound"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 1000000000000001, "food": 9007199254740993, "energy": 7, "materials": 0, "technology": 0, "stability": 500}
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 1010000000000001, "food": 10007199254740994, "energy": 7, "materials": 100000000000000, "technology": 0, "stability": 505}
+      }
+    }
+  }
+}

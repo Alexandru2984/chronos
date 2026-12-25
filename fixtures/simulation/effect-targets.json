@@ -1,0 +1,83 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "effect-targets",
+  "title": "Events on every faction attribute",
+  "provenance": "derived",
+  "spec_refs": [
+    "10"
+  ],
+  "derivation": "Independent, unclamped effects at tick 1 give 150/70/140/40/25/400 before production.",
+  "checks": [
+    "SIM-05.effect-targets"
+  ],
+  "ambiguities": [
+    "AMB-02"
+  ],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "e1-population",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "population", "delta": 50}
+        ]
+      },
+      {
+        "id": "e2-food",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "food", "delta": -30}
+        ]
+      },
+      {
+        "id": "e3-energy",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "energy", "delta": 40}
+        ]
+      },
+      {
+        "id": "e4-materials",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "materials", "delta": -60}
+        ]
+      },
+      {
+        "id": "e5-technology",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 15}
+        ]
+      },
+      {
+        "id": "e6-stability",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "stability", "delta": -100}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 151, "food": 220, "energy": 140, "materials": 55, "technology": 25, "stability": 405}
+      },
+      "2": {
+        "Aurora": {"population": 152, "food": 371, "energy": 140, "materials": 70, "technology": 25, "stability": 410}
+      }
+    },
+    "executions": [
+      {"event": "e1-population", "tick": 1},
+      {"event": "e2-food", "tick": 1},
+      {"event": "e3-energy", "tick": 1},
+      {"event": "e4-materials", "tick": 1},
+      {"event": "e5-technology", "tick": 1},
+      {"event": "e6-stability", "tick": 1}
+    ]
+  }
+}

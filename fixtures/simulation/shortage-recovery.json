@@ -1,0 +1,52 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "shortage-recovery",
+  "title": "Recovery after a shortage",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "9",
+    "10"
+  ],
+  "derivation": "Food production 0. Declines floor(4)=4 and floor(3.92)=3. The tick 3 event adds 10000 food before consumption of 193.",
+  "checks": [
+    "SIM-03.recovery"
+  ],
+  "ambiguities": [
+    "AMB-02"
+  ],
+  "definition": {
+    "rates": {"food_production": 0},
+    "factions": [
+      {"key": "Aurora", "population": 200, "food": 0, "energy": 0, "materials": 0, "technology": 0, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "relief",
+        "trigger": {"tick": 3},
+        "effects": [
+          {"faction": "Aurora", "field": "food", "delta": 10000}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 196, "food": 0, "energy": 0, "materials": 20, "technology": 0, "stability": 480}
+      },
+      "2": {
+        "Aurora": {"population": 193, "food": 0, "energy": 0, "materials": 39, "technology": 0, "stability": 460}
+      },
+      "3": {
+        "Aurora": {"population": 194, "food": 9807, "energy": 0, "materials": 58, "technology": 0, "stability": 465}
+      },
+      "4": {
+        "Aurora": {"population": 195, "food": 9613, "energy": 0, "materials": 77, "technology": 0, "stability": 470}
+      }
+    },
+    "executions": [
+      {"event": "relief", "tick": 3}
+    ]
+  }
+}

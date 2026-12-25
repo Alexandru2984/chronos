@@ -1,0 +1,42 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "rule-priority",
+  "title": "Conflicting conditional rules",
+  "provenance": "derived",
+  "spec_refs": [
+    "9"
+  ],
+  "derivation": "Evaluator extension. Highest priority number wins: 100+700-100=700. The opposite precedence gives 500.",
+  "checks": [
+    "SIM-09.priority-order"
+  ],
+  "ambiguities": [
+    "AMB-06"
+  ],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500}
+    ],
+    "conditional_rules": [
+      {
+        "id": "rule-low",
+        "priority": 10,
+        "when": {"faction": "Aurora", "field": "population", "operator": "gte", "value": 0},
+        "rates": {"food_production": 5}
+      },
+      {
+        "id": "rule-high",
+        "priority": 20,
+        "when": {"faction": "Aurora", "field": "population", "operator": "gte", "value": 0},
+        "rates": {"food_production": 7}
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 101, "food": 700, "energy": 100, "materials": 110, "technology": 10, "stability": 505}
+      }
+    }
+  }
+}

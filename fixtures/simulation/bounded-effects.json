@@ -1,0 +1,66 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "bounded-effects",
+  "title": "Effects that exceed documented ranges",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.1",
+    "8.2",
+    "10"
+  ],
+  "derivation": "Effects at tick 1 clamp population and food to 0, technology to 1000 and stability to 0 before normal recovery of 5.",
+  "checks": [
+    "SIM-05.bounded-effects"
+  ],
+  "ambiguities": [
+    "AMB-02"
+  ],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 500, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "population", "delta": -500}
+        ]
+      },
+      {
+        "id": "e2",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "food", "delta": -500}
+        ]
+      },
+      {
+        "id": "e3",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 900}
+        ]
+      },
+      {
+        "id": "e4",
+        "trigger": {"tick": 1},
+        "effects": [
+          {"faction": "Aurora", "field": "stability", "delta": -900}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 0, "food": 0, "energy": 100, "materials": 100, "technology": 1000, "stability": 5}
+      }
+    },
+    "executions": [
+      {"event": "e1", "tick": 1},
+      {"event": "e2", "tick": 1},
+      {"event": "e3", "tick": 1},
+      {"event": "e4", "tick": 1}
+    ]
+  }
+}

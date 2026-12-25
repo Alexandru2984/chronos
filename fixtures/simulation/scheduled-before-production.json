@@ -1,0 +1,44 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "scheduled-before-production",
+  "title": "Scheduled population change affects production of the same tick",
+  "provenance": "derived",
+  "spec_refs": [
+    "8.2",
+    "10"
+  ],
+  "derivation": "Tick 2 starts with 101+100=201 people: food +201, materials +20, growth floor(2.01)=2.",
+  "checks": [
+    "SIM-05.before-production"
+  ],
+  "ambiguities": [
+    "AMB-02"
+  ],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "migration",
+        "trigger": {"tick": 2},
+        "effects": [
+          {"faction": "Aurora", "field": "population", "delta": 100}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 101, "food": 200, "energy": 100, "materials": 110, "technology": 10, "stability": 505}
+      },
+      "2": {
+        "Aurora": {"population": 203, "food": 401, "energy": 100, "materials": 130, "technology": 10, "stability": 510}
+      }
+    },
+    "executions": [
+      {"event": "migration", "tick": 2}
+    ]
+  }
+}

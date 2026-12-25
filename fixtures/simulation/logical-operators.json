@@ -1,0 +1,90 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "logical-operators",
+  "title": "AND, OR and nested predicates",
+  "provenance": "derived",
+  "spec_refs": [
+    "9",
+    "10"
+  ],
+  "derivation": "OR holds at tick 2 (+2). AND and the nested predicate first hold at tick 3 (+1 and +4).",
+  "checks": [
+    "SIM-06.logical-operators"
+  ],
+  "ambiguities": [],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "logic-and",
+        "trigger": {
+          "when": {
+            "all": [
+              {"faction": "Aurora", "field": "population", "operator": "gte", "value": 102},
+              {"faction": "Aurora", "field": "stability", "operator": "gte", "value": 515}
+            ]
+          },
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 1}
+        ]
+      },
+      {
+        "id": "logic-or",
+        "trigger": {
+          "when": {
+            "any": [
+              {"faction": "Aurora", "field": "population", "operator": "gte", "value": 102},
+              {"faction": "Aurora", "field": "stability", "operator": "gte", "value": 600}
+            ]
+          },
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 2}
+        ]
+      },
+      {
+        "id": "logic-nested",
+        "trigger": {
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {"faction": "Aurora", "field": "food", "operator": "gte", "value": 400},
+                  {"faction": "Aurora", "field": "materials", "operator": "gte", "value": 1000}
+                ]
+              },
+              {"faction": "Aurora", "field": "population", "operator": "gte", "value": 101}
+            ]
+          },
+          "once": true
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "technology", "delta": 4}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "1": {
+        "Aurora": {"population": 101, "food": 200, "energy": 100, "materials": 110, "technology": 10, "stability": 505}
+      },
+      "2": {
+        "Aurora": {"population": 102, "food": 301, "energy": 100, "materials": 120, "technology": 12, "stability": 510}
+      },
+      "3": {
+        "Aurora": {"population": 103, "food": 403, "energy": 100, "materials": 130, "technology": 17, "stability": 515}
+      }
+    },
+    "executions": [
+      {"event": "logic-or", "tick": 2},
+      {"event": "logic-and", "tick": 3},
+      {"event": "logic-nested", "tick": 3}
+    ]
+  }
+}

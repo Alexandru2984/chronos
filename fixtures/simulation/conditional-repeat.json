@@ -1,0 +1,49 @@
+{
+  "fixture_schema_version": "1.0.0",
+  "id": "conditional-repeat",
+  "title": "Repeating conditional event",
+  "provenance": "derived",
+  "spec_refs": [
+    "10"
+  ],
+  "derivation": "Primary reading: the effect applies in every tick in which the predicate holds.",
+  "checks": [],
+  "ambiguities": [
+    "AMB-05"
+  ],
+  "definition": {
+    "factions": [
+      {"key": "Aurora", "population": 100, "food": 100, "energy": 100, "materials": 100, "technology": 10, "stability": 500}
+    ],
+    "events": [
+      {
+        "id": "windfall",
+        "trigger": {
+          "when": {"faction": "Aurora", "field": "population", "operator": "gte", "value": 102},
+          "once": false
+        },
+        "effects": [
+          {"faction": "Aurora", "field": "materials", "delta": 50}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "states": {
+      "2": {
+        "Aurora": {"population": 102, "food": 301, "energy": 100, "materials": 170, "technology": 10, "stability": 510}
+      },
+      "3": {
+        "Aurora": {"population": 103, "food": 403, "energy": 100, "materials": 230, "technology": 10, "stability": 515}
+      },
+      "4": {
+        "Aurora": {"population": 104, "food": 506, "energy": 100, "materials": 290, "technology": 10, "stability": 520}
+      }
+    },
+    "executions": [
+      {"event": "windfall", "tick": 2},
+      {"event": "windfall", "tick": 3},
+      {"event": "windfall", "tick": 4}
+    ]
+  }
+}
