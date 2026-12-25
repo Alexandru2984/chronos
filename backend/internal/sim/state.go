@@ -15,6 +15,9 @@ import (
 // CanonicalVersion identifies the canonical serialization format.
 const CanonicalVersion = 1
 
+// SchemaVersion identifies the universe definition schema.
+const SchemaVersion = 1
+
 // FactionState is the simulation-relevant state of one faction.
 type FactionState struct {
 	Key                  string    `json:"key"`

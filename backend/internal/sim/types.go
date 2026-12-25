@@ -302,6 +302,14 @@ func (d *Definition) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// Overlay returns p with the parameters present in data replaced.
+func (p Params) Overlay(data []byte) (Params, error) {
+	type alias Params
+	value := alias(p)
+	err := strictUnmarshal(data, &value)
+	return Params(value), err
+}
+
 func strictUnmarshal(data []byte, target any) error {
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
