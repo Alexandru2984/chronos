@@ -1,0 +1,14 @@
+openapi: 3.1.0
+info:
+  title: Chronos API
+  version: 1.0.0
+  description: >-
+    REST and Server-Sent Events API for the Chronos branching universe simulation engine.
+    Placeholder specification; replaced during the documentation phase.
+paths:
+  /healthz:
+    get:
+      summary: Liveness check
+      responses:
+        '200':
+          description: Service is alive
