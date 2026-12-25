@@ -1,0 +1,17 @@
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Dependencies and build artifacts
+node_modules/
+dist/
+coverage/
+*.log
+playwright-report/
+test-results/
+
+# Editors
+.idea/
+.vscode/
