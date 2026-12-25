@@ -6,7 +6,7 @@ export type Scenario = 'same' | 'cooperative' | 'isolationist' | 'scarcity';
 export const SCENARIOS: { id: Scenario; label: string; help: string }[] = [
   { id: 'same', label: 'Same laws', help: 'An identical copy until you change something.' },
   { id: 'cooperative', label: 'Cooperative future', help: 'Allies boost each other and every relationship improves.' },
-  { id: 'isolationist', label: 'Isolationist future', help: 'No cooperation bonus and relationships cool.' },
+  { id: 'isolationist', label: 'Isolationist future', help: 'Relationships turn hostile, which erodes stability, and growth slows.' },
   { id: 'scarcity', label: 'Resource scarcity', help: 'Food and energy production fall sharply.' },
 ];
 
@@ -45,7 +45,16 @@ export function applyScenario(
     case 'cooperative':
       return { params: { ...base, cooperationBonusBp: 1000 }, events: shiftRelations('Global accord', 60) };
     case 'isolationist':
-      return { params: { ...base, cooperationBonusBp: 0 }, events: shiftRelations('Closing of borders', -40) };
+      return {
+        params: {
+          ...base,
+          cooperationBonusBp: 0,
+          // Diplomacy only matters to the engine through these parameters.
+          hostilityStabilityPenalty: Math.max(base.hostilityStabilityPenalty, 3),
+          populationGrowthBp: percent(base.populationGrowthBp, 60),
+        },
+        events: shiftRelations('Closing of borders', -60),
+      };
     case 'scarcity':
       return {
         params: {

@@ -116,7 +116,7 @@ dialog::backdrop {
 .react-flow {
   color-scheme: inherit;
   --xy-background-color: var(--surface);
-  --xy-edge-stroke: var(--axis);
+  --xy-edge-stroke: var(--muted);
   --xy-edge-label-background-color: var(--surface);
   --xy-edge-label-color: var(--muted);
   --xy-controls-button-background-color: var(--surface);

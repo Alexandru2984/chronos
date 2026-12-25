@@ -48,6 +48,12 @@ describe('scenarios', () => {
     expect(events).toEqual([]);
   });
 
+  it('gives the isolationist preset effects the engine reacts to', () => {
+    const { params, events } = applyScenario('isolationist', DEFAULT_PARAMS, ['a', 'b'], 10);
+    expect(changedParams(DEFAULT_PARAMS, params)).toEqual({ hostilityStabilityPenalty: 3, populationGrowthBp: 60 });
+    expect(events[0]!.effects).toContainEqual({ type: 'relationship', source: 'a', target: 'b', delta: -60 });
+  });
+
   it('schedules diplomatic shifts after the fork, within effect limits', () => {
     const factions = ['a', 'b', 'c', 'd', 'e', 'f'];
     const { events } = applyScenario('cooperative', DEFAULT_PARAMS, factions, 40);

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Text, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatCompact, formatNumber } from '../lib/format';
 import { Button } from './ui';
 
@@ -136,12 +136,22 @@ export function HistoryChart({ title, rows, series }: ChartProps) {
 }
 
 /** Grouped columns comparing series per category. */
+/** Every category is labelled; long names wrap within their band. */
+function CategoryTick(props: { x?: number; y?: number; width?: number; visibleTicksCount?: number; payload?: { value: string } }) {
+  const { x = 0, y = 0, width = 0, visibleTicksCount = 1, payload } = props;
+  return (
+    <Text x={x} y={y} width={width / visibleTicksCount - 8} textAnchor="middle" verticalAnchor="start" maxLines={2} fill="var(--muted)" fontSize={12}>
+      {payload?.value ?? ''}
+    </Text>
+  );
+}
+
 export function GroupedBarChart({ title, rows, series }: ChartProps) {
   return (
     <Figure title={title} rows={rows} series={series} xKey="category" xLabel="Faction" mark="box">
       <BarChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }} barGap={2}>
         <CartesianGrid stroke="var(--grid)" vertical={false} />
-        <XAxis dataKey="category" tick={axisTick} stroke="var(--axis)" />
+        <XAxis dataKey="category" interval={0} height={44} tick={<CategoryTick />} stroke="var(--axis)" />
         <YAxis tickFormatter={formatCompact} tick={axisTick} stroke="var(--axis)" width={56} />
         <Tooltip cursor={{ fill: 'var(--surface-2)' }} content={<TooltipContent series={series} title={(l) => String(l)} />} />
         {series.map((s) => (
