@@ -6,7 +6,7 @@
 
 Eleven submissions built from the same specification and baseline commit were examined at their first CI-tested commits.
 
-- **CI:** 5 passed, 6 failed, 0 pending. All six failures trace to submitted code, configuration or repository content. A pass mostly means "builds and its own tests pass": only one workflow (claude-sonnet-5.5-high) builds and starts the containerized application.
+- **CI:** 5 passed, 6 failed, 0 pending. All six failures trace to submitted code, configuration or repository content. A pass mostly means "builds and its own tests pass": only one passing workflow (claude-sonnet-5.5-high) builds and starts the containerized application.
 - **Core simulation:** every submission has a recognisable deterministic tick engine. They differ mainly in how they handle overflow, where they keep event idempotency, and what a fork copies.
 - **Most consequential defects found statically** (runtime confirmation pending):
   - longcat-2.5: forking a timeline with two or more events should fail (duplicate primary keys);
@@ -14,7 +14,7 @@ Eleven submissions built from the same specification and baseline commit were ex
   - iceman-contributor-free: recovering an interrupted job repeats committed ticks;
   - beam-contributor: ticks and forks are not transactional, and one job endpoint lacks an ownership check;
   - hy4-flash and deepseek-v4.1-flash: the shipped reverse-proxy setups appear to prevent start-up or browser writes, consistent with their CI failures.
-- **Completeness:** big-pickle, iceman-contributor-free and beam-contributor lack larger parts of the specification, including a replay endpoint. hy4-flash also has no replay endpoint.
+- **Completeness:** big-pickle and beam-contributor lack larger parts of the specification. Neither they nor iceman-contributor-free or hy4-flash expose a replay endpoint.
 - **Security:** no broad cross-user data exposure was identified in the targeted review. Protection depth (CSRF, rate limiting, request limits, container hardening) varies considerably.
 
 ## Scope
@@ -86,7 +86,7 @@ The workflows were written by the participants and differ widely in coverage; id
 
 All use integer state and full per-tick snapshots with SHA-256 hashes. Specific points:
 
-- **Default semantics.** The reference scenario is asserted by engine tests in the submissions whose tests were read; no independent reference run has been made.
+- **Default semantics.** Every submission has an engine test for the reference scenario and engine tests passed in CI. No independent reference run has been made.
 - **Precision.** beam-contributor compares predicates and reloads state through floating point, which loses precision for large 64-bit values.
 - **Ordering.** Most order events by a stable key, some with priority. iceman-contributor-free breaks ties with random database identifiers; muse-ember-1.1 regenerates identifiers on fork, so ties may reorder in a child.
 - **Rule effects.** Several treat conditional rules as per-tick rate modifiers; others apply direct deltas. The evaluator's accepted interpretations govern which differences matter.
