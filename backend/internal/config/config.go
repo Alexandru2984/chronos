@@ -22,6 +22,7 @@ const (
 // Config is the runtime configuration.
 type Config struct {
 	DatabaseURL       string
+	DatabasePassword  string // from CHRONOS_DATABASE_PASSWORD_FILE; overrides the URL
 	ListenAddr        string
 	Workers           int
 	SessionTTL        time.Duration
@@ -44,6 +45,15 @@ func Load(getenv func(string) string) (Config, error) {
 		// Libpq variables avoid URL-encoding a password into a connection string.
 		if getenv("PGHOST") == "" {
 			return c, errors.New("set CHRONOS_DATABASE_URL or the PG* variables")
+		}
+	}
+	if path := getenv("CHRONOS_DATABASE_PASSWORD_FILE"); path != "" {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return c, fmt.Errorf("CHRONOS_DATABASE_PASSWORD_FILE: %w", err)
+		}
+		if c.DatabasePassword = strings.TrimRight(string(data), "\r\n"); c.DatabasePassword == "" {
+			return c, errors.New("CHRONOS_DATABASE_PASSWORD_FILE is empty")
 		}
 	}
 	switch c.CookieSecure {

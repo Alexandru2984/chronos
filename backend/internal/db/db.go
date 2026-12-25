@@ -17,12 +17,16 @@ import (
 var migrations embed.FS
 
 // Open connects to the database, waiting up to wait for it to accept
-// connections.
-func Open(ctx context.Context, url string, maxConns int32, wait time.Duration) (*pgxpool.Pool, error) {
+// connections. An empty url uses the libpq PG* variables; a non-empty password
+// overrides theirs.
+func Open(ctx context.Context, url, password string, maxConns int32, wait time.Duration) (*pgxpool.Pool, error) {
 	config, err := pgxpool.ParseConfig(url)
 	if err != nil {
 		// The parse error may echo the connection string, so do not wrap it.
 		return nil, fmt.Errorf("invalid database URL")
+	}
+	if password != "" {
+		config.ConnConfig.Password = password
 	}
 	config.MaxConns = maxConns
 	config.ConnConfig.RuntimeParams["statement_timeout"] = "30000"

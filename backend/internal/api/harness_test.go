@@ -82,7 +82,7 @@ func newEnv(t *testing.T, options ...option) *env {
 		_ = admin.Close(ctx)
 	})
 
-	pool, err := db.Open(ctx, scopedURL, 20, 10*time.Second)
+	pool, err := db.Open(ctx, scopedURL, "", 20, 10*time.Second)
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

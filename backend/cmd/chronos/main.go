@@ -49,7 +49,7 @@ func run(command string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := db.Open(ctx, cfg.DatabaseURL, int32(cfg.Workers)+10, time.Minute)
+	pool, err := db.Open(ctx, cfg.DatabaseURL, cfg.DatabasePassword, int32(cfg.Workers)+10, time.Minute)
 	if err != nil {
 		return err
 	}

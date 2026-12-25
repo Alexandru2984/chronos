@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"time"
 
@@ -103,7 +104,7 @@ func (s *Service) wakeWorkers() {
 // Simulate queues a job advancing the timeline by ticks.
 func (s *Service) Simulate(ctx context.Context, userID, timelineID uuid.UUID, ticks int64) (job Job, err error) {
 	if ticks < 1 || ticks > s.Limits.MaxJobTicks {
-		return job, invalidField("ticks", "must be between 1 and the configured job limit")
+		return job, invalidField("ticks", fmt.Sprintf("must be between 1 and %d", s.Limits.MaxJobTicks))
 	}
 	err = s.tx(ctx, func(tx pgx.Tx) error {
 		a, err := timelineAccess(ctx, tx, userID, timelineID)
