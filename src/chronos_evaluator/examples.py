@@ -271,6 +271,7 @@ def _browser_fields() -> dict[str, Any]:
     }
     return {
         "browser": "chromium (example)",
+        "ui_map_sha256": _digest("ui-map"),
         "screenshots": [
             ScreenshotMetadata.model_validate(
                 {

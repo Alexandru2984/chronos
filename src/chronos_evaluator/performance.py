@@ -173,12 +173,17 @@ class Benchmark:
         deadline = started + seconds
 
         def worker(offset: int) -> tuple[list[float], int]:
-            latencies, errors, index = [], 0, offset
+            latencies: list[float] = []
+            errors, index = 0, offset
             with self._client() as client:
                 while time.perf_counter() < deadline:
                     before = time.perf_counter()
                     try:
-                        succeeded = client.get(paths[index % len(paths)]).is_success
+                        response = client.get(paths[index % len(paths)])
+                        succeeded = response.is_success
+                        if response.status_code == 429:
+                            # Protection against overload is neither an error nor comparable.
+                            raise Blocked("the target rate limits the read workload")
                     except httpx.TransportError:
                         succeeded = False
                     latencies.append((time.perf_counter() - before) * 1000)

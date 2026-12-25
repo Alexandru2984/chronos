@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import hashlib
+import itertools
 import json
 import re
 import secrets
@@ -45,7 +46,15 @@ FAULTS = {
     "volatile": "all data is lost on restart",
     "refire_events": "one-time events fire again after a restart",
     "insecure_headers": "security headers, cookie flags and CSRF checks are missing",
+    "throttle": "every fifth API request is rate limited with a Retry-After header",
+    "broken_ui": "the interface overflows, logs errors, lacks labels and ignores submissions",
 }
+UI_DEFECTS = (
+    ("<label>${label} <input name=", '${label} <input placeholder="${label}" name='),
+    ("</style>", "main { width: 2000px; }</style>"),
+    ("async function start() {", "async function start() { console.error('synthetic defect');"),
+    ("await api('POST', '/universes', {", "void ({"),
+)
 
 
 class ApiError(Exception):
@@ -121,6 +130,7 @@ class SyntheticTarget:
         self.faults = faults
         self.tick_delay = tick_delay
         self.lock = threading.RLock()
+        self.requests = itertools.count()
         self.workers = ThreadPoolExecutor(max_workers=4, thread_name_prefix="synthetic-job")
         self.users: dict[str, User] = {}
         self.sessions: dict[str, str] = {}
@@ -896,7 +906,10 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/favicon.ico":
                 return self._reply(204, None)
             if not path.startswith("/api/"):
-                return self._reply(200, UI_PAGE.read_bytes())
+                return self._reply(200, self._page())
+            if "throttle" in target.faults and next(target.requests) % 5 == 4:
+                error = {"error": {"code": "rate_limited", "message": "Too many requests"}}
+                return self._reply(429, error, [("Retry-After", "0")])
             stream = re.fullmatch(r"/api/v1/jobs/([^/]+)/stream", path)
             if stream and self.command == "GET":
                 return self._stream(stream[1])
@@ -920,6 +933,13 @@ class Handler(BaseHTTPRequestHandler):
             self._error(invalid("Validation failed"))
         except (AttributeError, TypeError):
             self._error(invalid("Unexpected request structure"))
+
+    def _page(self) -> bytes:
+        text = UI_PAGE.read_text(encoding="utf-8")
+        if "broken_ui" in self.server.target.faults:
+            for original, defect in UI_DEFECTS:
+                text = text.replace(original, defect)
+        return text.encode()
 
     def _match(self, path: str) -> tuple[str, dict[str, str]]:
         for method, pattern, name in ROUTES:

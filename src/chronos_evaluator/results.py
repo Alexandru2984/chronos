@@ -233,6 +233,7 @@ class BrowserIssue(Model):
 class BrowserResult(SuiteResult):
     suite: Literal[Suite.BROWSER] = Suite.BROWSER
     browser: str | None = None
+    ui_map_sha256: Sha256 | None = None
     screenshots: list[ScreenshotMetadata] = Field(default_factory=list)
     issues: list[BrowserIssue] = Field(default_factory=list)
 

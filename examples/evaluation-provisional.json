@@ -2038,6 +2038,7 @@
         }
       ],
       "browser": "chromium (example)",
+      "ui_map_sha256": "b9b31112bdf3877165ec04d9450f19f281d5e49949b65cce51d72f33f3a224a6",
       "screenshots": [
         {
           "schema_version": "1.0.0",

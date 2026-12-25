@@ -37,6 +37,8 @@ SCENARIOS = {
     "accept_invalid": Scenario({"FUNC-05.invalid-fork": FAILED}),
     "volatile": Scenario({"SEC-07.state-survives-restart": FAILED}),
     "refire_events": Scenario({"SEC-07.event-idempotency": FAILED}),
+    # Waiting as requested must not cost points, and throttled reads are not comparable.
+    "throttle": Scenario({"FUNC-02.create-retrieve": PASSED, "PERF-01.read-latency": BLOCKED}),
     "insecure_headers": Scenario({"SEC-04.security-headers": FAILED, "SEC-04.csrf": FAILED}),
 }  # fmt: skip
 
@@ -52,7 +54,7 @@ def defects(tmp_path_factory):
 
 
 def test_every_fault_of_the_stub_has_a_scenario():
-    assert set(SCENARIOS) == set(FAULTS)
+    assert {*SCENARIOS, "broken_ui"} == set(FAULTS)
 
 
 @pytest.mark.parametrize("name", SCENARIOS)

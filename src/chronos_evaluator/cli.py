@@ -339,26 +339,37 @@ def self_test(arguments: argparse.Namespace) -> int:
     suites = [suite.value for suite in Suite if suite is not Suite.BROWSER or arguments.browser]
     module = [sys.executable, "-m"]
     selection = [item for suite in suites for item in ("--suite", suite)]
-    defects = str(ROOT / "tests" / "test_defects.py")
-    unit_tests = [str(ROOT / "tests"), "--ignore", defects]
-    commands = {
-        "synthetic evaluation": [
-            *(*module, "chronos_evaluator", "evaluate", "--output", str(output)),
-            *selection,
-        ],
-        "unit tests": [*module, "pytest", "-q", *unit_tests],
-        "defect detection": [*module, "pytest", "-q", defects],
-    }
+    tests = ROOT / "tests"
+    separate = [tests / "test_defects.py", tests / "test_browser_defects.py"]
+    ignored = [item for path in separate for item in ("--ignore", str(path))]
+    synthetic = [*module, "chronos_evaluator", "evaluate", "--output", str(output), *selection]
+    pytest_command = [*module, "pytest", "-q"]
+    # Everything that starts a browser is in the first lane, so that only one runs at a time.
+    lanes = [
+        {"synthetic evaluation": synthetic},
+        {
+            "unit tests": [*pytest_command, str(tests), *ignored],
+            "defect detection": [*pytest_command, str(separate[0])],
+        },
+    ]
+    if arguments.browser:
+        lanes[0]["browser defect detection"] = [*pytest_command, str(separate[1])]
 
-    def run(command: list[str]) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            command,
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            timeout=arguments.timeout,
-            check=False,
-        )
+    def execute(command: list[str]) -> subprocess.CompletedProcess[str]:
+        try:
+            return subprocess.run(
+                command,
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=arguments.timeout,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as error:
+            return subprocess.CompletedProcess(command, 124, "", str(error))
+
+    def run(lane: dict[str, list[str]]) -> dict[str, subprocess.CompletedProcess[str]]:
+        return {name: execute(command) for name, command in lane.items()}
 
     steps: dict[str, Callable[[], list[str]]] = {
         "rubric": lambda: [] if load_rubric().total_points == 100 else ["weights"],
@@ -375,15 +386,16 @@ def self_test(arguments: argparse.Namespace) -> int:
             f"{', '.join(problems[:5])}"
         )
     with ThreadPoolExecutor(max_workers=2) as pool:
-        for name, completed in zip(commands, pool.map(run, commands.values()), strict=True):
-            problems = [] if completed.returncode == 0 else [f"exit code {completed.returncode}"]
-            if name == "synthetic evaluation" and not problems:
-                problems = _unexpected(load_report(output))
-            failed |= bool(problems)
-            print(f"{'FAILED' if problems else 'ok':<8}{name}")
-            lines = completed.stdout.strip().splitlines()
-            shown = [*lines, *completed.stderr.strip().splitlines()] if problems else lines[-3:]
-            print("\n".join(f"        {line}" for line in [*problems, *shown[-40:]]))
+        finished = {name: item for lane in pool.map(run, lanes) for name, item in lane.items()}
+    for name, completed in finished.items():
+        problems = [] if completed.returncode == 0 else [f"exit code {completed.returncode}"]
+        if name == "synthetic evaluation" and not problems:
+            problems = _unexpected(load_report(output))
+        failed |= bool(problems)
+        print(f"{'FAILED' if problems else 'ok':<8}{name}")
+        lines = completed.stdout.strip().splitlines()
+        shown = [*lines, *completed.stderr.strip().splitlines()] if problems else lines[-3:]
+        print("\n".join(f"        {line}" for line in [*problems, *shown[-40:]]))
     return EXIT_SELF_TEST_FAILED if failed else EXIT_OK
 
 

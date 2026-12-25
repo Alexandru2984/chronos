@@ -226,6 +226,7 @@ def run_browser(
         update={
             "results": results,
             "started_at": started_at,
+            "ui_map_sha256": file_digest(ui_map),
             "duration_seconds": round(time.monotonic() - started, 3),
         }
     )
