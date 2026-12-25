@@ -1,0 +1,144 @@
+# Start with: docker compose -p PROJECT_NAME up -d --build
+# Only the frontend publishes a port, on the loopback interface.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  # One-shot initializer: stores the database password in a private volume, so
+  # that no default credential exists. POSTGRES_PASSWORD, if set, is used;
+  # otherwise a random one is generated on first start.
+  secrets:
+    image: postgres:17-alpine
+    entrypoint: ["/bin/sh", "-euc"]
+    command:
+      - |
+        f=/secrets/db_password
+        if [ -n "$${POSTGRES_PASSWORD:-}" ]; then
+          printf '%s' "$$POSTGRES_PASSWORD" > "$$f"
+        elif [ ! -s "$$f" ]; then
+          head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$$f"
+        fi
+        chmod 0644 "$$f"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - secrets:/secrets
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
+    logging: *logging
+
+  postgres:
+    image: postgres:17-alpine
+    user: postgres
+    environment:
+      POSTGRES_DB: chronos
+      POSTGRES_USER: chronos
+      POSTGRES_PASSWORD_FILE: /run/chronos/db_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - secrets:/run/chronos:ro
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+    healthcheck:
+      # TCP only answers once first-time initialization has finished.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "chronos", "-d", "chronos"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    networks: [data]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    shm_size: 128mb
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    restart: unless-stopped
+    logging: *logging
+
+  backend:
+    build: ./backend
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: chronos
+      PGUSER: chronos
+      PGSSLMODE: disable # traffic stays on the internal Compose network
+      CHRONOS_DATABASE_PASSWORD_FILE: /run/chronos/db_password
+      CHRONOS_COOKIE_SECURE: ${CHRONOS_COOKIE_SECURE:-auto}
+      CHRONOS_ALLOWED_ORIGINS: ${CHRONOS_ALLOWED_ORIGINS:-}
+      CHRONOS_WORKERS: ${CHRONOS_WORKERS:-2}
+      CHRONOS_MAX_JOB_TICKS: ${CHRONOS_MAX_JOB_TICKS:-1000}
+      CHRONOS_MAX_TIMELINE_TICK: ${CHRONOS_MAX_TIMELINE_TICK:-10000}
+      CHRONOS_SESSION_TTL_HOURS: ${CHRONOS_SESSION_TTL_HOURS:-168}
+      CHRONOS_AUTH_RATE_PER_MINUTE: ${CHRONOS_AUTH_RATE_PER_MINUTE:-60}
+      GOMEMLIMIT: 400MiB
+    volumes:
+      - secrets:/run/chronos:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/chronos", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [data, web]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512M
+    restart: unless-stopped
+    logging: *logging
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${CHRONOS_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [web]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  web:
+  data:
+    internal: true
+
+volumes:
+  pgdata:
+  secrets:
