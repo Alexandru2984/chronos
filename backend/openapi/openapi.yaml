@@ -1,0 +1,599 @@
+openapi: 3.1.0
+info:
+  title: Chronos — Branching Universe Simulation Engine API
+  version: 1.0.0
+  description: |
+    Authoritative REST and Server-Sent Events API for Chronos, a deterministic
+    branching universe simulation engine.
+servers:
+  - url: /
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      tags: [System]
+      responses:
+        "200":
+          description: Service is alive
+  /readyz:
+    get:
+      summary: Readiness probe (verifies PostgreSQL connectivity)
+      tags: [System]
+      responses:
+        "200":
+          description: Service is ready
+        "503":
+          description: Database unavailable
+
+  /api/v1/auth/register:
+    post:
+      summary: Register a new user account and start a session
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, username, password]
+              properties:
+                email: { type: string, format: email }
+                username: { type: string, minLength: 3, maxLength: 32 }
+                display_name: { type: string, maxLength: 80 }
+                password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        "201": { description: Registered and authenticated }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate with email or username and password
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier, password]
+              properties:
+                identifier: { type: string }
+                password: { type: string }
+      responses:
+        "200": { description: Authenticated }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/v1/auth/logout:
+    post:
+      summary: Terminate current session and clear cookies
+      tags: [Auth]
+      responses:
+        "200": { description: Logged out }
+
+  /api/v1/auth/me:
+    get:
+      summary: Get current authenticated user profile and CSRF token
+      tags: [Auth]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "200": { description: Current user info }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    patch:
+      summary: Update user display name
+      tags: [Auth]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [display_name]
+              properties:
+                display_name: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        "200": { description: Updated profile }
+
+  /api/v1/auth/password:
+    post:
+      summary: Change user password and revoke other sessions
+      tags: [Auth]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password]
+              properties:
+                current_password: { type: string }
+                new_password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        "200": { description: Password updated }
+
+  /api/v1/universes:
+    get:
+      summary: List universes owned by or shared with the authenticated user
+      tags: [Universes]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - name: include_archived
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200": { description: Universe list }
+    post:
+      summary: Create a new universe with factions, relationships, rules, and root timeline
+      tags: [Universes]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUniverseRequest"
+      responses:
+        "201": { description: Universe and root timeline created }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /api/v1/universes/{id}:
+    get:
+      summary: Get full universe details including factions, relationships, timelines, and rules
+      tags: [Universes]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Universe details }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      summary: Update universe metadata, seed, initial config, or archive state
+      tags: [Universes]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string }
+                seed: { type: integer, format: int64 }
+                initial_config: { $ref: "#/components/schemas/RuleConfig" }
+                is_archived: { type: boolean }
+      responses:
+        "200": { description: Universe updated }
+    delete:
+      summary: Permanently delete a universe and all associated timelines and snapshots
+      tags: [Universes]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "204": { description: Universe deleted }
+
+  /api/v1/universes/{id}/duplicate:
+    post:
+      summary: Duplicate an accessible universe transactionally
+      tags: [Universes]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "201": { description: Duplicated universe }
+
+  /api/v1/universes/{id}/entities:
+    put:
+      summary: Replace initial factions and diplomatic relationships for a universe
+      tags: [Universes]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                factions:
+                  type: array
+                  items: { $ref: "#/components/schemas/Faction" }
+                relationships:
+                  type: array
+                  items: { $ref: "#/components/schemas/Relationship" }
+      responses:
+        "200": { description: Updated universe details }
+
+  /api/v1/universes/{id}/export:
+    get:
+      summary: Export complete universe definition, rules, timelines, snapshots, and event histories as versioned JSON
+      tags: [ImportExport]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Versioned ExportDocument JSON }
+
+  /api/v1/universes/import:
+    post:
+      summary: Validate and transactionally import a versioned JSON universe document
+      tags: [ImportExport]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "201": { description: Universe imported }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /api/v1/universes/{id}/shares:
+    get:
+      summary: List active read-only shares for a universe
+      tags: [Sharing]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Share list }
+    post:
+      summary: Create a read-only user share or capability share link
+      tags: [Sharing]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "201": { description: Share created }
+
+  /api/v1/universes/{id}/shares/{shareId}:
+    delete:
+      summary: Revoke an active read-only share
+      tags: [Sharing]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+        - name: shareId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Share revoked }
+
+  /api/v1/shared/{token}:
+    get:
+      summary: Access a read-only shared universe via capability token
+      tags: [Sharing]
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Read-only universe details }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/universes/{id}/timelines:
+    get:
+      summary: List all timelines belonging to a universe
+      tags: [Timelines]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Timeline list }
+    post:
+      summary: Create a new branched timeline in a universe
+      tags: [Timelines]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "201": { description: Timeline created }
+
+  /api/v1/timelines/{id}:
+    get:
+      summary: Get timeline metadata and configuration
+      tags: [Timelines]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Timeline }
+    patch:
+      summary: Rename, archive/restore, or update simulation rules config for a timeline
+      tags: [Timelines]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Updated timeline }
+    delete:
+      summary: Delete a non-root leaf timeline
+      tags: [Timelines]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "204": { description: Timeline deleted }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/v1/timelines/{id}/fork:
+    post:
+      summary: Branch a child timeline from a committed historical tick
+      tags: [Timelines]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fork_tick, name]
+              properties:
+                fork_tick: { type: integer, format: int64, minimum: 0 }
+                name: { type: string }
+                description: { type: string }
+                config: { $ref: "#/components/schemas/RuleConfig" }
+      responses:
+        "201": { description: Child timeline created }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /api/v1/timelines/{id}/simulate:
+    post:
+      summary: Advance timeline by 1 tick synchronously or 1..1000 ticks asynchronously
+      tags: [Simulation]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ticks: { type: integer, format: int64, minimum: 1, maximum: 1000 }
+                async: { type: boolean }
+      responses:
+        "200": { description: Single tick completed synchronously }
+        "202": { description: Asynchronous simulation job queued }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/v1/timelines/{id}/replay:
+    post:
+      summary: Deterministically replay timeline ticks and verify SHA-256 snapshot hashes
+      tags: [Simulation]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Replay verification result }
+
+  /api/v1/timelines/{id}/snapshots:
+    get:
+      summary: List all committed snapshot summaries and hashes for a timeline
+      tags: [Snapshots]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Snapshot metadata list }
+
+  /api/v1/timelines/{id}/snapshots/{tick}:
+    get:
+      summary: Retrieve full canonical state snapshot for a specific committed tick
+      tags: [Snapshots]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+        - name: tick
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 0 }
+      responses:
+        "200": { description: Full snapshot }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/timelines/{id}/rules:
+    get:
+      summary: List declarative conditional rules for a timeline
+      tags: [Rules]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Rule list }
+    post:
+      summary: Add a validated declarative conditional rule to a timeline
+      tags: [Rules]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "201": { description: Rule created }
+
+  /api/v1/timelines/{id}/events:
+    get:
+      summary: List scheduled/conditional events and execution history for a timeline
+      tags: [Events]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Events and execution records }
+    post:
+      summary: Create a scheduled or conditional event on a timeline
+      tags: [Events]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "201": { description: Event created }
+
+  /api/v1/jobs/{id}:
+    get:
+      summary: Get simulation job status and progress
+      tags: [Jobs]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Simulation job }
+
+  /api/v1/jobs/{id}/cancel:
+    post:
+      summary: Request cancellation of a queued or running simulation job
+      tags: [Jobs]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200": { description: Cancellation requested }
+
+  /api/v1/jobs/{id}/stream:
+    get:
+      summary: Server-Sent Events stream of committed tick progress for a job
+      tags: [Jobs]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UUIDId"
+      responses:
+        "200":
+          description: text/event-stream SSE progress notifications
+
+  /api/v1/compare:
+    post:
+      summary: Compare two or more timelines including diffs, divergence points, and time series
+      tags: [Comparison]
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [timeline_ids]
+              properties:
+                timeline_ids:
+                  type: array
+                  minItems: 2
+                  maxItems: 6
+                  items: { type: string, format: uuid }
+                tick:
+                  type: integer
+                  format: int64
+      responses:
+        "200": { description: Comparison result }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: chronos_session
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    UUIDId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    BadRequest:
+      description: Validation or malformed input error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Unauthorized:
+      description: Authentication required or invalid credentials
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Forbidden:
+      description: Insufficient permissions or invalid CSRF token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Conflict:
+      description: Resource conflict or concurrent job guard triggered
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+    RuleConfig:
+      type: object
+      properties:
+        food_production_per_pop: { type: integer, format: int64 }
+        food_consumption_per_pop: { type: integer, format: int64 }
+        energy_production_per_pop: { type: integer, format: int64 }
+        energy_consumption_per_pop: { type: integer, format: int64 }
+        materials_production_num: { type: integer, format: int64 }
+        materials_production_den: { type: integer, format: int64 }
+        population_growth_bps: { type: integer, format: int64 }
+        shortage_population_decline_bps: { type: integer, format: int64 }
+        shortage_stability_penalty: { type: integer, format: int64 }
+        normal_stability_recovery: { type: integer, format: int64 }
+        tech_production_bonus_bps: { type: integer, format: int64 }
+        tech_consumption_modifier_bps: { type: integer, format: int64 }
+    Faction:
+      type: object
+      required: [key, name]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        description: { type: string }
+        population: { type: integer, format: int64, minimum: 0 }
+        food: { type: integer, format: int64, minimum: 0 }
+        energy: { type: integer, format: int64, minimum: 0 }
+        materials: { type: integer, format: int64, minimum: 0 }
+        technology: { type: integer, format: int64, minimum: 0, maximum: 1000 }
+        stability: { type: integer, format: int64, minimum: 0, maximum: 1000 }
+    Relationship:
+      type: object
+      required: [source_faction_key, target_faction_key, score]
+      properties:
+        source_faction_key: { type: string }
+        target_faction_key: { type: string }
+        score: { type: integer, format: int64, minimum: -100, maximum: 100 }
+        status: { type: string, enum: [allied, cooperative, neutral, tense, hostile] }
+    CreateUniverseRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        seed: { type: integer, format: int64 }
+        root_timeline_name: { type: string }
+        initial_config: { $ref: "#/components/schemas/RuleConfig" }
+        factions:
+          type: array
+          items: { $ref: "#/components/schemas/Faction" }
+        relationships:
+          type: array
+          items: { $ref: "#/components/schemas/Relationship" }
