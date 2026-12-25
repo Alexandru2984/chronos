@@ -65,7 +65,7 @@ const nodeTypes = { timeline: TimelineCard };
 export function TimelineGraph({ timelines }: { timelines: Timeline[] }) {
   const { nodes, edges } = useMemo(() => layoutTimelines(timelines), [timelines]);
   return (
-    <div className="h-80 w-full overflow-hidden rounded-xl border border-line bg-surface md:h-96" aria-label="Timeline graph">
+    <div className="h-80 w-full overflow-hidden rounded-xl border border-line bg-surface md:h-96" role="region" aria-label="Timeline graph">
       <ReactFlow
         // A new set of timelines is framed again.
         key={nodes.map((n) => n.id).join()}
