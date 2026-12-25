@@ -1,0 +1,1234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chronos preliminary static analysis results",
+  "description": "Schema for preliminary-results.json. Separate from the frozen evaluator schemas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysis_timestamp",
+    "assessment_limitations",
+    "baseline_commit",
+    "benchmark_version",
+    "ci_summary",
+    "document_type",
+    "missing_metrics",
+    "not_analyzed",
+    "official_evaluator_output",
+    "participants",
+    "ranking",
+    "ranking_status",
+    "rubric_categories",
+    "rubric_version",
+    "schema_version",
+    "specification_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "document_type": {
+      "const": "chronos-preliminary-static-analysis"
+    },
+    "official_evaluator_output": {
+      "const": false
+    },
+    "benchmark_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "specification_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rubric_version": {
+      "type": "string"
+    },
+    "analysis_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "baseline_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "ranking_status": {
+      "const": "preliminary"
+    },
+    "ranking": {
+      "type": "null"
+    },
+    "rubric_categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "points",
+          "status",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "const": "pending"
+          }
+        }
+      }
+    },
+    "ci_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completed",
+        "failure",
+        "pending",
+        "success"
+      ],
+      "properties": {
+        "completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "success": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failure": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ci",
+          "evidence_coverage",
+          "identity",
+          "participant",
+          "report",
+          "requirements",
+          "score",
+          "static_checks",
+          "static_findings",
+          "telemetry_note"
+        ],
+        "properties": {
+          "participant": {
+            "enum": [
+              "big-pickle",
+              "iceman-contributor-free",
+              "deepseek-v4.1-flash",
+              "beam-contributor",
+              "longcat-2.5",
+              "muse-ember-1.1",
+              "hy4-flash",
+              "gemini-4-neon-high",
+              "gemini-4-hydrogen-high",
+              "gemini-4-carbon-high",
+              "claude-sonnet-5.5-high"
+            ]
+          },
+          "identity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "active_seconds",
+              "attempts",
+              "baseline",
+              "branch",
+              "commit",
+              "commit_span_seconds",
+              "commits",
+              "cost_usd",
+              "deletions",
+              "files_changed",
+              "harness",
+              "insertions",
+              "model_activity_seconds",
+              "model_identifier",
+              "model_version_verified",
+              "provider",
+              "reasoning_configuration",
+              "request_count",
+              "requested_cooldown_seconds",
+              "run_id",
+              "runner_status",
+              "tokens",
+              "waited_seconds_actual"
+            ],
+            "properties": {
+              "run_id": {
+                "type": "string"
+              },
+              "branch": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "baseline": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "commits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "files_changed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "insertions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deletions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "commit_span_seconds": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "model_identifier": {
+                "type": "string"
+              },
+              "model_version_verified": {
+                "type": "boolean"
+              },
+              "provider": {
+                "type": "string"
+              },
+              "harness": {
+                "type": "string"
+              },
+              "reasoning_configuration": {
+                "type": "string"
+              },
+              "runner_status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "attempts": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "active_seconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "model_activity_seconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "waited_seconds_actual": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "requested_cooldown_seconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "tokens": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                ]
+              },
+              "request_count": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "cost_usd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "telemetry_note": {
+            "type": "string"
+          },
+          "ci": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "conclusion",
+              "head_sha",
+              "run_id",
+              "url"
+            ],
+            "properties": {
+              "run_id": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://github\\.com/"
+              },
+              "conclusion": {
+                "enum": [
+                  "success",
+                  "failure"
+                ]
+              },
+              "head_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              }
+            }
+          },
+          "report": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "api.openapi",
+              "api.rest",
+              "auth.login",
+              "auth.logout",
+              "auth.ownership",
+              "auth.private",
+              "auth.profile",
+              "auth.register",
+              "auth.sessions",
+              "auth.sharing",
+              "eng.ci",
+              "eng.compose",
+              "eng.docker",
+              "eng.docs",
+              "eng.health",
+              "eng.limits",
+              "eng.migrations",
+              "eng.ready",
+              "eng.tests",
+              "run.bounded",
+              "run.cancel",
+              "run.jobs",
+              "run.recovery",
+              "run.sse",
+              "run.tx",
+              "sim.conditional",
+              "sim.consumption",
+              "sim.diplomacy",
+              "sim.idempotency",
+              "sim.int",
+              "sim.overflow",
+              "sim.population",
+              "sim.production",
+              "sim.rules",
+              "sim.scheduled",
+              "sim.shortage",
+              "sim.stability",
+              "sim.technology",
+              "sim.ticks",
+              "tl.compare",
+              "tl.fork",
+              "tl.hash",
+              "tl.isolation",
+              "tl.nested",
+              "tl.replay",
+              "tl.root",
+              "tl.snapshots",
+              "ui.charts",
+              "ui.compare",
+              "ui.editors",
+              "ui.graph",
+              "ui.react",
+              "ui.responsive",
+              "ui.states",
+              "ui.strict",
+              "ui.theme",
+              "uni.archive",
+              "uni.create",
+              "uni.delete",
+              "uni.duplicate",
+              "uni.edit",
+              "uni.export",
+              "uni.factions",
+              "uni.import",
+              "uni.params",
+              "uni.relationships",
+              "uni.resources"
+            ],
+            "properties": {
+              "auth.register": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "auth.login": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "auth.logout": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "auth.sessions": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "auth.profile": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "auth.ownership": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "auth.private": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "auth.sharing": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.create": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.edit": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.delete": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.archive": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.duplicate": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.export": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.import": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.factions": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.relationships": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.resources": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "uni.params": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.ticks": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.int": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.overflow": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.production": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.consumption": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.population": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.shortage": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.stability": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.technology": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.diplomacy": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.scheduled": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.conditional": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.rules": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "sim.idempotency": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "tl.root": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "tl.fork": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "tl.nested": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "tl.isolation": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "tl.snapshots": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "tl.hash": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "tl.replay": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "tl.compare": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "run.jobs": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "run.bounded": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "run.cancel": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "run.recovery": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "run.tx": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "run.sse": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "api.rest": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "api.openapi": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "ui.react": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "ui.strict": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "ui.graph": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "ui.charts": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "ui.compare": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "ui.editors": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "ui.responsive": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "ui.states": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "ui.theme": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "eng.tests": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "eng.migrations": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "eng.docker": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "eng.compose": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "eng.ci": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "eng.health": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "eng.ready": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "eng.limits": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              },
+              "eng.docs": {
+                "enum": [
+                  "implemented_static_evidence",
+                  "partially_implemented",
+                  "not_found",
+                  "contradicted_by_evidence",
+                  "requires_runtime_verification",
+                  "not_assessable"
+                ]
+              }
+            }
+          },
+          "static_findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "category",
+                "confidence",
+                "severity",
+                "summary"
+              ],
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "severity": {
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low",
+                    "info"
+                  ]
+                },
+                "confidence": {
+                  "enum": [
+                    "confirmed_static",
+                    "confirmed_ci",
+                    "potential_weakness",
+                    "requires_verification",
+                    "configuration_default",
+                    "design_choice",
+                    "disclosed"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "static_checks": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "not_passed",
+              "passed",
+              "run"
+            ],
+            "properties": {
+              "run": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "not_passed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "check",
+                    "status"
+                  ],
+                  "properties": {
+                    "check": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "evidence_coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "completion_report",
+              "functional_evaluation",
+              "github_actions",
+              "harness_telemetry",
+              "manual_review_of_running_application",
+              "static_source_inspection",
+              "static_suite"
+            ],
+            "properties": {
+              "static_source_inspection": {
+                "type": "string"
+              },
+              "static_suite": {
+                "type": "boolean"
+              },
+              "github_actions": {
+                "type": "boolean"
+              },
+              "functional_evaluation": {
+                "const": false
+              },
+              "manual_review_of_running_application": {
+                "const": false
+              },
+              "completion_report": {
+                "type": "boolean"
+              },
+              "harness_telemetry": {
+                "type": "boolean"
+              }
+            }
+          },
+          "score": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "not_analyzed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "participant",
+          "status"
+        ],
+        "properties": {
+          "participant": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Pending",
+              "Incomplete",
+              "Quota interrupted",
+              "Provider limited",
+              "Not yet evaluated"
+            ]
+          }
+        }
+      }
+    },
+    "missing_metrics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assessment_limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

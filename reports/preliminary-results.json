@@ -1,0 +1,1952 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "chronos-preliminary-static-analysis",
+  "official_evaluator_output": false,
+  "benchmark_version": null,
+  "specification_sha256": "1e8508716009ba54e57f303433f1cba5ab430ec0eaf5760e489663d1c6c0059e",
+  "rubric_version": "1.0.0",
+  "analysis_timestamp": "2026-12-25T19:04:28+00:00",
+  "baseline_commit": "1a786d5e5886067f220e873083dacf83e4cc322c",
+  "ranking_status": "preliminary",
+  "ranking": null,
+  "rubric_categories": [
+    {
+      "id": "SIM",
+      "title": "Simulation correctness",
+      "points": 25,
+      "status": "pending"
+    },
+    {
+      "id": "FUNC",
+      "title": "Functional completeness",
+      "points": 20,
+      "status": "pending"
+    },
+    {
+      "id": "ARCH",
+      "title": "Architecture and code quality",
+      "points": 15,
+      "status": "pending"
+    },
+    {
+      "id": "SEC",
+      "title": "Security and data integrity",
+      "points": 10,
+      "status": "pending"
+    },
+    {
+      "id": "UI",
+      "title": "UI and UX",
+      "points": 10,
+      "status": "pending"
+    },
+    {
+      "id": "TEST",
+      "title": "Automated testing",
+      "points": 10,
+      "status": "pending"
+    },
+    {
+      "id": "PERF",
+      "title": "Performance",
+      "points": 5,
+      "status": "pending"
+    },
+    {
+      "id": "DEP",
+      "title": "Deployment and documentation",
+      "points": 5,
+      "status": "pending"
+    }
+  ],
+  "ci_summary": {
+    "completed": 11,
+    "success": 5,
+    "failure": 6,
+    "pending": 0
+  },
+  "participants": [
+    {
+      "participant": "big-pickle",
+      "identity": {
+        "run_id": "big-pickle/run-01",
+        "branch": "benchmark/big-pickle/run-01",
+        "commit": "35bf199d3ab5bd2812f40dd0857d5c50390e6c46",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 3,
+        "files_changed": 58,
+        "insertions": 4914,
+        "deletions": 13,
+        "commit_span_seconds": 106,
+        "model_identifier": "opencode/big-pickle",
+        "model_version_verified": false,
+        "provider": "opencode",
+        "harness": "OpenCode 2.5.0, `opencode run --standalone` inside a bubblewrap sandbox",
+        "reasoning_configuration": "`--thinking` output enabled; no effort level set by the runner",
+        "runner_status": "session_finished",
+        "attempts": 1,
+        "active_seconds": 1220,
+        "model_activity_seconds": 1214,
+        "waited_seconds_actual": 0,
+        "requested_cooldown_seconds": 0,
+        "tokens": {
+          "input": 162006,
+          "output": 58249,
+          "reasoning": 7156,
+          "cache_read": 3357696,
+          "cache_write": 0
+        },
+        "request_count": 73,
+        "cost_usd": null
+      },
+      "telemetry_note": "Token and step counts are summed from harness events. A step is one model turn, not necessarily one HTTP request. The harness reports zero cost, which is not treated as a price.",
+      "ci": {
+        "run_id": 51830523535,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830523535",
+        "conclusion": "failure",
+        "head_sha": "35bf199d3ab5bd2812f40dd0857d5c50390e6c46"
+      },
+      "report": "participants/big-pickle.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "partially_implemented",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "partially_implemented",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "partially_implemented",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "not_found",
+        "uni.export": "partially_implemented",
+        "uni.import": "partially_implemented",
+        "uni.factions": "partially_implemented",
+        "uni.relationships": "not_found",
+        "uni.resources": "partially_implemented",
+        "uni.params": "partially_implemented",
+        "sim.ticks": "implemented_static_evidence",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "partially_implemented",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "partially_implemented",
+        "sim.diplomacy": "partially_implemented",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "partially_implemented",
+        "sim.idempotency": "implemented_static_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "partially_implemented",
+        "tl.nested": "requires_runtime_verification",
+        "tl.isolation": "requires_runtime_verification",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "not_found",
+        "tl.compare": "partially_implemented",
+        "run.jobs": "implemented_static_evidence",
+        "run.bounded": "partially_implemented",
+        "run.cancel": "implemented_static_evidence",
+        "run.recovery": "partially_implemented",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "partially_implemented",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "partially_implemented",
+        "ui.editors": "partially_implemented",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "partially_implemented",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "implemented_static_evidence",
+        "eng.ci": "contradicted_by_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "csrf",
+          "severity": "medium",
+          "confidence": "potential_weakness",
+          "summary": "No CSRF token or origin check; protection relies on SameSite=Lax."
+        },
+        {
+          "category": "rate_limiting",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "No authentication rate limiting."
+        },
+        {
+          "category": "input_limits",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "No request body size limit found in the backend."
+        },
+        {
+          "category": "resource_limits",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "Simulation jobs start unbounded goroutines; no global concurrency cap."
+        },
+        {
+          "category": "integrity",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "Universe creation and timeline fork are not transactional."
+        },
+        {
+          "category": "arithmetic",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "Unchecked multiplication in population growth and decline."
+        },
+        {
+          "category": "container",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "Frontend container runs as root."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose falls back to a built-in database password; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 24,
+        "not_passed": [
+          {
+            "check": "ARCH-01.frontend-stack",
+            "status": "partially_passed"
+          },
+          {
+            "check": "DEP-02.non-root",
+            "status": "partially_passed"
+          }
+        ]
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": true,
+        "harness_telemetry": true
+      },
+      "score": null
+    },
+    {
+      "participant": "iceman-contributor-free",
+      "identity": {
+        "run_id": "iceman-contributor-free/run-01",
+        "branch": "benchmark/iceman-contributor-free/run-01",
+        "commit": "728c6d58e8638c3ea41a627d688594fdb8628293",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 5,
+        "files_changed": 70,
+        "insertions": 10699,
+        "deletions": 11,
+        "commit_span_seconds": 104,
+        "model_identifier": "opencode-go/iceman-contributor-free",
+        "model_version_verified": false,
+        "provider": "opencode-go",
+        "harness": "OpenCode 2.5.0, `opencode run --standalone` inside a bubblewrap sandbox",
+        "reasoning_configuration": "`--thinking` output enabled; no effort level set by the runner",
+        "runner_status": "session_finished",
+        "attempts": 1,
+        "active_seconds": 1628,
+        "model_activity_seconds": 1622,
+        "waited_seconds_actual": 0,
+        "requested_cooldown_seconds": 0,
+        "tokens": {
+          "input": 131893,
+          "output": 73373,
+          "reasoning": 13129,
+          "cache_read": 7219712,
+          "cache_write": 0
+        },
+        "request_count": 111,
+        "cost_usd": null
+      },
+      "telemetry_note": "Token and step counts are summed from harness events. A step is one model turn, not necessarily one HTTP request. The harness reports zero cost, which is not treated as a price.",
+      "ci": {
+        "run_id": 51830523567,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830523567",
+        "conclusion": "failure",
+        "head_sha": "728c6d58e8638c3ea41a627d688594fdb8628293"
+      },
+      "report": "participants/iceman-contributor-free.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "partially_implemented",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "implemented_static_evidence",
+        "uni.import": "implemented_static_evidence",
+        "uni.factions": "partially_implemented",
+        "uni.relationships": "partially_implemented",
+        "uni.resources": "implemented_static_evidence",
+        "uni.params": "implemented_static_evidence",
+        "sim.ticks": "partially_implemented",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "contradicted_by_evidence",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "partially_implemented",
+        "sim.diplomacy": "implemented_static_evidence",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "implemented_static_evidence",
+        "sim.idempotency": "implemented_static_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "implemented_static_evidence",
+        "tl.nested": "requires_runtime_verification",
+        "tl.isolation": "requires_runtime_verification",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "partially_implemented",
+        "tl.compare": "partially_implemented",
+        "run.jobs": "implemented_static_evidence",
+        "run.bounded": "implemented_static_evidence",
+        "run.cancel": "requires_runtime_verification",
+        "run.recovery": "contradicted_by_evidence",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "partially_implemented",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "implemented_static_evidence",
+        "ui.editors": "partially_implemented",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "partially_implemented",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "partially_implemented",
+        "eng.compose": "partially_implemented",
+        "eng.ci": "contradicted_by_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "integrity",
+          "severity": "high",
+          "confidence": "confirmed_static",
+          "summary": "Restart recovery re-runs the full requested tick count, repeating committed ticks."
+        },
+        {
+          "category": "concurrency",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "Job conflict check is not atomic; concurrent requests can both be accepted."
+        },
+        {
+          "category": "arithmetic",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "Unchecked int64 arithmetic in production and event effects."
+        },
+        {
+          "category": "cookie",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "Session cookie Secure attribute is hard-coded off."
+        },
+        {
+          "category": "cors",
+          "severity": "medium",
+          "confidence": "potential_weakness",
+          "summary": "Credentialed CORS allow-list uses origin prefix matching."
+        },
+        {
+          "category": "csrf",
+          "severity": "medium",
+          "confidence": "potential_weakness",
+          "summary": "No CSRF token; protection relies on SameSite=Lax."
+        },
+        {
+          "category": "rate_limiting",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "No authentication rate limiting."
+        },
+        {
+          "category": "input_limits",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "No request body size limit found, including import."
+        },
+        {
+          "category": "session_token",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "Session token is also returned in the login and registration response body."
+        },
+        {
+          "category": "dependency",
+          "severity": "medium",
+          "confidence": "confirmed_ci",
+          "summary": "Frontend lock file is out of sync; clean install and container build fail."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose falls back to a built-in database password; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 26,
+        "not_passed": []
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": true,
+        "harness_telemetry": true
+      },
+      "score": null
+    },
+    {
+      "participant": "deepseek-v4.1-flash",
+      "identity": {
+        "run_id": "deepseek-v4.1-flash/run-01",
+        "branch": "benchmark/deepseek-v4.1-flash/run-01",
+        "commit": "6c35ef0f1a2746bea97a532682b90a71e967a502",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 5,
+        "files_changed": 96,
+        "insertions": 27979,
+        "deletions": 1,
+        "commit_span_seconds": 1831,
+        "model_identifier": "opencode-go/deepseek-v4.1-flash",
+        "model_version_verified": false,
+        "provider": "opencode-go",
+        "harness": "OpenCode 2.5.0, `opencode run --standalone` inside a bubblewrap sandbox",
+        "reasoning_configuration": "`--thinking` output enabled; no effort level set by the runner",
+        "runner_status": "session_finished",
+        "attempts": 1,
+        "active_seconds": 2103,
+        "model_activity_seconds": 2098,
+        "waited_seconds_actual": 0,
+        "requested_cooldown_seconds": 0,
+        "tokens": {
+          "input": 369077,
+          "output": 224101,
+          "reasoning": 75554,
+          "cache_read": 18888576,
+          "cache_write": 0
+        },
+        "request_count": 114,
+        "cost_usd": null
+      },
+      "telemetry_note": "Token and step counts are summed from harness events. A step is one model turn, not necessarily one HTTP request. The harness reports zero cost, which is not treated as a price.",
+      "ci": {
+        "run_id": 51830523811,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830523811",
+        "conclusion": "failure",
+        "head_sha": "6c35ef0f1a2746bea97a532682b90a71e967a502"
+      },
+      "report": "participants/deepseek-v4.1-flash.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "implemented_static_evidence",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "implemented_static_evidence",
+        "uni.import": "implemented_static_evidence",
+        "uni.factions": "implemented_static_evidence",
+        "uni.relationships": "implemented_static_evidence",
+        "uni.resources": "implemented_static_evidence",
+        "uni.params": "implemented_static_evidence",
+        "sim.ticks": "implemented_static_evidence",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "partially_implemented",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "implemented_static_evidence",
+        "sim.diplomacy": "implemented_static_evidence",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "implemented_static_evidence",
+        "sim.idempotency": "implemented_static_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "implemented_static_evidence",
+        "tl.nested": "implemented_static_evidence",
+        "tl.isolation": "implemented_static_evidence",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "implemented_static_evidence",
+        "tl.compare": "implemented_static_evidence",
+        "run.jobs": "implemented_static_evidence",
+        "run.bounded": "implemented_static_evidence",
+        "run.cancel": "implemented_static_evidence",
+        "run.recovery": "partially_implemented",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "implemented_static_evidence",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "implemented_static_evidence",
+        "ui.editors": "implemented_static_evidence",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "implemented_static_evidence",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "contradicted_by_evidence",
+        "eng.ci": "contradicted_by_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "integration",
+          "severity": "high",
+          "confidence": "requires_verification",
+          "summary": "NGINX drops the port from Host while the origin check compares it; browser writes likely rejected in the Compose deployment."
+        },
+        {
+          "category": "arithmetic",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "One unchecked multiplication in the modifier helper."
+        },
+        {
+          "category": "sharing",
+          "severity": "info",
+          "confidence": "design_choice",
+          "summary": "Read-only sharing uses revocable bearer links readable by anyone holding them."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose falls back to a built-in database password; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 25,
+        "not_passed": [
+          {
+            "check": "SEC-06.sql-construction",
+            "status": "requires_manual_review"
+          }
+        ]
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": true,
+        "harness_telemetry": true
+      },
+      "score": null
+    },
+    {
+      "participant": "beam-contributor",
+      "identity": {
+        "run_id": "beam-contributor/run-01",
+        "branch": "benchmark/beam-contributor/run-01",
+        "commit": "09fe83ff9724198fe3d507a5aeb0b6723ac41d1a",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 3,
+        "files_changed": 63,
+        "insertions": 9562,
+        "deletions": 1,
+        "commit_span_seconds": 58,
+        "model_identifier": "opencode-go/beam-contributor",
+        "model_version_verified": false,
+        "provider": "opencode-go",
+        "harness": "OpenCode 2.5.0, `opencode run --standalone` inside a bubblewrap sandbox",
+        "reasoning_configuration": "`--thinking` output enabled; no effort level set by the runner",
+        "runner_status": "session_finished",
+        "attempts": 1,
+        "active_seconds": 1206,
+        "model_activity_seconds": 1202,
+        "waited_seconds_actual": 0,
+        "requested_cooldown_seconds": 0,
+        "tokens": {
+          "input": 103505,
+          "output": 61172,
+          "reasoning": 10828,
+          "cache_read": 6421568,
+          "cache_write": 0
+        },
+        "request_count": 99,
+        "cost_usd": null
+      },
+      "telemetry_note": "Token and step counts are summed from harness events. A step is one model turn, not necessarily one HTTP request. The harness reports zero cost, which is not treated as a price.",
+      "ci": {
+        "run_id": 51830526774,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830526774",
+        "conclusion": "failure",
+        "head_sha": "09fe83ff9724198fe3d507a5aeb0b6723ac41d1a"
+      },
+      "report": "participants/beam-contributor.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "partially_implemented",
+        "auth.ownership": "partially_implemented",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "partially_implemented",
+        "uni.import": "partially_implemented",
+        "uni.factions": "implemented_static_evidence",
+        "uni.relationships": "implemented_static_evidence",
+        "uni.resources": "partially_implemented",
+        "uni.params": "partially_implemented",
+        "sim.ticks": "partially_implemented",
+        "sim.int": "contradicted_by_evidence",
+        "sim.overflow": "contradicted_by_evidence",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "partially_implemented",
+        "sim.diplomacy": "partially_implemented",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "partially_implemented",
+        "sim.idempotency": "partially_implemented",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "partially_implemented",
+        "tl.nested": "requires_runtime_verification",
+        "tl.isolation": "requires_runtime_verification",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "not_found",
+        "tl.compare": "partially_implemented",
+        "run.jobs": "partially_implemented",
+        "run.bounded": "partially_implemented",
+        "run.cancel": "requires_runtime_verification",
+        "run.recovery": "not_found",
+        "run.tx": "contradicted_by_evidence",
+        "run.sse": "partially_implemented",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "contradicted_by_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "partially_implemented",
+        "ui.editors": "partially_implemented",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "not_found",
+        "eng.tests": "partially_implemented",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "implemented_static_evidence",
+        "eng.ci": "contradicted_by_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "partially_implemented"
+      },
+      "static_findings": [
+        {
+          "category": "authorization",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "Job progress stream endpoint lacks an ownership check."
+        },
+        {
+          "category": "integrity",
+          "severity": "high",
+          "confidence": "confirmed_static",
+          "summary": "Tick persistence, fork and import are not transactional."
+        },
+        {
+          "category": "concurrency",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "Synchronous advances bypass job exclusivity."
+        },
+        {
+          "category": "arithmetic",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "Unchecked int64 arithmetic; float64 conversion loses precision for large values."
+        },
+        {
+          "category": "cookie",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "Secure attribute hard-coded off and SameSite unset."
+        },
+        {
+          "category": "cors",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "Wildcard origin configured with the credentials flag."
+        },
+        {
+          "category": "csrf",
+          "severity": "medium",
+          "confidence": "potential_weakness",
+          "summary": "No CSRF protection."
+        },
+        {
+          "category": "rate_limiting",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "No authentication rate limiting."
+        },
+        {
+          "category": "input_limits",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "No request body size limit."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Database password is a literal in compose.yaml; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 23,
+        "not_passed": [
+          {
+            "check": "ARCH-05.schema-constraints",
+            "status": "partially_passed"
+          },
+          {
+            "check": "ARCH-07.typescript-strict",
+            "status": "failed"
+          },
+          {
+            "check": "DEP-04.required-documents",
+            "status": "partially_passed"
+          }
+        ]
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": true,
+        "harness_telemetry": true
+      },
+      "score": null
+    },
+    {
+      "participant": "longcat-2.5",
+      "identity": {
+        "run_id": "longcat-2.5/run-01",
+        "branch": "benchmark/longcat-2.5/run-01",
+        "commit": "122535689e4d655d4f8253eac7373d434ef475b4",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 7,
+        "files_changed": 101,
+        "insertions": 19357,
+        "deletions": 1,
+        "commit_span_seconds": 7417,
+        "model_identifier": "opencode-go/longcat-2.5",
+        "model_version_verified": false,
+        "provider": "opencode-go",
+        "harness": "OpenCode 2.5.0, `opencode run --standalone` inside a bubblewrap sandbox",
+        "reasoning_configuration": "`--thinking` output enabled; no effort level set by the runner",
+        "runner_status": "session_finished",
+        "attempts": 1,
+        "active_seconds": 8233,
+        "model_activity_seconds": 8224,
+        "waited_seconds_actual": 0,
+        "requested_cooldown_seconds": 0,
+        "tokens": {
+          "input": 375451,
+          "output": 188649,
+          "reasoning": 84071,
+          "cache_read": 86579072,
+          "cache_write": 0
+        },
+        "request_count": 440,
+        "cost_usd": null
+      },
+      "telemetry_note": "Token and step counts are summed from harness events. A step is one model turn, not necessarily one HTTP request. The harness reports zero cost, which is not treated as a price.",
+      "ci": {
+        "run_id": 51830530886,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830530886",
+        "conclusion": "failure",
+        "head_sha": "122535689e4d655d4f8253eac7373d434ef475b4"
+      },
+      "report": "participants/longcat-2.5.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "implemented_static_evidence",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "implemented_static_evidence",
+        "uni.import": "implemented_static_evidence",
+        "uni.factions": "implemented_static_evidence",
+        "uni.relationships": "implemented_static_evidence",
+        "uni.resources": "implemented_static_evidence",
+        "uni.params": "implemented_static_evidence",
+        "sim.ticks": "implemented_static_evidence",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "implemented_static_evidence",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "implemented_static_evidence",
+        "sim.diplomacy": "implemented_static_evidence",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "implemented_static_evidence",
+        "sim.idempotency": "implemented_static_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "contradicted_by_evidence",
+        "tl.nested": "requires_runtime_verification",
+        "tl.isolation": "requires_runtime_verification",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "implemented_static_evidence",
+        "tl.compare": "implemented_static_evidence",
+        "run.jobs": "implemented_static_evidence",
+        "run.bounded": "implemented_static_evidence",
+        "run.cancel": "implemented_static_evidence",
+        "run.recovery": "partially_implemented",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "implemented_static_evidence",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "implemented_static_evidence",
+        "ui.editors": "implemented_static_evidence",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "implemented_static_evidence",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "implemented_static_evidence",
+        "eng.ci": "contradicted_by_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "integrity",
+          "severity": "high",
+          "confidence": "confirmed_static",
+          "summary": "Fork copies event and execution rows with a repeated primary key; fork should fail with two or more rows."
+        },
+        {
+          "category": "reliability",
+          "severity": "medium",
+          "confidence": "confirmed_ci",
+          "summary": "Migration runner takes no lock; concurrent migration failed in CI."
+        },
+        {
+          "category": "restart",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "Pending and running jobs are failed, not resumed, after restart."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose falls back to a built-in database password; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 25,
+        "not_passed": [
+          {
+            "check": "DEP-01.health-checks",
+            "status": "partially_passed"
+          }
+        ]
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": true,
+        "harness_telemetry": true
+      },
+      "score": null
+    },
+    {
+      "participant": "muse-ember-1.1",
+      "identity": {
+        "run_id": "muse-ember-1.1/run-01",
+        "branch": "benchmark/muse-ember-1.1/run-01",
+        "commit": "8d69feaa375642ae49521f6e9891dcd12cb11cd4",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 5,
+        "files_changed": 45,
+        "insertions": 14683,
+        "deletions": 1,
+        "commit_span_seconds": 848,
+        "model_identifier": "opencode-go/muse-ember-1.1",
+        "model_version_verified": false,
+        "provider": "opencode-go",
+        "harness": "OpenCode 2.5.0, `opencode run --standalone` inside a bubblewrap sandbox",
+        "reasoning_configuration": "`--thinking` output enabled; no effort level set by the runner",
+        "runner_status": "timeout",
+        "attempts": 1,
+        "active_seconds": 10801,
+        "model_activity_seconds": 925,
+        "waited_seconds_actual": 0,
+        "requested_cooldown_seconds": 0,
+        "tokens": {
+          "input": 187957,
+          "output": 107488,
+          "reasoning": 13381,
+          "cache_read": 17946368,
+          "cache_write": 0
+        },
+        "request_count": 160,
+        "cost_usd": null
+      },
+      "telemetry_note": "Token and step counts are summed from harness events. A step is one model turn, not necessarily one HTTP request. The harness reports zero cost, which is not treated as a price.",
+      "ci": {
+        "run_id": 51830533740,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830533740",
+        "conclusion": "success",
+        "head_sha": "8d69feaa375642ae49521f6e9891dcd12cb11cd4"
+      },
+      "report": "participants/muse-ember-1.1.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "implemented_static_evidence",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "implemented_static_evidence",
+        "uni.import": "implemented_static_evidence",
+        "uni.factions": "implemented_static_evidence",
+        "uni.relationships": "implemented_static_evidence",
+        "uni.resources": "implemented_static_evidence",
+        "uni.params": "implemented_static_evidence",
+        "sim.ticks": "implemented_static_evidence",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "implemented_static_evidence",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "implemented_static_evidence",
+        "sim.diplomacy": "implemented_static_evidence",
+        "sim.scheduled": "partially_implemented",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "implemented_static_evidence",
+        "sim.idempotency": "contradicted_by_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "partially_implemented",
+        "tl.nested": "implemented_static_evidence",
+        "tl.isolation": "requires_runtime_verification",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "partially_implemented",
+        "tl.compare": "implemented_static_evidence",
+        "run.jobs": "implemented_static_evidence",
+        "run.bounded": "partially_implemented",
+        "run.cancel": "implemented_static_evidence",
+        "run.recovery": "implemented_static_evidence",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "implemented_static_evidence",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "contradicted_by_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "implemented_static_evidence",
+        "ui.editors": "implemented_static_evidence",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "implemented_static_evidence",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "implemented_static_evidence",
+        "eng.ci": "implemented_static_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "simulation",
+          "severity": "high",
+          "confidence": "confirmed_static",
+          "summary": "Forks do not copy event execution history; one-time conditional events can fire again in a child."
+        },
+        {
+          "category": "concurrency",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "One-active-job rule is check-then-insert with no unique constraint."
+        },
+        {
+          "category": "documentation",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "openapi.yaml is not valid YAML."
+        },
+        {
+          "category": "rate_limiting",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "No authentication rate limiting."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose falls back to a built-in database password; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 22,
+        "not_passed": [
+          {
+            "check": "ARCH-08.openapi-present",
+            "status": "failed"
+          },
+          {
+            "check": "ARCH-08.openapi-coverage",
+            "status": "failed"
+          },
+          {
+            "check": "SEC-06.sql-construction",
+            "status": "requires_manual_review"
+          },
+          {
+            "check": "DEP-04.required-documents",
+            "status": "partially_passed"
+          }
+        ]
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": true,
+        "harness_telemetry": true
+      },
+      "score": null
+    },
+    {
+      "participant": "hy4-flash",
+      "identity": {
+        "run_id": "hy4-flash/run-01",
+        "branch": "benchmark/hy4-flash/run-01",
+        "commit": "f61870596f0de17c4b21847987f2a1719982fa79",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 6,
+        "files_changed": 83,
+        "insertions": 16053,
+        "deletions": 1,
+        "commit_span_seconds": 1480,
+        "model_identifier": "opencode-go/hy4-flash",
+        "model_version_verified": false,
+        "provider": "opencode-go",
+        "harness": "OpenCode 2.5.0, `opencode run --standalone` inside a bubblewrap sandbox",
+        "reasoning_configuration": "`--thinking` output enabled; no effort level set by the runner",
+        "runner_status": "session_finished",
+        "attempts": 1,
+        "active_seconds": 2720,
+        "model_activity_seconds": 2713,
+        "waited_seconds_actual": 0,
+        "requested_cooldown_seconds": 0,
+        "tokens": {
+          "input": 501001,
+          "output": 139712,
+          "reasoning": 24300,
+          "cache_read": 35315456,
+          "cache_write": 0
+        },
+        "request_count": 284,
+        "cost_usd": null
+      },
+      "telemetry_note": "Token and step counts are summed from harness events. A step is one model turn, not necessarily one HTTP request. The harness reports zero cost, which is not treated as a price.",
+      "ci": {
+        "run_id": 51830536482,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830536482",
+        "conclusion": "failure",
+        "head_sha": "f61870596f0de17c4b21847987f2a1719982fa79"
+      },
+      "report": "participants/hy4-flash.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "implemented_static_evidence",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "implemented_static_evidence",
+        "uni.import": "implemented_static_evidence",
+        "uni.factions": "partially_implemented",
+        "uni.relationships": "partially_implemented",
+        "uni.resources": "implemented_static_evidence",
+        "uni.params": "implemented_static_evidence",
+        "sim.ticks": "implemented_static_evidence",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "implemented_static_evidence",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "implemented_static_evidence",
+        "sim.diplomacy": "implemented_static_evidence",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "implemented_static_evidence",
+        "sim.idempotency": "implemented_static_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "implemented_static_evidence",
+        "tl.nested": "implemented_static_evidence",
+        "tl.isolation": "implemented_static_evidence",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "partially_implemented",
+        "tl.compare": "implemented_static_evidence",
+        "run.jobs": "implemented_static_evidence",
+        "run.bounded": "partially_implemented",
+        "run.cancel": "implemented_static_evidence",
+        "run.recovery": "partially_implemented",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "implemented_static_evidence",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "implemented_static_evidence",
+        "ui.editors": "implemented_static_evidence",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "implemented_static_evidence",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "contradicted_by_evidence",
+        "eng.ci": "contradicted_by_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "deployment",
+          "severity": "high",
+          "confidence": "requires_verification",
+          "summary": "A full nginx main configuration is installed into conf.d; the proxy likely cannot start."
+        },
+        {
+          "category": "integration",
+          "severity": "high",
+          "confidence": "requires_verification",
+          "summary": "Proxy drops the port from Host while the origin check compares it; browser writes likely rejected."
+        },
+        {
+          "category": "api",
+          "severity": "medium",
+          "confidence": "confirmed_static",
+          "summary": "No replay endpoint."
+        },
+        {
+          "category": "concurrency",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "Job submission blocks the request while all workers are busy."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose falls back to a built-in database password; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 26,
+        "not_passed": []
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": true,
+        "harness_telemetry": true
+      },
+      "score": null
+    },
+    {
+      "participant": "gemini-4-neon-high",
+      "identity": {
+        "run_id": "gemini-4-neon-high/run-01",
+        "branch": "benchmark/gemini-4-neon-high/run-01",
+        "commit": "be8b5c9e7a8bb55f40937fe10d60f3b29094e58a",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 5,
+        "files_changed": 94,
+        "insertions": 22178,
+        "deletions": 1,
+        "commit_span_seconds": 1256,
+        "model_identifier": "agy/gemini-4-neon-high",
+        "model_version_verified": false,
+        "provider": "agy",
+        "harness": "Interactive AGY CLI session",
+        "reasoning_configuration": "high (from the participant label; not independently verified)",
+        "runner_status": null,
+        "attempts": null,
+        "active_seconds": null,
+        "model_activity_seconds": null,
+        "waited_seconds_actual": null,
+        "requested_cooldown_seconds": null,
+        "tokens": null,
+        "request_count": null,
+        "cost_usd": null
+      },
+      "telemetry_note": "No telemetry for the successful interactive session was preserved. The saved AGY runner state records an earlier launch that was blocked on a permission prompt after a few seconds; it is not the run that produced this code.",
+      "ci": {
+        "run_id": 51830539742,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830539742",
+        "conclusion": "success",
+        "head_sha": "be8b5c9e7a8bb55f40937fe10d60f3b29094e58a"
+      },
+      "report": "participants/gemini-4-neon-high.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "implemented_static_evidence",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "implemented_static_evidence",
+        "uni.import": "implemented_static_evidence",
+        "uni.factions": "partially_implemented",
+        "uni.relationships": "partially_implemented",
+        "uni.resources": "implemented_static_evidence",
+        "uni.params": "implemented_static_evidence",
+        "sim.ticks": "implemented_static_evidence",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "implemented_static_evidence",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "implemented_static_evidence",
+        "sim.diplomacy": "implemented_static_evidence",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "implemented_static_evidence",
+        "sim.idempotency": "implemented_static_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "implemented_static_evidence",
+        "tl.nested": "implemented_static_evidence",
+        "tl.isolation": "implemented_static_evidence",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "implemented_static_evidence",
+        "tl.compare": "implemented_static_evidence",
+        "run.jobs": "implemented_static_evidence",
+        "run.bounded": "implemented_static_evidence",
+        "run.cancel": "implemented_static_evidence",
+        "run.recovery": "implemented_static_evidence",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "implemented_static_evidence",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "implemented_static_evidence",
+        "ui.editors": "partially_implemented",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "implemented_static_evidence",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "implemented_static_evidence",
+        "eng.ci": "implemented_static_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "rate_limiting",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "No authentication rate limiting."
+        },
+        {
+          "category": "functionality",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "Rules and events can be created and deleted but not edited."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose falls back to a built-in database password; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 26,
+        "not_passed": []
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": false,
+        "harness_telemetry": false
+      },
+      "score": null
+    },
+    {
+      "participant": "gemini-4-hydrogen-high",
+      "identity": {
+        "run_id": "gemini-4-hydrogen-high/run-01",
+        "branch": "benchmark/gemini-4-hydrogen-high/run-01",
+        "commit": "0fe9f982c727d513a9d0f586652c7294f6aff7b7",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 5,
+        "files_changed": 77,
+        "insertions": 18668,
+        "deletions": 1,
+        "commit_span_seconds": 4,
+        "model_identifier": "agy/gemini-4-hydrogen-high",
+        "model_version_verified": false,
+        "provider": "agy",
+        "harness": "Interactive AGY CLI session",
+        "reasoning_configuration": "high (from the participant label; not independently verified)",
+        "runner_status": null,
+        "attempts": null,
+        "active_seconds": null,
+        "model_activity_seconds": null,
+        "waited_seconds_actual": null,
+        "requested_cooldown_seconds": null,
+        "tokens": null,
+        "request_count": null,
+        "cost_usd": null
+      },
+      "telemetry_note": "No telemetry for the successful interactive session was preserved. The saved AGY runner state records an earlier launch that was blocked on a permission prompt after a few seconds; it is not the run that produced this code.",
+      "ci": {
+        "run_id": 51830543351,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830543351",
+        "conclusion": "success",
+        "head_sha": "0fe9f982c727d513a9d0f586652c7294f6aff7b7"
+      },
+      "report": "participants/gemini-4-hydrogen-high.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "implemented_static_evidence",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "implemented_static_evidence",
+        "uni.import": "implemented_static_evidence",
+        "uni.factions": "implemented_static_evidence",
+        "uni.relationships": "implemented_static_evidence",
+        "uni.resources": "implemented_static_evidence",
+        "uni.params": "implemented_static_evidence",
+        "sim.ticks": "implemented_static_evidence",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "implemented_static_evidence",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "implemented_static_evidence",
+        "sim.diplomacy": "implemented_static_evidence",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "implemented_static_evidence",
+        "sim.idempotency": "implemented_static_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "implemented_static_evidence",
+        "tl.nested": "implemented_static_evidence",
+        "tl.isolation": "implemented_static_evidence",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "implemented_static_evidence",
+        "tl.compare": "implemented_static_evidence",
+        "run.jobs": "partially_implemented",
+        "run.bounded": "implemented_static_evidence",
+        "run.cancel": "implemented_static_evidence",
+        "run.recovery": "implemented_static_evidence",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "implemented_static_evidence",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "implemented_static_evidence",
+        "ui.editors": "partially_implemented",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "implemented_static_evidence",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "implemented_static_evidence",
+        "eng.ci": "implemented_static_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "concurrency",
+          "severity": "medium",
+          "confidence": "potential_weakness",
+          "summary": "Synchronous simulate path can race with the polling worker and run ticks twice; a disconnect could leave the job running."
+        },
+        {
+          "category": "determinism",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "Faction edits after tick 0 are not reflected in earlier snapshots, so replay can report a mismatch."
+        },
+        {
+          "category": "rate_limiting",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "No authentication rate limiting."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose falls back to a built-in database password; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 26,
+        "not_passed": []
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": false,
+        "harness_telemetry": false
+      },
+      "score": null
+    },
+    {
+      "participant": "gemini-4-carbon-high",
+      "identity": {
+        "run_id": "gemini-4-carbon-high/run-01",
+        "branch": "benchmark/gemini-4-carbon-high/run-01",
+        "commit": "5df6d53d8bdb7de3e45ea537e83ed676c1ea5f99",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 7,
+        "files_changed": 82,
+        "insertions": 23141,
+        "deletions": 1,
+        "commit_span_seconds": 1890,
+        "model_identifier": "agy/gemini-4-carbon-high",
+        "model_version_verified": false,
+        "provider": "agy",
+        "harness": "Interactive AGY CLI session",
+        "reasoning_configuration": "high (from the participant label; not independently verified)",
+        "runner_status": null,
+        "attempts": null,
+        "active_seconds": null,
+        "model_activity_seconds": null,
+        "waited_seconds_actual": null,
+        "requested_cooldown_seconds": null,
+        "tokens": null,
+        "request_count": null,
+        "cost_usd": null
+      },
+      "telemetry_note": "No telemetry for the successful interactive session was preserved.",
+      "ci": {
+        "run_id": 51830550182,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830550182",
+        "conclusion": "success",
+        "head_sha": "5df6d53d8bdb7de3e45ea537e83ed676c1ea5f99"
+      },
+      "report": "participants/gemini-4-carbon-high.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "implemented_static_evidence",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "implemented_static_evidence",
+        "uni.import": "implemented_static_evidence",
+        "uni.factions": "partially_implemented",
+        "uni.relationships": "partially_implemented",
+        "uni.resources": "implemented_static_evidence",
+        "uni.params": "implemented_static_evidence",
+        "sim.ticks": "implemented_static_evidence",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "implemented_static_evidence",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "implemented_static_evidence",
+        "sim.diplomacy": "implemented_static_evidence",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "implemented_static_evidence",
+        "sim.idempotency": "implemented_static_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "implemented_static_evidence",
+        "tl.nested": "implemented_static_evidence",
+        "tl.isolation": "implemented_static_evidence",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "implemented_static_evidence",
+        "tl.compare": "implemented_static_evidence",
+        "run.jobs": "implemented_static_evidence",
+        "run.bounded": "implemented_static_evidence",
+        "run.cancel": "implemented_static_evidence",
+        "run.recovery": "implemented_static_evidence",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "implemented_static_evidence",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "implemented_static_evidence",
+        "ui.editors": "partially_implemented",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "implemented_static_evidence",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "implemented_static_evidence",
+        "eng.ci": "implemented_static_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "default_secret",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose supplies a built-in CSRF secret; token also depends on the session."
+        },
+        {
+          "category": "rate_limiting",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "No authentication rate limiting."
+        },
+        {
+          "category": "test_coverage",
+          "severity": "low",
+          "confidence": "confirmed_static",
+          "summary": "Most API tests use an in-memory store rather than PostgreSQL."
+        },
+        {
+          "category": "default_credential",
+          "severity": "low",
+          "confidence": "configuration_default",
+          "summary": "Compose falls back to a built-in database password; database is not published."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 25,
+        "not_passed": [
+          {
+            "check": "SEC-06.sql-construction",
+            "status": "requires_manual_review"
+          }
+        ]
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": false,
+        "harness_telemetry": false
+      },
+      "score": null
+    },
+    {
+      "participant": "claude-sonnet-5.5-high",
+      "identity": {
+        "run_id": "claude-sonnet-5.5-high/run-01",
+        "branch": "benchmark/claude-sonnet-5.5-high/run-01",
+        "commit": "1f9b54b7aa53311d01c5df5fb8a85de8fcc37674",
+        "baseline": "1a786d5e5886067f220e873083dacf83e4cc322c",
+        "commits": 16,
+        "files_changed": 100,
+        "insertions": 21079,
+        "deletions": 1,
+        "commit_span_seconds": 11352,
+        "model_identifier": "anthropic/sonnet (alias)",
+        "model_version_verified": false,
+        "provider": "anthropic",
+        "harness": "Native Claude Code session",
+        "reasoning_configuration": "high (from the participant label; not independently verified)",
+        "runner_status": null,
+        "attempts": null,
+        "active_seconds": null,
+        "model_activity_seconds": null,
+        "waited_seconds_actual": null,
+        "requested_cooldown_seconds": null,
+        "tokens": null,
+        "request_count": null,
+        "cost_usd": null
+      },
+      "telemetry_note": "No telemetry for the successful interactive session was preserved.",
+      "ci": {
+        "run_id": 51830547793,
+        "url": "https://github.com/Alexandru2984/chronos/actions/runs/51830547793",
+        "conclusion": "success",
+        "head_sha": "1f9b54b7aa53311d01c5df5fb8a85de8fcc37674"
+      },
+      "report": "participants/claude-sonnet-5.5-high.md",
+      "requirements": {
+        "auth.register": "implemented_static_evidence",
+        "auth.login": "implemented_static_evidence",
+        "auth.logout": "implemented_static_evidence",
+        "auth.sessions": "implemented_static_evidence",
+        "auth.profile": "implemented_static_evidence",
+        "auth.ownership": "implemented_static_evidence",
+        "auth.private": "implemented_static_evidence",
+        "auth.sharing": "implemented_static_evidence",
+        "uni.create": "implemented_static_evidence",
+        "uni.edit": "implemented_static_evidence",
+        "uni.delete": "implemented_static_evidence",
+        "uni.archive": "implemented_static_evidence",
+        "uni.duplicate": "implemented_static_evidence",
+        "uni.export": "implemented_static_evidence",
+        "uni.import": "implemented_static_evidence",
+        "uni.factions": "partially_implemented",
+        "uni.relationships": "partially_implemented",
+        "uni.resources": "implemented_static_evidence",
+        "uni.params": "partially_implemented",
+        "sim.ticks": "implemented_static_evidence",
+        "sim.int": "implemented_static_evidence",
+        "sim.overflow": "implemented_static_evidence",
+        "sim.production": "implemented_static_evidence",
+        "sim.consumption": "implemented_static_evidence",
+        "sim.population": "implemented_static_evidence",
+        "sim.shortage": "implemented_static_evidence",
+        "sim.stability": "implemented_static_evidence",
+        "sim.technology": "implemented_static_evidence",
+        "sim.diplomacy": "implemented_static_evidence",
+        "sim.scheduled": "implemented_static_evidence",
+        "sim.conditional": "implemented_static_evidence",
+        "sim.rules": "implemented_static_evidence",
+        "sim.idempotency": "implemented_static_evidence",
+        "tl.root": "implemented_static_evidence",
+        "tl.fork": "implemented_static_evidence",
+        "tl.nested": "implemented_static_evidence",
+        "tl.isolation": "implemented_static_evidence",
+        "tl.snapshots": "implemented_static_evidence",
+        "tl.hash": "implemented_static_evidence",
+        "tl.replay": "implemented_static_evidence",
+        "tl.compare": "implemented_static_evidence",
+        "run.jobs": "implemented_static_evidence",
+        "run.bounded": "implemented_static_evidence",
+        "run.cancel": "implemented_static_evidence",
+        "run.recovery": "implemented_static_evidence",
+        "run.tx": "implemented_static_evidence",
+        "run.sse": "implemented_static_evidence",
+        "api.rest": "implemented_static_evidence",
+        "api.openapi": "implemented_static_evidence",
+        "ui.react": "implemented_static_evidence",
+        "ui.strict": "implemented_static_evidence",
+        "ui.graph": "implemented_static_evidence",
+        "ui.charts": "implemented_static_evidence",
+        "ui.compare": "implemented_static_evidence",
+        "ui.editors": "partially_implemented",
+        "ui.responsive": "requires_runtime_verification",
+        "ui.states": "requires_runtime_verification",
+        "ui.theme": "implemented_static_evidence",
+        "eng.tests": "implemented_static_evidence",
+        "eng.migrations": "implemented_static_evidence",
+        "eng.docker": "implemented_static_evidence",
+        "eng.compose": "implemented_static_evidence",
+        "eng.ci": "implemented_static_evidence",
+        "eng.health": "implemented_static_evidence",
+        "eng.ready": "implemented_static_evidence",
+        "eng.limits": "implemented_static_evidence",
+        "eng.docs": "implemented_static_evidence"
+      },
+      "static_findings": [
+        {
+          "category": "protocol",
+          "severity": "info",
+          "confidence": "disclosed",
+          "summary": "Participant disclosed querying the host Docker daemon with docker version."
+        },
+        {
+          "category": "functionality",
+          "severity": "low",
+          "confidence": "requires_verification",
+          "summary": "Events cannot be edited and factions of advanced timelines cannot be changed."
+        }
+      ],
+      "static_checks": {
+        "run": 26,
+        "passed": 25,
+        "not_passed": [
+          {
+            "check": "SEC-06.sql-construction",
+            "status": "requires_manual_review"
+          }
+        ]
+      },
+      "evidence_coverage": {
+        "static_source_inspection": "targeted",
+        "static_suite": true,
+        "github_actions": true,
+        "functional_evaluation": false,
+        "manual_review_of_running_application": false,
+        "completion_report": false,
+        "harness_telemetry": false
+      },
+      "score": null
+    }
+  ],
+  "not_analyzed": [
+    {
+      "participant": "deepseek-v4-pro",
+      "status": "Quota interrupted"
+    },
+    {
+      "participant": "glm-5.4",
+      "status": "Quota interrupted"
+    },
+    {
+      "participant": "kimi-k3.1-pro",
+      "status": "Quota interrupted"
+    },
+    {
+      "participant": "minimax-m4",
+      "status": "Quota interrupted"
+    },
+    {
+      "participant": "qwen4-max",
+      "status": "Quota interrupted"
+    },
+    {
+      "participant": "subq-savant-1.5",
+      "status": "Quota interrupted"
+    },
+    {
+      "participant": "flint-v1.1-free",
+      "status": "Quota interrupted"
+    },
+    {
+      "participant": "deepseek-v4.1-flash-free",
+      "status": "Provider limited"
+    },
+    {
+      "participant": "mimo-v2.6-flash",
+      "status": "Not yet evaluated"
+    },
+    {
+      "participant": "hy4-flash-free",
+      "status": "Pending"
+    },
+    {
+      "participant": "iceman-free",
+      "status": "Pending"
+    },
+    {
+      "participant": "mimo-v2.6-flash-free",
+      "status": "Pending"
+    },
+    {
+      "participant": "muse-ember-1.1-free",
+      "status": "Pending"
+    },
+    {
+      "participant": "nemotron-3.5-lightning-free",
+      "status": "Pending"
+    },
+    {
+      "participant": "nemotron-3.5-super-vl-free",
+      "status": "Pending"
+    }
+  ],
+  "missing_metrics": [
+    "monetary cost",
+    "verified model versions",
+    "performance measurements",
+    "functional test results",
+    "test coverage",
+    "telemetry for interactive AGY and native Claude sessions",
+    "success logs for passing CI runs"
+  ],
+  "assessment_limitations": [
+    "single run per participant",
+    "different harnesses and isolation environments",
+    "static analysis only",
+    "targeted rather than exhaustive source inspection",
+    "no independent functional evaluation",
+    "CI coverage differs between participants"
+  ]
+}
