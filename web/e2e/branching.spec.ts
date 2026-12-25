@@ -10,6 +10,8 @@ test.describe('timeline branching', () => {
     await page.locator('#sim-ticks').fill('3');
     await page.getByRole('button', { name: 'Run simulation' }).click();
     await expect(page.getByText('tick 3/3')).toBeVisible({ timeout: 20_000 });
+    const parentRow = page.locator('tr', { hasText: 'Root' });
+    await expect(parentRow.first()).toContainText('3');
 
     await page.getByRole('button', { name: 'Fork', exact: true }).first().click();
     await page.getByLabel('Fork tick').fill('2');
@@ -17,8 +19,8 @@ test.describe('timeline branching', () => {
     await page.getByRole('button', { name: 'Create branch' }).click();
     await expect(page.getByText('Cooperative Branch').first()).toBeVisible();
 
-    // Select the child timeline and advance only it.
-    await page.getByRole('button', { name: 'Cooperative Branch' }).first().click();
+    // The new branch is selected automatically; advance only it.
+    await expect(page.getByText('Cooperative Branch').first()).toBeVisible();
     await page.locator('#sim-ticks').fill('1');
     await page.getByRole('button', { name: 'Run simulation' }).click();
     await expect(page.getByText('tick 3/3')).toBeVisible({ timeout: 20_000 });

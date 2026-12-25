@@ -143,6 +143,12 @@ func decodeState(raw []byte) (*sim.State, error) {
 	if st.Tick < 0 {
 		return nil, fmt.Errorf("invalid stored tick %d", st.Tick)
 	}
+	if st.Factions == nil {
+		st.Factions = []sim.FactionRuntime{}
+	}
+	if st.Relationships == nil {
+		st.Relationships = []sim.RelationshipState{}
+	}
 	return &st, nil
 }
 

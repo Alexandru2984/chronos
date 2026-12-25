@@ -16,6 +16,7 @@ USER chronos
 WORKDIR /app
 COPY --from=build /out/chronos /app/chronos
 COPY --chown=chronos:chronos migrations /app/migrations
+COPY --chown=chronos:chronos api /app/api
 ENV MIGRATIONS_DIR=/app/migrations \
     PORT=8080 \
     SIM_WORKERS=4

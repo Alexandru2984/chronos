@@ -177,6 +177,18 @@ func (s *Store) ImportUniverse(ctx context.Context, userID string, doc *ExportDo
 	if err != nil {
 		return nil, fmt.Errorf("invalid universe config: %w", err)
 	}
+	if cfg.Seed != doc.Universe.Seed {
+		return nil, fmt.Errorf("universe seed does not match its configuration")
+	}
+	if len(doc.Universe.Name) == 0 || len(doc.Universe.Name) > 200 {
+		return nil, fmt.Errorf("universe name must be 1..200 characters")
+	}
+	if len(doc.Universe.Description) > 5000 {
+		return nil, fmt.Errorf("universe description too long")
+	}
+	if doc.Universe.SchemaVersion != sim.SchemaVersion {
+		return nil, fmt.Errorf("unsupported universe schema_version %d", doc.Universe.SchemaVersion)
+	}
 	if len(doc.Timelines) == 0 {
 		return nil, fmt.Errorf("document contains no timelines")
 	}

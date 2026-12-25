@@ -20,8 +20,14 @@ export function CompareTab({ timelines }: { timelines: Timeline[] }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const maxTick = useMemo(() => Math.min(...timelines.filter((t) => selected.includes(t.id)).map((t) => t.current_tick), 0), [timelines, selected]);
-  const effectiveTick = tick ?? maxTick;
+  const chosen = useMemo(() => timelines.filter((t) => selected.includes(t.id)), [timelines, selected]);
+  const maxTick = useMemo(
+    () => (chosen.length > 0 ? chosen.reduce((acc, t) => Math.min(acc, t.current_tick), Number.MAX_SAFE_INTEGER) : 0),
+    [chosen],
+  );
+  const forkFloor = useMemo(() => chosen.reduce((acc, t) => Math.max(acc, t.fork_tick), 0), [chosen]);
+  // The earliest tick at which every selected timeline has a committed state.
+  const effectiveTick = tick ?? (chosen.length > 0 ? forkFloor : 0);
 
   const run = async () => {
     if (selected.length < 2) {

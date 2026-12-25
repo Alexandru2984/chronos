@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReactFlow, { Background, Controls, MiniMap, type Edge, type Node } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { api, ApiError, openJobStream, type JobProgress } from '../../api/client';
@@ -14,10 +14,15 @@ export function TimelinesTab({
   universe: Universe;
   timelines: Timeline[];
   readOnly: boolean;
-  onChanged: () => void;
+  onChanged: () => void | Promise<void>;
 }) {
   const [selectedId, setSelectedId] = useState(timelines[0]?.id ?? '');
-  const selected = timelines.find((t) => t.id === selectedId) ?? timelines[0];
+  const [optimistic, setOptimistic] = useState<Timeline | null>(null);
+  const allTimelines = useMemo(
+    () => (optimistic && !timelines.some((t) => t.id === optimistic.id) ? [...timelines, optimistic] : timelines),
+    [timelines, optimistic],
+  );
+  const selected = allTimelines.find((t) => t.id === selectedId) ?? allTimelines[0];
 
   const depth = useMemo(() => {
     const map: Record<string, number> = {};
@@ -27,13 +32,13 @@ export function TimelinesTab({
       map[t.id] = d;
       return d;
     };
-    timelines.forEach(compute);
+    allTimelines.forEach(compute);
     return map;
-  }, [timelines]);
+  }, [allTimelines]);
 
   const nodes: Node[] = useMemo(() => {
     const counters: Record<number, number> = {};
-    return timelines.map((t) => {
+    return allTimelines.map((t) => {
       const d = depth[t.id] ?? 0;
       const row = counters[d] ?? 0;
       counters[d] = row + 1;
@@ -58,11 +63,11 @@ export function TimelinesTab({
         },
       };
     });
-  }, [timelines, depth, selected?.id]);
+  }, [allTimelines, depth, selected?.id]);
 
   const edges: Edge[] = useMemo(
     () =>
-      timelines
+      allTimelines
         .filter((t) => t.parent_id)
         .map((t) => ({
           id: `${t.parent_id}->${t.id}`,
@@ -71,7 +76,7 @@ export function TimelinesTab({
           animated: true,
           style: { stroke: '#64748b' },
         })),
-    [timelines],
+    [allTimelines],
   );
 
   const [forkOpen, setForkOpen] = useState(false);
@@ -92,9 +97,11 @@ export function TimelinesTab({
     if (!selected) return;
     setError('');
     try {
-      await api.forkTimeline(selected.id, forkTick, forkName.trim() || `Fork of ${selected.name}`, '');
+      const res = await api.forkTimeline(selected.id, forkTick, forkName.trim() || `Fork of ${selected.name}`, '');
       setForkOpen(false);
       setForkName('');
+      setOptimistic(res.timeline);
+      setSelectedId(res.timeline.id);
       onChanged();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Fork failed');
@@ -141,7 +148,7 @@ export function TimelinesTab({
             </div>
           ) : null}
         </div>
-        {timelines.length === 0 ? (
+        {allTimelines.length === 0 ? (
           <EmptyState title="No timelines" hint="Timelines are created when a universe is created." />
         ) : (
           <div className="h-[320px] overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-ink-700 dark:bg-ink-950">
@@ -183,14 +190,14 @@ export function TimelinesTab({
             </tr>
           </thead>
           <tbody>
-            {timelines.map((t) => (
+            {allTimelines.map((t) => (
               <tr key={t.id} className="border-b border-slate-100 dark:border-ink-800/60">
                 <td className="td">
                   <button className="font-medium text-accent-600 hover:underline dark:text-accent-300" onClick={() => setSelectedId(t.id)}>
                     {t.name}
                   </button>
                 </td>
-                <td className="td text-xs">{t.parent_id ? timelines.find((p) => p.id === t.parent_id)?.name ?? '—' : 'root'}</td>
+                <td className="td text-xs">{t.parent_id ? allTimelines.find((p) => p.id === t.parent_id)?.name ?? '—' : 'root'}</td>
                 <td className="td font-mono text-xs">{t.fork_tick}</td>
                 <td className="td font-mono text-xs">{t.current_tick}</td>
                 <td className="td"><Badge tone={t.status === 'active' ? 'green' : 'amber'}>{t.status}</Badge></td>
@@ -262,12 +269,21 @@ export function TimelinesTab({
   );
 }
 
-function SimulationPanel({ timeline, readOnly, onChanged }: { timeline: Timeline; readOnly: boolean; onChanged: () => void }) {
+function SimulationPanel({ timeline, readOnly, onChanged }: { timeline: Timeline; readOnly: boolean; onChanged: () => void | Promise<void> }) {
   const [ticks, setTicks] = useState(10);
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [progress, setProgress] = useState<JobProgress | null>(null);
   const [error, setError] = useState('');
   const [running, setRunning] = useState(false);
+  const [activeJobId, setActiveJobId] = useState<string | null>(null);
+  const [targetTick, setTargetTick] = useState(0);
+  const streamRef = useRef<EventSource | null>(null);
+
+  useEffect(() => {
+    return () => {
+      streamRef.current?.close();
+    };
+  }, []);
 
   const loadJobs = useCallback(async () => {
     try {
@@ -282,38 +298,92 @@ function SimulationPanel({ timeline, readOnly, onChanged }: { timeline: Timeline
     void loadJobs();
   }, [loadJobs]);
 
+  // Polling closes the SSE startup race for very short jobs: the stream is
+  // opened after the enqueue response, so a fast worker may publish all of its
+  // frames before the subscriber registers. A 500ms poll always catches up.
+  useEffect(() => {
+    if (!running || !activeJobId) return;
+    let cancelled = false;
+    const poll = async () => {
+      try {
+        const res = await api.getJob(activeJobId);
+        const j = res.job;
+        if (cancelled) return;
+        setProgress({
+          job_id: j.id,
+          timeline_id: j.timeline_id,
+          tick: j.current_tick,
+          target_tick: targetTick || j.current_tick + j.requested_ticks,
+          status: j.status,
+          error: j.error || undefined,
+        });
+        if (j.status === 'completed' || j.status === 'failed' || j.status === 'cancelled') {
+          streamRef.current?.close();
+          streamRef.current = null;
+          const terminal: JobProgress = {
+            job_id: j.id,
+            timeline_id: j.timeline_id,
+            tick: j.current_tick,
+            target_tick: targetTick || j.current_tick + j.requested_ticks,
+            status: j.status,
+            error: j.error || undefined,
+          };
+          setRunning(false);
+          setActiveJobId(null);
+          // Reload the parent first so timeline heads are current before the
+          // terminal progress is rendered, then refresh the job list.
+          await onChanged();
+          if (cancelled) return;
+          setProgress(terminal);
+          void loadJobs();
+        }
+      } catch {
+        /* transient polling error */
+      }
+    };
+    void poll();
+    const timer = setInterval(() => void poll(), 500);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [running, activeJobId, loadJobs, onChanged]);
+
   const start = async () => {
     setError('');
     setRunning(true);
     setProgress(null);
     try {
       const res = await api.simulate(timeline.id, ticks);
-      const source = openJobStream(
+      streamRef.current?.close();
+      setActiveJobId(res.job.id);
+      setTargetTick(res.job.current_tick + ticks);
+      streamRef.current = openJobStream(
         res.job.id,
         (ev) => {
-          setProgress(ev);
-          if (ev.status !== 'running') {
-            setRunning(false);
-            source.close();
-            void loadJobs();
-            onChanged();
+          if (ev.job_id === res.job.id) {
+            setProgress(ev);
           }
         },
         () => {
-          setRunning(false);
+          /* polling performs terminal handling */
         },
       );
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Simulation failed');
       setRunning(false);
+      setActiveJobId(null);
     }
   };
 
   const cancel = async () => {
     if (!progress) return;
     try {
+      streamRef.current?.close();
+      streamRef.current = null;
       await api.cancelJob(progress.job_id);
       setRunning(false);
+      setActiveJobId(null);
       await loadJobs();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Cancel failed');
@@ -425,7 +495,7 @@ function SnapshotInspector({ timeline }: { timeline: Timeline }) {
 
   const factionNames = useMemo(() => {
     const map: Record<string, string> = {};
-    timeline.config?.factions.forEach((f) => {
+    timeline.config?.factions?.forEach((f) => {
       map[f.id] = f.name || f.id;
     });
     return map;
@@ -478,7 +548,7 @@ function SnapshotInspector({ timeline }: { timeline: Timeline }) {
                 </tr>
               </thead>
               <tbody>
-                {snapshot.state.factions.map((f) => (
+                {(snapshot.state.factions ?? []).map((f) => (
                   <tr key={f.id} className="border-b border-slate-100 dark:border-ink-800/60">
                     <td className="td font-medium">{factionNames[f.id] ?? f.id}</td>
                     <td className="td font-mono text-xs">{f.state.population}</td>
@@ -492,10 +562,10 @@ function SnapshotInspector({ timeline }: { timeline: Timeline }) {
               </tbody>
             </table>
           </div>
-          {snapshot.state.relationships.length > 0 ? (
+          {(snapshot.state.relationships?.length ?? 0) > 0 ? (
             <div className="text-xs text-slate-500 dark:text-slate-400">
               Relationships:{' '}
-              {snapshot.state.relationships.map((r) => (
+              {(snapshot.state.relationships ?? []).map((r) => (
                 <span key={`${r.source_id}-${r.target_id}`} className="mr-2 font-mono">
                   {r.source_id}→{r.target_id}: {r.score}
                 </span>

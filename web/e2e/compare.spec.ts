@@ -10,12 +10,13 @@ test.describe('timeline comparison', () => {
     await page.locator('#sim-ticks').fill('3');
     await page.getByRole('button', { name: 'Run simulation' }).click();
     await expect(page.getByText('tick 3/3')).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('tr', { hasText: 'Root' }).first()).toContainText('3');
 
     await page.getByRole('button', { name: 'Fork', exact: true }).first().click();
     await page.getByLabel('Fork tick').fill('2');
     await page.getByLabel('Fork name').fill('Variant');
     await page.getByRole('button', { name: 'Create branch' }).click();
-    await page.getByRole('button', { name: 'Variant' }).first().click();
+    await expect(page.getByText('Variant').first()).toBeVisible();
     await page.locator('#sim-ticks').fill('1');
     await page.getByRole('button', { name: 'Run simulation' }).click();
     await expect(page.getByText('tick 3/3')).toBeVisible({ timeout: 20_000 });

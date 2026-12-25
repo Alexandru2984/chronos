@@ -235,7 +235,7 @@ func NewState(cfg *SimulationConfig) (*State, error) {
 	if err := ValidateConfig(cfg); err != nil {
 		return nil, err
 	}
-	st := &State{Tick: 0}
+	st := &State{Tick: 0, Factions: []FactionRuntime{}, Relationships: []RelationshipState{}}
 	for _, f := range cfg.Factions {
 		st.SetFaction(f.ID, f.InitialState)
 	}

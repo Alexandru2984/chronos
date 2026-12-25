@@ -14,10 +14,10 @@ test.describe('universe management', () => {
     await createUniverseViaUi(page, 'Faction Universe');
     await page.getByRole('tab', { name: 'Factions' }).click();
     await page.getByRole('button', { name: '+ Add faction' }).click();
-    await page.getByLabel('Faction identifier').fill('beta');
-    await page.getByLabel('Faction name').fill('Beta Collective');
-    await page.getByLabel('Faction Population').fill('250');
-    await page.getByLabel('Faction Food').fill('120');
+    await page.getByLabel('Faction identifier').last().fill('beta');
+    await page.getByLabel('Faction name').last().fill('Beta Collective');
+    await page.getByLabel('Faction Population').last().fill('250');
+    await page.getByLabel('Faction Food').last().fill('120');
     await page.getByRole('button', { name: 'Save entities' }).click();
     await expect(page.getByText('Factions and relationships saved.')).toBeVisible();
   });

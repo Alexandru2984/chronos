@@ -96,7 +96,7 @@ export function UniverseDetailPage() {
           universe={universe}
           timelines={timelines}
           readOnly={readOnly}
-          onChanged={() => void load()}
+          onChanged={() => load()}
         />
       ) : null}
       {activeTab === 'compare' ? <CompareTab timelines={timelines} /> : null}

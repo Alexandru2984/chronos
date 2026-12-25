@@ -11,6 +11,7 @@ import (
 func openAPIPath() string {
 	candidates := []string{
 		os.Getenv("OPENAPI_PATH"),
+		"/app/api/openapi.yaml",
 		"/app/openapi.yaml",
 		filepath.Join("..", "..", "api", "openapi.yaml"),
 		filepath.Join("api", "openapi.yaml"),
