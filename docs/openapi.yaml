@@ -1,0 +1,304 @@
+openapi: 3.0.3
+info:
+  title: Chronos API
+  version: 0.1.0
+  description: Deterministic branching universe simulation API.
+servers:
+  - url: /
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: OK }
+  /readyz:
+    get:
+      summary: Readiness check
+      responses:
+        '200': { description: Ready }
+        '503': { description: Not ready }
+  /api/v1/auth/register:
+    post:
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                displayName: { type: string }
+      responses:
+        '201': { description: Created }
+        '409': { description: Email exists }
+  /api/v1/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: OK }
+        '401': { description: Invalid credentials }
+  /api/v1/auth/logout:
+    post:
+      summary: Logout
+      responses:
+        '204': { description: No content }
+  /api/v1/auth/me:
+    get:
+      summary: Current user
+      responses:
+        '200': { description: OK }
+        '401': { description: Unauthorized }
+  /api/v1/universes:
+    get:
+      summary: List universes
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Create universe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                seed: { type: integer, format: int64 }
+                config: { type: object }
+                factions:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/FactionInput'
+      responses:
+        '201': { description: Created }
+  /api/v1/universes/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: Get universe
+      responses:
+        '200': { description: OK }
+        '404': { description: Not found }
+    patch:
+      summary: Update universe
+      responses:
+        '200': { description: OK }
+    delete:
+      summary: Delete universe
+      responses:
+        '204': { description: Deleted }
+  /api/v1/universes/{id}/timelines:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: List timelines
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Create timeline
+      responses:
+        '201': { description: Created }
+  /api/v1/universes/{id}/export:
+    get:
+      summary: Export universe
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: OK }
+  /api/v1/universes/import:
+    post:
+      summary: Import universe
+      responses:
+        '201': { description: Created }
+  /api/v1/timelines/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: Get timeline
+      responses:
+        '200': { description: OK }
+    patch:
+      summary: Update timeline
+      responses:
+        '200': { description: OK }
+    delete:
+      summary: Delete timeline
+      responses:
+        '204': { description: Deleted }
+  /api/v1/timelines/{id}/fork:
+    post:
+      summary: Fork timeline
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, forkTick]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                forkTick: { type: integer, format: int64 }
+      responses:
+        '201': { description: Created }
+  /api/v1/timelines/{id}/simulate:
+    post:
+      summary: Start simulation job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticks]
+              properties:
+                ticks: { type: integer, minimum: 1 }
+      responses:
+        '202': { description: Accepted }
+  /api/v1/timelines/{id}/snapshots:
+    get:
+      summary: List snapshots
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: from
+          schema: { type: integer, format: int64 }
+        - in: query
+          name: to
+          schema: { type: integer, format: int64 }
+      responses:
+        '200': { description: OK }
+  /api/v1/timelines/{id}/snapshots/{tick}:
+    get:
+      summary: Get snapshot
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: path
+          name: tick
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200': { description: OK }
+  /api/v1/timelines/{id}/events:
+    get:
+      summary: List events
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Create event
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201': { description: Created }
+  /api/v1/jobs/{id}:
+    get:
+      summary: Get job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: OK }
+  /api/v1/jobs/{id}/cancel:
+    post:
+      summary: Cancel job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: OK }
+  /api/v1/jobs/{id}/stream:
+    get:
+      summary: Stream job progress (SSE)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: SSE stream }
+  /api/v1/compare:
+    post:
+      summary: Compare timelines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [leftTimelineId, rightTimelineId, tick]
+              properties:
+                leftTimelineId: { type: string, format: uuid }
+                rightTimelineId: { type: string, format: uuid }
+                tick: { type: integer, format: int64 }
+      responses:
+        '200': { description: OK }
+components:
+  schemas:
+    FactionInput:
+      type: object
+      required: [key, name, population, food, energy, materials, technology, stability]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        description: { type: string }
+        population: { type: integer, format: int64 }
+        food: { type: integer, format: int64 }
+        energy: { type: integer, format: int64 }
+        materials: { type: integer, format: int64 }
+        technology: { type: integer }
+        stability: { type: integer }

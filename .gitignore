@@ -1,17 +1,18 @@
-
-# Local configuration
+# env / secrets
 .env
 .env.*
 !.env.example
 
-# Dependencies and build artifacts
-node_modules/
-dist/
-coverage/
-*.log
-playwright-report/
-test-results/
+# node
+frontend/node_modules/
+frontend/dist/
 
-# Editors
-.idea/
-.vscode/
+# go
+backend/bin/
+backend/tmp/
+*.test
+
+# misc
+.DS_Store
+*.log
+/tmp/
