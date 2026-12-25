@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Ensure React Flow controls look crisp in both light and dark themes */
+.dark .react-flow__controls {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgb(51 65 85);
+}
+.dark .react-flow__controls-button {
+  background: rgb(15 23 42);
+  fill: rgb(226 232 240);
+  border-bottom-color: rgb(51 65 85);
+}
+.dark .react-flow__controls-button:hover {
+  background: rgb(30 41 59);
+}
