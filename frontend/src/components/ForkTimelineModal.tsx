@@ -130,12 +130,14 @@ export function ForkTimelineModal({
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold mb-1">Alternative Timeline Name</label>
+            <label htmlFor="fork-timeline-name" className="block text-xs font-semibold mb-1">
+              Alternative Timeline Name
+            </label>
             <input
+              id="fork-timeline-name"
               type="text"
               required
               placeholder="e.g. Cooperative Future or Resource Scarcity Branch"
-              aria-label="Branch timeline name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
@@ -143,12 +145,13 @@ export function ForkTimelineModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1">
+            <label htmlFor="fork-tick-number" className="block text-xs font-semibold mb-1">
               Historical Fork Tick (0 .. {parentTimeline.current_tick})
             </label>
             <div className="flex items-center gap-3">
               <input
                 type="range"
+                aria-label="Fork tick slider"
                 min={0}
                 max={parentTimeline.current_tick}
                 value={forkTick}
@@ -156,6 +159,7 @@ export function ForkTimelineModal({
                 className="flex-1"
               />
               <input
+                id="fork-tick-number"
                 type="number"
                 min={0}
                 max={parentTimeline.current_tick}
@@ -168,9 +172,11 @@ export function ForkTimelineModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1">Divergence Law Profile</label>
+            <label htmlFor="fork-law-profile" className="block text-xs font-semibold mb-1">
+              Divergence Law Profile
+            </label>
             <select
-              aria-label="Divergence law profile"
+              id="fork-law-profile"
               value={preset}
               onChange={(e) => setPreset(e.target.value as PresetProfile)}
               className="w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
@@ -183,10 +189,12 @@ export function ForkTimelineModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1">Description (Optional)</label>
+            <label htmlFor="fork-description" className="block text-xs font-semibold mb-1">
+              Description (Optional)
+            </label>
             <textarea
+              id="fork-description"
               rows={2}
-              aria-label="Branch description"
               placeholder="Describe what diverges in this timeline..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
