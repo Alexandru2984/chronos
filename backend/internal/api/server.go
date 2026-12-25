@@ -83,9 +83,11 @@ func (s *Server) Serve(addr string) error {
 		Handler:           s.engine,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
-		WriteTimeout:      60 * time.Second,
-		IdleTimeout:       120 * time.Second,
-		MaxHeaderBytes:    1 << 20,
+		// No WriteTimeout: Server-Sent Events streams must stay open for the
+		// lifetime of a simulation job. Heartbeats keep proxies alive.
+		WriteTimeout:   0,
+		IdleTimeout:    120 * time.Second,
+		MaxHeaderBytes: 1 << 20,
 	}
 	return s.http.ListenAndServe()
 }

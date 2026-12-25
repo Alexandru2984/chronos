@@ -172,6 +172,60 @@ func TestForkIsolationAndHistory(t *testing.T) {
 	}
 }
 
+func TestJobCancellationAndRestartRecovery(t *testing.T) {
+	st := testStore(t)
+	ctx := context.Background()
+	u := testUser(t, st, "jobs@example.com")
+	_, root, err := st.CreateUniverse(ctx, u.ID, "U", "", 4, testConfig(4))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pending, err := st.CreateJob(ctx, root.ID, 5, u.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	status, err := st.RequestCancel(ctx, pending.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status != "cancelled" {
+		t.Fatalf("pending cancellation status = %s, want cancelled", status)
+	}
+	running, err := st.CreateJob(ctx, root.ID, 5, u.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claimed, err := st.ClaimNextPending(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if claimed.ID != running.ID || claimed.Status != "running" {
+		t.Fatalf("claimed %+v", claimed)
+	}
+	status, err = st.RequestCancel(ctx, running.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status != "running" {
+		t.Fatalf("running cancellation status = %s, want running", status)
+	}
+	cancelled, _ := st.JobByID(ctx, running.ID)
+	if !cancelled.CancelRequested {
+		t.Fatal("cancel flag was not persisted")
+	}
+	recovered, err := st.RecoverInterruptedJobs(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if recovered != 1 {
+		t.Fatalf("recovered %d jobs, want 1", recovered)
+	}
+	final, _ := st.JobByID(ctx, running.ID)
+	if final.Status != "failed" || final.Error == nil || *final.Error != "interrupted by application restart" {
+		t.Fatalf("restart recovery produced %+v", final)
+	}
+}
+
 func mustDecodeState(t *testing.T, raw []byte) *sim.State {
 	t.Helper()
 	st, err := decodeState(raw)
