@@ -377,7 +377,7 @@ func (s *Server) listSnapshots(c *gin.Context) {
 	if limit != nil {
 		points = *limit
 	}
-	page, err := s.svc.ListSnapshots(c.Request.Context(), currentUser(c).ID, id, from, to, points)
+	page, err := s.svc.ListSnapshots(c.Request.Context(), currentUser(c).ID, id, from, to, points, c.Query("factions") == "true")
 	respond(c, http.StatusOK, page, err)
 }
 

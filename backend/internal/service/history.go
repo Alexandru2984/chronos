@@ -16,6 +16,8 @@ type SnapshotSummary struct {
 	Tick   int64      `json:"tick"`
 	Hash   string     `json:"hash"`
 	Totals sim.Totals `json:"totals"`
+	// Factions is filled only when per-faction detail is requested.
+	Factions []sim.FactionState `json:"factions,omitempty"`
 }
 
 // SnapshotPage is a possibly down-sampled slice of history.
@@ -30,36 +32,47 @@ type SnapshotPage struct {
 const (
 	defaultPoints = 500
 	maxPoints     = 2000
+	// maxDetailPoints bounds responses that carry every faction per point.
+	maxDetailPoints = 400
 )
 
 // snapshotSeries returns ticks from..to, sampled so at most about limit points
 // are returned. The last tick of the range is always included.
-func snapshotSeries(ctx context.Context, q querier, timelineID uuid.UUID, from, to, limit int64) ([]SnapshotSummary, int64, error) {
+func snapshotSeries(ctx context.Context, q querier, timelineID uuid.UUID, from, to, limit int64, detail bool) ([]SnapshotSummary, int64, error) {
 	step := int64(1)
 	if span := to - from + 1; span > limit {
 		step = (span + limit - 1) / limit
 	}
-	rows, err := q.Query(ctx, `SELECT tick, hash, population, food, energy, materials, technology, stability
+	rows, err := q.Query(ctx, `SELECT tick, hash, population, food, energy, materials, technology, stability,
+		CASE WHEN $5 THEN state END
 		FROM snapshots WHERE timeline_id = $1 AND tick BETWEEN $2 AND $3 AND ((tick - $2) % $4 = 0 OR tick = $3)
-		ORDER BY tick`, timelineID, from, to, step)
+		ORDER BY tick`, timelineID, from, to, step, detail)
 	if err != nil {
 		return nil, step, err
 	}
 	out, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (SnapshotSummary, error) {
 		var s SnapshotSummary
-		err := row.Scan(&s.Tick, &s.Hash, &s.Totals.Population, &s.Totals.Food, &s.Totals.Energy,
-			&s.Totals.Materials, &s.Totals.Technology, &s.Totals.Stability)
+		var data *string
+		if err := row.Scan(&s.Tick, &s.Hash, &s.Totals.Population, &s.Totals.Food, &s.Totals.Energy,
+			&s.Totals.Materials, &s.Totals.Technology, &s.Totals.Stability, &data); err != nil || data == nil {
+			return s, err
+		}
+		state, err := sim.DecodeState([]byte(*data))
+		s.Factions = state.Factions
 		return s, err
 	})
 	return out, step, err
 }
 
 // ListSnapshots returns history summaries. Nil bounds mean the whole history.
-func (s *Service) ListSnapshots(ctx context.Context, userID, timelineID uuid.UUID, from, to *int64, limit int64) (page SnapshotPage, err error) {
+func (s *Service) ListSnapshots(ctx context.Context, userID, timelineID uuid.UUID, from, to *int64, limit int64, detail bool) (page SnapshotPage, err error) {
 	if limit <= 0 {
 		limit = defaultPoints
 	}
 	limit = min(limit, maxPoints)
+	if detail {
+		limit = min(limit, maxDetailPoints)
+	}
 	err = s.readTx(ctx, func(tx pgx.Tx) error {
 		if _, err := timelineAccess(ctx, tx, userID, timelineID); err != nil {
 			return err
@@ -77,7 +90,7 @@ func (s *Service) ListSnapshots(ctx context.Context, userID, timelineID uuid.UUI
 		if page.From > page.To {
 			return invalidField("from", "must not be greater than 'to'")
 		}
-		page.Snapshots, page.Step, err = snapshotSeries(ctx, tx, timelineID, page.From, page.To, limit)
+		page.Snapshots, page.Step, err = snapshotSeries(ctx, tx, timelineID, page.From, page.To, limit, detail)
 		return err
 	})
 	return page, err

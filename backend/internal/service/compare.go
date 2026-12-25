@@ -310,7 +310,7 @@ func (s *Service) Compare(ctx context.Context, userID uuid.UUID, in CompareInput
 			if c.Executions, err = loadExecutions(ctx, tx, id, 0, c.Tick, comparisonHistory); err != nil {
 				return err
 			}
-			if c.Series, _, err = snapshotSeries(ctx, tx, id, 0, c.Tick, comparisonPoints); err != nil {
+			if c.Series, _, err = snapshotSeries(ctx, tx, id, 0, c.Tick, comparisonPoints, false); err != nil {
 				return err
 			}
 			result.Timelines = append(result.Timelines, c)

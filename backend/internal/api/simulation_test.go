@@ -44,6 +44,15 @@ func TestReferenceScenarioAndSnapshots(t *testing.T) {
 	if page.CurrentTick != 100 || len(page.Snapshots) > 12 || page.Snapshots[len(page.Snapshots)-1].Tick != 100 {
 		t.Fatalf("page = %+v", page)
 	}
+	var detail struct {
+		Snapshots []struct {
+			Factions []struct{ Key string }
+		}
+	}
+	c.do("GET", "/api/v1/timelines/"+root.ID+"/snapshots?factions=true&limit=5", nil, 200, &detail)
+	if len(detail.Snapshots) == 0 || len(detail.Snapshots[0].Factions) != 1 || detail.Snapshots[0].Factions[0].Key != "alpha" {
+		t.Fatalf("faction detail = %+v", detail)
+	}
 	c.verifyReplay(root.ID)
 }
 

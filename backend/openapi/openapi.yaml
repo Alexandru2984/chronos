@@ -1532,6 +1532,12 @@ paths:
           format: int64
           minimum: 1
           maximum: 2000
+      - name: factions
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Include per-faction values (at most 400 points)
       responses:
         '200':
           description: Success
@@ -3010,6 +3016,10 @@ components:
           type: string
         totals:
           $ref: '#/components/schemas/Totals'
+        factions:
+          type: array
+          items:
+            $ref: '#/components/schemas/FactionState'
       required:
       - tick
       - hash
