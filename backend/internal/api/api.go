@@ -4,11 +4,12 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
-	"net/http"
 	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
 	"net/url"
-		"strings"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -20,9 +21,9 @@ import (
 )
 
 type Server struct {
-	Store       *store.Store
-	Hub         *store.Hub
-	MaxJobTicks int64
+	Store        *store.Store
+	Hub          *store.Hub
+	MaxJobTicks  int64
 	SecureCookie bool
 }
 
@@ -405,18 +406,18 @@ func (s *Server) listUniverses(c *gin.Context) {
 }
 
 type factionInput struct {
-	ClientRef                string `json:"client_ref,omitempty"`
-	ID                       string `json:"id,omitempty"`
-	Name                     string `json:"name"`
-	Description              string `json:"description"`
-	Population               int64  `json:"population"`
-	Food                     int64  `json:"food"`
-	Energy                   int64  `json:"energy"`
-	Materials                int64  `json:"materials"`
-	Technology               int64  `json:"technology"`
-	Stability                int64  `json:"stability"`
-	ProductionModifierBps    *int64 `json:"production_modifier_bps"`
-	ConsumptionModifierBps   *int64 `json:"consumption_modifier_bps"`
+	ClientRef              string `json:"client_ref,omitempty"`
+	ID                     string `json:"id,omitempty"`
+	Name                   string `json:"name"`
+	Description            string `json:"description"`
+	Population             int64  `json:"population"`
+	Food                   int64  `json:"food"`
+	Energy                 int64  `json:"energy"`
+	Materials              int64  `json:"materials"`
+	Technology             int64  `json:"technology"`
+	Stability              int64  `json:"stability"`
+	ProductionModifierBps  *int64 `json:"production_modifier_bps"`
+	ConsumptionModifierBps *int64 `json:"consumption_modifier_bps"`
 }
 
 func (fi factionInput) toFaction() store.Faction {
@@ -454,12 +455,12 @@ type relationshipInput struct {
 }
 
 type createUniverseReq struct {
-	Name         string             `json:"name"`
-	Description  string             `json:"description"`
-	Seed         *int64             `json:"seed"`
-	Factions     []factionInput     `json:"factions"`
+	Name          string              `json:"name"`
+	Description   string              `json:"description"`
+	Seed          *int64              `json:"seed"`
+	Factions      []factionInput      `json:"factions"`
 	Relationships []relationshipInput `json:"relationships"`
-	Rules        *sim.Rules         `json:"rules"`
+	Rules         *sim.Rules          `json:"rules"`
 }
 
 func (s *Server) createUniverse(c *gin.Context) {
@@ -499,15 +500,22 @@ func (s *Server) createUniverse(c *gin.Context) {
 	}
 	refToIdx := map[string]int{}
 	for i, fi := range req.Factions {
-		if fi.ClientRef == "" {
-			badRequest(c, "each faction requires client_ref at universe creation")
-			return
+		// client_ref is optional for API convenience: fall back to a
+		// client-supplied id, then to a generated positional ref.
+		ref := fi.ClientRef
+		if ref == "" {
+			ref = fi.ID
 		}
-		if _, dup := refToIdx[fi.ClientRef]; dup {
+		if ref == "" {
+			ref = fmt.Sprintf("f%d", i+1)
+		}
+		if _, dup := refToIdx[ref]; dup {
 			badRequest(c, "duplicate faction client_ref")
 			return
 		}
-		refToIdx[fi.ClientRef] = i
+		refToIdx[ref] = i
+		// Also allow relationships to reference factions by generated ref.
+		refToIdx[fmt.Sprintf("f%d", i+1)] = i
 		if fi.Name == "" || len(fi.Name) > 200 {
 			badRequest(c, "faction name must be 1..200 characters")
 			return
@@ -517,16 +525,28 @@ func (s *Server) createUniverse(c *gin.Context) {
 			return
 		}
 	}
+	resolveRef := func(r relationshipInput, isSource bool) string {
+		if isSource {
+			if r.SourceRef != "" {
+				return r.SourceRef
+			}
+			return r.SourceFactionID
+		}
+		if r.TargetRef != "" {
+			return r.TargetRef
+		}
+		return r.TargetFactionID
+	}
 	for _, r := range req.Relationships {
-		if _, ok := refToIdx[r.SourceRef]; !ok {
-			badRequest(c, "relationship source_ref refers to unknown faction")
+		if _, ok := refToIdx[resolveRef(r, true)]; !ok {
+			badRequest(c, "relationship source refers to unknown faction")
 			return
 		}
-		if _, ok := refToIdx[r.TargetRef]; !ok {
-			badRequest(c, "relationship target_ref refers to unknown faction")
+		if _, ok := refToIdx[resolveRef(r, false)]; !ok {
+			badRequest(c, "relationship target refers to unknown faction")
 			return
 		}
-		if r.SourceRef == r.TargetRef {
+		if resolveRef(r, true) == resolveRef(r, false) {
 			badRequest(c, "relationship source and target must differ")
 			return
 		}
@@ -567,7 +587,7 @@ func (s *Server) createUniverse(c *gin.Context) {
 	for _, r := range req.Relationships {
 		_, err := tx.Exec(ctx,
 			`INSERT INTO relationships(universe_id,source_faction_id,target_faction_id,score) VALUES($1,$2,$3,$4)`,
-			universeID, factionIDs[refToIdx[r.SourceRef]], factionIDs[refToIdx[r.TargetRef]], r.Score)
+			universeID, factionIDs[refToIdx[resolveRef(r, true)]], factionIDs[refToIdx[resolveRef(r, false)]], r.Score)
 		if err != nil {
 			internalErr(c, err)
 			return
@@ -594,7 +614,7 @@ func (s *Server) createUniverse(c *gin.Context) {
 	}
 	for _, r := range req.Relationships {
 		st.Relationships = append(st.Relationships, sim.Relationship{
-			SourceFactionID: factionIDs[refToIdx[r.SourceRef]], TargetFactionID: factionIDs[refToIdx[r.TargetRef]],
+			SourceFactionID: factionIDs[refToIdx[resolveRef(r, true)]], TargetFactionID: factionIDs[refToIdx[resolveRef(r, false)]],
 			Score: r.Score, Status: sim.StatusForScore(r.Score),
 		})
 	}
