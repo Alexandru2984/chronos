@@ -215,6 +215,17 @@
       "parameter": null,
       "options": [],
       "treatment": "The rule reads '20 points per tick' and 'a shortage exists', so exactly one penalty applies. This is treated as normative."
+    },
+    {
+      "id": "AMB-20",
+      "spec_refs": [
+        "11",
+        "12"
+      ],
+      "question": "Is the snapshot of the fork tick available through the child timeline?",
+      "parameter": null,
+      "options": [],
+      "treatment": "Either answer passes. Inheritance is proven by the first tick computed on the child."
     }
   ]
 }

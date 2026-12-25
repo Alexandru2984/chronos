@@ -1,0 +1,44 @@
+{
+  "extends": "default.v1.json",
+  "id": "synthetic-target",
+  "status": "synthetic",
+  "justification": "Maps the optional capabilities of the evaluator's own synthetic self-test target. Never used for participants.",
+  "authentication": {
+    "mode": "cookie",
+    "token_paths": [],
+    "csrf": {"cookie": "chronos_csrf", "header": "X-CSRF-Token"}
+  },
+  "operations": {
+    "archive_universe": {
+      "method": "POST",
+      "path": "/api/v1/universes/{universe_id}/archive",
+      "returns": {"entity": "universe", "roots": ["data.universe", "universe", "data", ""], "many": false},
+      "documentation": "Evaluator self-test target (src/chronos_evaluator/synthetic/server.py)"
+    },
+    "restore_universe": {
+      "method": "POST",
+      "path": "/api/v1/universes/{universe_id}/restore",
+      "returns": {"entity": "universe", "roots": ["data.universe", "universe", "data", ""], "many": false},
+      "documentation": "Evaluator self-test target (src/chronos_evaluator/synthetic/server.py)"
+    },
+    "duplicate_universe": {
+      "method": "POST",
+      "path": "/api/v1/universes/{universe_id}/duplicate",
+      "returns": {"entity": "universe", "roots": ["data.universe", "universe", "data", ""], "many": false},
+      "documentation": "Evaluator self-test target (src/chronos_evaluator/synthetic/server.py)"
+    },
+    "share_universe": {
+      "method": "POST",
+      "path": "/api/v1/universes/{universe_id}/shares",
+      "body": {"email": "$grantee_email"},
+      "returns": {"entity": "share", "roots": ["data.share", "share", "data", ""], "many": false},
+      "documentation": "Evaluator self-test target (src/chronos_evaluator/synthetic/server.py)"
+    },
+    "replay_timeline": {
+      "method": "POST",
+      "path": "/api/v1/timelines/{timeline_id}/replay",
+      "returns": {"entity": "replay", "roots": ["data.replay", "replay", "data", ""], "many": false},
+      "documentation": "Evaluator self-test target (src/chronos_evaluator/synthetic/server.py)"
+    }
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "adapter_schema_version": "1.0.0",
+  "id": "chronos-spec-default",
+  "version": "1.0.0",
+  "status": "default",
+  "justification": "The specification mandates endpoints but no payload shapes. This adapter documents the conventions tried when no participant adapter exists; mismatches are blocked, never failed.",
+  "authentication": {"mode": "cookie", "token_paths": ["token", "access_token", "data.token", "data.access_token"]},
+  "setup": [{"operation": "create_universe"}],
+  "operations": {
+    "health": {
+      "method": "GET",
+      "path": "/healthz",
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "ready": {
+      "method": "GET",
+      "path": "/readyz",
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "register": {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "body": {"email": "$email", "username": "$username", "password": "$password"},
+      "returns": {"entity": "user", "roots": ["data.user", "user", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "login": {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "body": {"email": "$email", "password": "$password"},
+      "returns": {"entity": "user", "roots": ["data.user", "user", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "logout": {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "me": {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "returns": {"entity": "user", "roots": ["data.user", "user", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "list_universes": {
+      "method": "GET",
+      "path": "/api/v1/universes",
+      "returns": {
+        "entity": "universe",
+        "roots": ["data.universes", "data.items", "universes", "items", "data", ""],
+        "many": true
+      },
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "create_universe": {
+      "method": "POST",
+      "path": "/api/v1/universes",
+      "body": {
+        "name": "$name",
+        "description": "$description",
+        "seed": "$seed",
+        "initial_state": {
+          "factions": {
+            "$each": "$factions",
+            "as": {
+              "id": "$faction_slug",
+              "name": "$faction_name",
+              "description": "$faction_description",
+              "population": "$population",
+              "food": "$food",
+              "energy": "$energy",
+              "materials": "$materials",
+              "technology": "$technology",
+              "stability": "$stability",
+              "production_modifier_bp": "$production_modifier_bp",
+              "consumption_modifier_bp": "$consumption_modifier_bp"
+            }
+          },
+          "relationships": {
+            "$each": "$relationships",
+            "as": {
+              "source_faction_id": "$source_slug",
+              "target_faction_id": "$target_slug",
+              "score": "$score",
+              "status": "$disposition"
+            }
+          }
+        },
+        "rules": {
+          "food_production_rate": "$rates.food_production",
+          "food_consumption_rate": "$rates.food_consumption",
+          "energy_production_rate": "$rates.energy_production",
+          "energy_consumption_rate": "$rates.energy_consumption",
+          "materials_population_divisor": "$rates.materials_divisor",
+          "population_growth_bp": "$rates.growth_bp",
+          "population_decline_bp": "$rates.decline_bp",
+          "shortage_stability_penalty": "$rates.stability_penalty",
+          "stability_recovery": "$rates.stability_recovery",
+          "technology_production_bp": "$rates.technology_production_bp",
+          "conditional": {
+            "$each": "$conditional_rules",
+            "as": {
+              "id": "$rule_id",
+              "name": "$rule_id",
+              "priority": "$priority",
+              "condition": {"$predicate": "$when"},
+              "set": "$rule_rates"
+            }
+          }
+        }
+      },
+      "returns": {"entity": "universe", "roots": ["data.universe", "universe", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "get_universe": {
+      "method": "GET",
+      "path": "/api/v1/universes/{universe_id}",
+      "returns": {"entity": "universe", "roots": ["data.universe", "universe", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "update_universe": {
+      "method": "PATCH",
+      "path": "/api/v1/universes/{universe_id}",
+      "body": {"name": {"$optional": "$name"}, "description": {"$optional": "$description"}},
+      "returns": {"entity": "universe", "roots": ["data.universe", "universe", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "delete_universe": {
+      "method": "DELETE",
+      "path": "/api/v1/universes/{universe_id}",
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "list_timelines": {
+      "method": "GET",
+      "path": "/api/v1/universes/{universe_id}/timelines",
+      "returns": {
+        "entity": "timeline",
+        "roots": ["data.timelines", "data.items", "timelines", "items", "data", ""],
+        "many": true
+      },
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "create_timeline": {
+      "method": "POST",
+      "path": "/api/v1/universes/{universe_id}/timelines",
+      "body": {"name": "$name", "description": "$description"},
+      "returns": {"entity": "timeline", "roots": ["data.timeline", "timeline", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "get_timeline": {
+      "method": "GET",
+      "path": "/api/v1/timelines/{timeline_id}",
+      "returns": {"entity": "timeline", "roots": ["data.timeline", "timeline", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "update_timeline": {
+      "method": "PATCH",
+      "path": "/api/v1/timelines/{timeline_id}",
+      "body": {"name": {"$optional": "$name"}, "description": {"$optional": "$description"}},
+      "returns": {"entity": "timeline", "roots": ["data.timeline", "timeline", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "delete_timeline": {
+      "method": "DELETE",
+      "path": "/api/v1/timelines/{timeline_id}",
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "fork_timeline": {
+      "method": "POST",
+      "path": "/api/v1/timelines/{timeline_id}/fork",
+      "body": {"tick": "$tick", "name": "$name", "description": "$description"},
+      "returns": {"entity": "timeline", "roots": ["data.timeline", "timeline", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "simulate": {
+      "method": "POST",
+      "path": "/api/v1/timelines/{timeline_id}/simulate",
+      "body": {"ticks": "$ticks"},
+      "returns": {"entity": "job", "roots": ["data.job", "job", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "list_snapshots": {
+      "method": "GET",
+      "path": "/api/v1/timelines/{timeline_id}/snapshots",
+      "returns": {
+        "entity": "snapshot",
+        "roots": ["data.snapshots", "data.items", "snapshots", "items", "data", ""],
+        "many": true
+      },
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "get_snapshot": {
+      "method": "GET",
+      "path": "/api/v1/timelines/{timeline_id}/snapshots/{tick}",
+      "returns": {"entity": "snapshot", "roots": ["data.snapshot", "snapshot", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "list_events": {
+      "method": "GET",
+      "path": "/api/v1/timelines/{timeline_id}/events",
+      "returns": {
+        "entity": "event",
+        "roots": ["data.events", "data.items", "events", "items", "data", ""],
+        "many": true
+      },
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "create_event": {
+      "method": "POST",
+      "path": "/api/v1/timelines/{timeline_id}/events",
+      "body": {
+        "name": "$event_name",
+        "description": "$event_description",
+        "trigger": {
+          "type": "$trigger_type",
+          "tick": {"$optional": "$tick"},
+          "condition": {"$predicate": "$when"},
+          "once": "$once"
+        },
+        "effects": {
+          "$each": "$effects",
+          "as": {
+            "type": "$field",
+            "faction_id": {"$optional": "$faction_id"},
+            "source_faction_id": {"$optional": "$source_id"},
+            "target_faction_id": {"$optional": "$target_id"},
+            "amount": "$delta"
+          }
+        }
+      },
+      "returns": {"entity": "event", "roots": ["data.event", "event", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "get_job": {
+      "method": "GET",
+      "path": "/api/v1/jobs/{job_id}",
+      "returns": {"entity": "job", "roots": ["data.job", "job", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "cancel_job": {
+      "method": "POST",
+      "path": "/api/v1/jobs/{job_id}/cancel",
+      "returns": {"entity": "job", "roots": ["data.job", "job", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "stream_job": {
+      "method": "GET",
+      "path": "/api/v1/jobs/{job_id}/stream",
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "compare": {
+      "method": "POST",
+      "path": "/api/v1/compare",
+      "body": {"timeline_ids": "$timeline_ids"},
+      "returns": {
+        "entity": "comparison",
+        "roots": ["data.comparison", "comparison", "data", ""],
+        "many": false
+      },
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "export_universe": {
+      "method": "GET",
+      "path": "/api/v1/universes/{universe_id}/export",
+      "returns": {"entity": "document", "roots": [""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    },
+    "import_universe": {
+      "method": "POST",
+      "path": "/api/v1/universes/import",
+      "body": "$document",
+      "returns": {"entity": "universe", "roots": ["data.universe", "universe", "data", ""], "many": false},
+      "documentation": "Specification section 16; payload shape is an evaluator convention"
+    }
+  },
+  "entities": {
+    "user": {
+      "id": ["id", "user_id"],
+      "email": ["email"],
+      "username": ["username", "name", "display_name"]
+    },
+    "universe": {
+      "id": ["id", "universe_id"],
+      "name": ["name"],
+      "description": ["description"],
+      "seed": ["seed", "simulation_seed"],
+      "created_at": ["created_at", "createdAt"],
+      "updated_at": ["updated_at", "updatedAt", "modified_at"],
+      "schema_version": ["schema_version", "schemaVersion"],
+      "archived": ["archived", "is_archived", "archived_at", "status"],
+      "root_timeline_id": ["root_timeline_id", "root_timeline.id"],
+      "factions": ["initial_state.factions", "factions", "config.factions"],
+      "relationships": ["initial_state.relationships", "relationships"],
+      "rules": ["rules", "config.rules", "simulation_config"]
+    },
+    "timeline": {
+      "id": ["id", "timeline_id"],
+      "universe_id": ["universe_id", "universeId"],
+      "parent_id": ["parent_timeline_id", "parent_id", "parentId"],
+      "fork_tick": ["fork_tick", "forkTick"],
+      "name": ["name"],
+      "description": ["description"],
+      "current_tick": ["current_tick", "currentTick", "tick"],
+      "status": ["status"]
+    },
+    "faction": {
+      "id": ["id", "faction_id"],
+      "name": ["name", "faction_name"],
+      "description": ["description"],
+      "population": ["population"],
+      "food": ["food", "resources.food"],
+      "energy": ["energy", "resources.energy"],
+      "materials": ["materials", "resources.materials"],
+      "technology": ["technology", "technology_level"],
+      "stability": ["stability"]
+    },
+    "relationship": {
+      "source": ["source_faction_id", "source_id", "source"],
+      "target": ["target_faction_id", "target_id", "target"],
+      "score": ["score", "relationship_score"],
+      "status": ["status", "disposition"]
+    },
+    "snapshot": {
+      "tick": ["tick"],
+      "hash": ["state_hash", "hash", "sha256"],
+      "factions": ["state.factions", "factions"],
+      "relationships": ["state.relationships", "relationships"]
+    },
+    "event": {
+      "id": ["id", "event_id"],
+      "name": ["name"],
+      "description": ["description"],
+      "trigger": ["trigger"],
+      "effect": ["effects", "effect"],
+      "status": ["status", "execution_status"],
+      "timeline_id": ["timeline_id"],
+      "execution_tick": ["execution_tick", "executed_tick", "last_executed_tick"]
+    },
+    "job": {
+      "id": ["id", "job_id"],
+      "status": ["status", "state"],
+      "progress": ["completed_ticks", "progress", "processed_ticks"],
+      "total": ["requested_ticks", "total_ticks", "ticks"],
+      "error": ["error", "error_message"]
+    },
+    "comparison": {},
+    "document": {
+      "version": ["schema_version", "version", "format_version"],
+      "rules": ["universe.rules", "rules"],
+      "timelines": ["timelines"],
+      "snapshots": ["snapshots"],
+      "events": ["events"],
+      "event_history": ["event_executions", "event_history", "executions"]
+    },
+    "share": {"id": ["id", "token"]},
+    "replay": {"hash": ["state_hash", "hash"], "matches": ["matches", "verified", "deterministic"]}
+  },
+  "enums": {
+    "job_status": {
+      "queued": "queued",
+      "pending": "queued",
+      "running": "running",
+      "in_progress": "running",
+      "processing": "running",
+      "cancelling": "running",
+      "canceling": "running",
+      "completed": "completed",
+      "succeeded": "completed",
+      "done": "completed",
+      "finished": "completed",
+      "failed": "failed",
+      "error": "failed",
+      "cancelled": "cancelled",
+      "canceled": "cancelled"
+    },
+    "archived": {"true": true, "archived": true, "false": false, "active": false, "none": false},
+    "event_status": {
+      "executed": "executed",
+      "completed": "executed",
+      "fired": "executed",
+      "triggered": "executed",
+      "pending": "pending",
+      "scheduled": "pending",
+      "active": "pending"
+    }
+  },
+  "predicate": {
+    "comparison": {"field": "$field", "operator": "$operator", "value": "$value", "faction_id": "$faction_id"},
+    "all": {"and": "$children"},
+    "any": {"or": "$children"}
+  }
+}
