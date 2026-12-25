@@ -1,0 +1,72 @@
+name: Chronos CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend Test & Build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: chronos_test
+          POSTGRES_USER: chronos
+          POSTGRES_PASSWORD: chronos_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U chronos -d chronos_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache-dependency-path: backend/go.sum
+      - name: Vet & Test (including PostgreSQL integration tests)
+        working-directory: backend
+        env:
+          CHRONOS_TEST_DATABASE_URL: postgres://chronos:chronos_ci_password@127.0.0.1:5432/chronos_test?sslmode=disable
+        run: |
+          go vet ./...
+          go test -v -race ./...
+      - name: Build Backend Binary
+        working-directory: backend
+        run: go build -o /tmp/chronos-backend ./cmd/chronos
+
+  frontend:
+    name: Frontend Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install Dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: TypeScript Strict Check
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Vitest Unit & Component Tests
+        working-directory: frontend
+        run: npm test
+      - name: Production Build
+        working-directory: frontend
+        run: npm run build
+
+  compose:
+    name: Validate Docker Compose Contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose.yaml
+        run: docker compose -f compose.yaml config -q
