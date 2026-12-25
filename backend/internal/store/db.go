@@ -51,15 +51,22 @@ func (s *Store) Close() {
 func (s *Store) Pool() *pgxpool.Pool { return s.pool }
 
 // MigrateDir resolves the migrations directory using the first existing
-// candidate.
+// candidate: an explicit environment override, the container path, the
+// current directory, then every ancestor directory.
 func MigrateDir() string {
-	candidates := []string{
-		os.Getenv("MIGRATIONS_DIR"),
-		"/app/migrations",
-		filepath.Join("..", "migrations"),
-		filepath.Join("..", "..", "migrations"),
-		"migrations",
+	candidates := []string{os.Getenv("MIGRATIONS_DIR"), "/app/migrations"}
+	if wd, err := os.Getwd(); err == nil {
+		dir := wd
+		for i := 0; i < 8; i++ {
+			candidates = append(candidates, filepath.Join(dir, "migrations"))
+			parent := filepath.Dir(dir)
+			if parent == dir {
+				break
+			}
+			dir = parent
+		}
 	}
+	candidates = append(candidates, "migrations")
 	for _, c := range candidates {
 		if c == "" {
 			continue

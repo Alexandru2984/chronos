@@ -14,15 +14,15 @@ const ExportFormat = "chronos-universe"
 const ExportVersion = 1
 
 type ExportDocument struct {
-	Format     string           `json:"format"`
-	Version    int              `json:"version"`
-	ExportedAt time.Time        `json:"exported_at"`
-	Universe   ExportUniverse   `json:"universe"`
-	Timelines  []ExportTimeline `json:"timelines"`
-	Snapshots  []ExportSnapshot `json:"snapshots"`
-	Events     []ExportEvent    `json:"events"`
+	Format     string            `json:"format"`
+	Version    int               `json:"version"`
+	ExportedAt time.Time         `json:"exported_at"`
+	Universe   ExportUniverse    `json:"universe"`
+	Timelines  []ExportTimeline  `json:"timelines"`
+	Snapshots  []ExportSnapshot  `json:"snapshots"`
+	Events     []ExportEvent     `json:"events"`
 	Executions []ExportExecution `json:"executions"`
-	Shares     []ExportShare    `json:"shares"`
+	Shares     []ExportShare     `json:"shares"`
 }
 
 type ExportUniverse struct {
@@ -95,9 +95,9 @@ func (s *Store) ExportUniverse(ctx context.Context, universeID string) (*ExportD
 			ID: u.ID, Name: u.Name, Description: u.Description, Seed: u.Seed,
 			SchemaVersion: u.SchemaVersion, Config: u.Config, Status: u.Status,
 		},
-		Timelines: []ExportTimeline{},
-		Snapshots: []ExportSnapshot{},
-		Events:    []ExportEvent{},
+		Timelines:  []ExportTimeline{},
+		Snapshots:  []ExportSnapshot{},
+		Events:     []ExportEvent{},
 		Executions: []ExportExecution{},
 	}
 	for _, t := range timelines {

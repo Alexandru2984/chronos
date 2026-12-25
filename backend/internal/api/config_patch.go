@@ -9,16 +9,16 @@ import (
 )
 
 type rulesPatch struct {
-	FoodProductionPerPopulation    *int64               `json:"food_production_per_population"`
-	FoodConsumptionPerPopulation   *int64               `json:"food_consumption_per_population"`
-	EnergyProductionPerPopulation  *int64               `json:"energy_production_per_population"`
-	EnergyConsumptionPerPopulation *int64               `json:"energy_consumption_per_population"`
-	MaterialsProductionDivisor     *int64               `json:"materials_production_divisor"`
-	PopulationGrowthBp             *int64               `json:"population_growth_basis_points"`
-	PopulationDeclineBp            *int64               `json:"population_decline_basis_points"`
-	ShortageStabilityPenalty       *int64               `json:"shortage_stability_penalty"`
-	StabilityRecovery              *int64               `json:"stability_recovery"`
-	TechnologyGrowthBp             *int64               `json:"technology_growth_basis_points"`
+	FoodProductionPerPopulation    *int64                `json:"food_production_per_population"`
+	FoodConsumptionPerPopulation   *int64                `json:"food_consumption_per_population"`
+	EnergyProductionPerPopulation  *int64                `json:"energy_production_per_population"`
+	EnergyConsumptionPerPopulation *int64                `json:"energy_consumption_per_population"`
+	MaterialsProductionDivisor     *int64                `json:"materials_production_divisor"`
+	PopulationGrowthBp             *int64                `json:"population_growth_basis_points"`
+	PopulationDeclineBp            *int64                `json:"population_decline_basis_points"`
+	ShortageStabilityPenalty       *int64                `json:"shortage_stability_penalty"`
+	StabilityRecovery              *int64                `json:"stability_recovery"`
+	TechnologyGrowthBp             *int64                `json:"technology_growth_basis_points"`
 	Conditional                    []sim.ConditionalRule `json:"conditional_rules"`
 }
 
@@ -27,11 +27,11 @@ type settingsPatch struct {
 }
 
 type configPatch struct {
-	SchemaVersion *int                      `json:"schema_version"`
-	Seed          *int64                    `json:"seed"`
-	Factions      []sim.FactionConfig       `json:"factions"`
-	Relationships []sim.RelationshipConfig  `json:"relationships"`
-	Rules         *rulesPatch               `json:"rules"`
+	SchemaVersion *int                     `json:"schema_version"`
+	Seed          *int64                   `json:"seed"`
+	Factions      []sim.FactionConfig      `json:"factions"`
+	Relationships []sim.RelationshipConfig `json:"relationships"`
+	Rules         *rulesPatch              `json:"rules"`
 	Settings      *settingsPatch           `json:"settings"`
 }
 

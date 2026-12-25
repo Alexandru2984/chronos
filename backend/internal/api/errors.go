@@ -53,12 +53,18 @@ func newAPIError(status int, code, msg string) *APIError {
 	return &APIError{Status: status, Code: code, Message: msg}
 }
 
-func errBadRequest(msg string) *APIError  { return newAPIError(http.StatusBadRequest, CodeInvalidRequest, msg) }
-func errUnauthorized(msg string) *APIError { return newAPIError(http.StatusUnauthorized, CodeUnauthorized, msg) }
-func errForbidden(msg string) *APIError   { return newAPIError(http.StatusForbidden, CodeForbidden, msg) }
-func errNotFound(msg string) *APIError    { return newAPIError(http.StatusNotFound, CodeNotFound, msg) }
-func errConflict(msg string) *APIError    { return newAPIError(http.StatusConflict, CodeConflict, msg) }
-func errValidation(msg string) *APIError  { return newAPIError(http.StatusUnprocessableEntity, CodeValidation, msg) }
+func errBadRequest(msg string) *APIError {
+	return newAPIError(http.StatusBadRequest, CodeInvalidRequest, msg)
+}
+func errUnauthorized(msg string) *APIError {
+	return newAPIError(http.StatusUnauthorized, CodeUnauthorized, msg)
+}
+func errForbidden(msg string) *APIError { return newAPIError(http.StatusForbidden, CodeForbidden, msg) }
+func errNotFound(msg string) *APIError  { return newAPIError(http.StatusNotFound, CodeNotFound, msg) }
+func errConflict(msg string) *APIError  { return newAPIError(http.StatusConflict, CodeConflict, msg) }
+func errValidation(msg string) *APIError {
+	return newAPIError(http.StatusUnprocessableEntity, CodeValidation, msg)
+}
 
 func respondError(c *gin.Context, err error) {
 	var apiErr *APIError

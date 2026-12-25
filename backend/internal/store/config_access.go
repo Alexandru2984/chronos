@@ -83,7 +83,7 @@ func (s *Store) ReplayTimeline(ctx context.Context, timelineID string, fromTick,
 	if err != nil {
 		return nil, nil, err
 	}
-	events, err := s.PendingEvents(ctx, timelineID)
+	events, err := s.AllEvents(ctx, timelineID)
 	if err != nil {
 		return nil, nil, err
 	}

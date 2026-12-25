@@ -222,4 +222,6 @@ func (s *Server) requireTimelineLoad(c *gin.Context) (*store.Timeline, string, b
 	return t, access, true
 }
 
-func withUserID(ctx context.Context, id string) context.Context { return context.WithValue(ctx, ctxUserID, id) }
+func withUserID(ctx context.Context, id string) context.Context {
+	return context.WithValue(ctx, ctxUserID, id)
+}

@@ -512,6 +512,38 @@ func (s *Store) ListExecutions(ctx context.Context, timelineID string, upToTick 
 	return out, rows.Err()
 }
 
+// AllEvents returns every enabled event definition for a timeline in stable
+// identifier order, regardless of execution state. It is used by deterministic
+// replay, which must reconstruct the exact event set that existed over an
+// interval.
+func (s *Store) AllEvents(ctx context.Context, timelineID string) ([]sim.EventDefinition, error) {
+	const q = `SELECT event_id, name, description, trigger, effects FROM events
+               WHERE timeline_id=$1::uuid AND enabled ORDER BY event_id`
+	rows, err := s.pool.Query(ctx, q, timelineID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []sim.EventDefinition{}
+	for rows.Next() {
+		var id, name, description string
+		var trigger, effects []byte
+		if err := rows.Scan(&id, &name, &description, &trigger, &effects); err != nil {
+			return nil, err
+		}
+		var tr sim.Trigger
+		if err := json.Unmarshal(trigger, &tr); err != nil {
+			return nil, err
+		}
+		var effs []sim.Effect
+		if err := json.Unmarshal(effects, &effs); err != nil {
+			return nil, err
+		}
+		out = append(out, sim.EventDefinition{ID: id, Name: name, Description: description, Trigger: tr, Effects: effs, Enabled: true})
+	}
+	return out, rows.Err()
+}
+
 // PendingEvents loads events eligible to fire on future ticks. Scheduled and
 // one-time conditional events that already have an execution record are
 // excluded; repeatable conditional events remain eligible.

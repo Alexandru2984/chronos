@@ -15,7 +15,7 @@ CREATE TABLE timelines (
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT timelines_status_check CHECK (status IN ('active', 'archived')),
-    CONSTRAINT timelines_root_check CHECK ((parent_id IS NULL) = (fork_tick = 0))
+    CONSTRAINT timelines_root_check CHECK (parent_id IS NOT NULL OR fork_tick = 0)
 );
 
 CREATE INDEX timelines_universe_idx ON timelines(universe_id);

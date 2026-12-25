@@ -22,15 +22,15 @@ const (
 
 // Server wires the HTTP API, persistence and simulation runner together.
 type Server struct {
-	cfg           config.Config
-	store         *store.Store
-	broker        *bus.Broker
-	runner        *runner.Runner
-	engine        *gin.Engine
-	http          *http.Server
-	runCtx        context.Context
-	cancel        context.CancelFunc
-	loginLimiter  *rateLimiter
+	cfg          config.Config
+	store        *store.Store
+	broker       *bus.Broker
+	runner       *runner.Runner
+	engine       *gin.Engine
+	http         *http.Server
+	runCtx       context.Context
+	cancel       context.CancelFunc
+	loginLimiter *rateLimiter
 }
 
 // New connects to PostgreSQL, applies migrations and starts the bounded worker
