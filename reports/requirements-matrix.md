@@ -55,8 +55,8 @@ Inspection depth is not uniform. The simulation engine, persistence, job handlin
 | Duplicate | ✘ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Export (full history) | ◐ | ✔ | ✔ | ◐ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Import (full history) | ◐ | ✔ | ✔ | ◐ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Faction management | ◐ | ◐ | ✔ | ✔ | ✔ | ✔ | ◐ | ◐ | ✔ | ◐ | ◐ |
-| Diplomatic relationships | ✘ | ◐ | ✔ | ✔ | ✔ | ✔ | ◐ | ◐ | ✔ | ◐ | ◐ |
+| Faction management | ◐ | ◐ | ✔ | ✔ | ◐ | ✔ | ◐ | ◐ | ✔ | ◐ | ◐ |
+| Diplomatic relationships | ✘ | ◐ | ✔ | ✔ | ◐ | ✔ | ◐ | ◐ | ✔ | ◐ | ◐ |
 | Resource configuration | ◐ | ✔ | ✔ | ◐ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Simulation parameters (seed, rules) | ◐ | ✔ | ✔ | ◐ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ◐ |
 
@@ -89,7 +89,7 @@ Inspection depth is not uniform. The simulation engine, persistence, job handlin
 | Timeline isolation | ? | ? | ✔ | ? | ? | ? | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Snapshot persistence | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Canonical state hashing | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Replay | ✘ | ◐ | ✔ | ✘ | ✔ | ◐ | ◐ | ✔ | ✔ | ✔ | ✔ |
+| Replay | ✘ | ✘ | ✔ | ✘ | ✔ | ◐ | ◐ | ✔ | ✔ | ✔ | ✔ |
 | Timeline comparison (backend) | ◐ | ◐ | ✔ | ◐ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 
 ## Execution

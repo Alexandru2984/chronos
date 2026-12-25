@@ -169,6 +169,7 @@ expected to fail (inferred; not built).
 
 ## Limitations
 
+- No replay endpoint; replay determinism is only exercised by an engine test.
 - Recovery and job-conflict defects.
 - Unchecked arithmetic.
 - Not buildable from a clean checkout on the frontend side.
